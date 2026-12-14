@@ -16,16 +16,16 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen> {
   int _selectedBiomeIndex = 0;
 
   final List<Map<String, dynamic>> _biomes = const [
-    {'name': 'Kızıl Toprak Vadisi', 'start': 1, 'end': 50, 'color': Color(0xFF00E676), 'emoji': '🏜️'},
+    {'name': 'Kızıl Toprak Vadisi', 'start': 1, 'end': 50, 'color': AppColors.neonGreen, 'emoji': '🏜️'},
     {'name': 'Bakır Yamaçları', 'start': 51, 'end': 100, 'color': Color(0xFFFFB74D), 'emoji': '🟤'},
     {'name': 'Kömür Galerileri', 'start': 101, 'end': 150, 'color': Color(0xFF90A4AE), 'emoji': '⛏️'},
     {'name': 'Demir Kemer', 'start': 151, 'end': 200, 'color': Color(0xFFB0BEC5), 'emoji': '⚪'},
-    {'name': 'Zümrüt Mağaraları', 'start': 201, 'end': 250, 'color': Color(0xFF69F0AE), 'emoji': '🟢'},
+    {'name': 'Zümrüt Mağaraları', 'start': 201, 'end': 250, 'color': AppColors.neonGreenAccent, 'emoji': '🟢'},
     {'name': 'Obsidyen Yarıkları', 'start': 251, 'end': 300, 'color': Color(0xFFBA68C8), 'emoji': '🔮'},
-    {'name': 'Ejder Damarı', 'start': 301, 'end': 350, 'color': Color(0xFFFF5252), 'emoji': '🐉'},
+    {'name': 'Ejder Damarı', 'start': 301, 'end': 350, 'color': AppColors.badgeRed, 'emoji': '🐉'},
     {'name': 'Buzul Çekirdeği', 'start': 351, 'end': 400, 'color': Color(0xFF4FC3F7), 'emoji': '❄️'},
-    {'name': 'Volkanik Uçurum', 'start': 401, 'end': 450, 'color': Color(0xFFFF6E40), 'emoji': '🌋'},
-    {'name': "Titan'ın Kalbi", 'start': 451, 'end': 500, 'color': Color(0xFFE040FB), 'emoji': '👑'},
+    {'name': 'Volkanik Uçurum', 'start': 401, 'end': 450, 'color': AppColors.lavaGlow, 'emoji': '🌋'},
+    {'name': "Titan'ın Kalbi", 'start': 451, 'end': 500, 'color': AppColors.rarePurple, 'emoji': '👑'},
   ];
 
   @override
@@ -123,7 +123,7 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.hudPanel,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF4A2518)),
+                      border: Border.all(color: AppColors.outline),
                     ),
                     child: Row(
                       children: [
@@ -164,7 +164,7 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen> {
                             color: isSelected ? color.withValues(alpha: 0.25) : AppColors.hudPanel,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: isSelected ? color : (isBiomeUnlocked ? const Color(0xFF4A2518) : Colors.white12),
+                              color: isSelected ? color : (isBiomeUnlocked ? AppColors.outline : Colors.white12),
                               width: isSelected ? 1.8 : 1.0,
                             ),
                           ),
@@ -223,7 +223,7 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen> {
                       final bool isFinalBoss = config.bossType == BossType.finalBoss;
 
                       Color cardBg = AppColors.panelBox;
-                      Color borderColor = const Color(0xFF4A2518);
+                      Color borderColor = AppColors.outline;
                       Widget? badgeIcon;
 
                       if (!isUnlocked) {
@@ -238,13 +238,13 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen> {
                       }
 
                       if (isFinalBoss) {
-                        borderColor = const Color(0xFFE040FB);
+                        borderColor = AppColors.rarePurple;
                         badgeIcon = const Text('👑', style: TextStyle(fontSize: 10));
                       } else if (isBiomeBoss) {
                         borderColor = AppColors.goldText;
                         badgeIcon = const Text('🏆', style: TextStyle(fontSize: 10));
                       } else if (isMiniBoss) {
-                        borderColor = const Color(0xFFFF5252);
+                        borderColor = AppColors.badgeRed;
                         badgeIcon = const Text('⚔️', style: TextStyle(fontSize: 9));
                       }
 

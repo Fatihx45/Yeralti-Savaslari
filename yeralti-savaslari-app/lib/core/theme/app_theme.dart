@@ -2,37 +2,101 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
+/// Yeraltı Savaşları — Tipografi, Köşe Yarıçapı ve Boşluk Ölçeği
 class AppTheme {
   AppTheme._();
 
+  // Köşe yarıçapları (yalnızca 3 değer)
+  static const double radiusChip = 6.0;
+  static const double radiusCard = 10.0;
+  static const double radiusDialog = 16.0;
+
+  // Boşluk ölçeği
+  static const double spaceXS = 4.0;
+  static const double spaceSM = 8.0;
+  static const double spaceMD = 12.0;
+  static const double spaceLG = 16.0;
+  static const double spaceXL = 24.0;
+
+  // Tipografi ölçeği (yalnızca 5 boy: 11, 13, 15, 20, 28)
+  static TextStyle get label => GoogleFonts.rubik(
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: AppColors.secondaryText,
+  );
+
+  static TextStyle get body => GoogleFonts.rubik(
+    fontSize: 13,
+    fontWeight: FontWeight.w400,
+    color: AppColors.primaryText,
+  );
+
+  static TextStyle get cardTitle => GoogleFonts.oswald(
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.5,
+    color: AppColors.primaryText,
+  );
+
+  static TextStyle get screenTitle => GoogleFonts.oswald(
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.8,
+    color: AppColors.primaryText,
+  );
+
+  static TextStyle get resultTitle => GoogleFonts.oswald(
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.0,
+    color: AppColors.primaryText,
+  );
+
   static ThemeData get darkTheme {
+    final baseText = GoogleFonts.rubikTextTheme(
+      ThemeData(brightness: Brightness.dark).textTheme,
+    ).apply(
+      bodyColor: AppColors.primaryText,
+      displayColor: AppColors.primaryText,
+    );
+
     return ThemeData(
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.background,
       primaryColor: AppColors.lavaOrange,
-      textTheme: GoogleFonts.rubikTextTheme(
-        ThemeData(brightness: Brightness.dark).textTheme,
-      ).apply(
-        bodyColor: AppColors.primaryText,
-        displayColor: AppColors.primaryText,
+      dividerColor: AppColors.outline,
+      textTheme: baseText.copyWith(
+        displaySmall: resultTitle,
+        headlineSmall: screenTitle,
+        titleMedium: cardTitle,
+        bodyMedium: body,
+        labelSmall: label,
       ),
       colorScheme: const ColorScheme.dark(
         primary: AppColors.lavaOrange,
+        onPrimary: AppColors.onLava,
         secondary: AppColors.goldText,
+        onSecondary: AppColors.onGold,
+        error: AppColors.badgeRed,
         surface: AppColors.hudPanel,
+        onSurface: AppColors.primaryText,
+        outline: AppColors.outline,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.shopPanel,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusDialog),
+          side: const BorderSide(color: AppColors.outline, width: 1),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: AppColors.shopPanel,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusCard),
+          side: const BorderSide(color: AppColors.outline, width: 1),
+        ),
       ),
     );
   }
-
-  static TextStyle get retroHeading => GoogleFonts.pressStart2p(
-    fontSize: 12,
-    fontWeight: FontWeight.bold,
-    color: AppColors.primaryText,
-  );
-
-  static TextStyle get retroSmall => GoogleFonts.pressStart2p(
-    fontSize: 9,
-    fontWeight: FontWeight.normal,
-    color: AppColors.primaryText,
-  );
 }

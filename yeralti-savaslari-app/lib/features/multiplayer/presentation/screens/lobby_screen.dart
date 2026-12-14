@@ -62,9 +62,9 @@ class LobbyScreen extends ConsumerWidget {
             constraints: const BoxConstraints(maxWidth: 520),
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F0F28),
+              color: AppColors.hudPanel,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFF2E2E68), width: 1.5),
+              border: Border.all(color: AppColors.outline, width: 1.5),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -74,7 +74,7 @@ class LobbyScreen extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF16163A),
+                    color: AppColors.shopPanel,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.goldText.withValues(alpha: 0.6)),
                   ),
@@ -83,7 +83,7 @@ class LobbyScreen extends ConsumerWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('ODA KODU:', style: TextStyle(color: Color(0xFF8E8EAE), fontSize: 10, fontWeight: FontWeight.bold)),
+                          const Text('ODA KODU:', style: TextStyle(color: AppColors.secondaryText, fontSize: 10, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 2),
                           Text(
                             room.roomId,
@@ -99,7 +99,7 @@ class LobbyScreen extends ConsumerWidget {
                       const Spacer(),
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1E1038),
+                          backgroundColor: AppColors.shopPanel,
                           foregroundColor: AppColors.goldText,
                           side: const BorderSide(color: AppColors.goldText),
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -124,13 +124,13 @@ class LobbyScreen extends ConsumerWidget {
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF142044),
-                      foregroundColor: const Color(0xFF00E5FF),
-                      side: const BorderSide(color: Color(0xFF00E5FF), width: 1.2),
+                      foregroundColor: AppColors.cyanText,
+                      side: const BorderSide(color: AppColors.cyanText, width: 1.2),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                     onPressed: () => FriendInviteDialog.show(context),
-                    icon: const Icon(Icons.person_add_alt_1, size: 18, color: Color(0xFF00E5FF)),
+                    icon: const Icon(Icons.person_add_alt_1, size: 18, color: AppColors.cyanText),
                     label: const Text('ARKADAŞ ÇAĞIR / ID İLE EKLE', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 0.5)),
                   ),
                 ),
@@ -235,12 +235,12 @@ class LobbyScreen extends ConsumerWidget {
 
   Widget _buildPlayerLobbyCard(RemotePlayerModel player, {required bool isCurrent}) {
     const List<Color> playerColors = [
-      Color(0xFF00E5FF),
+      AppColors.cyanText,
       Color(0xFFFF4081),
       Color(0xFF76FF03),
-      Color(0xFFFFD600),
-      Color(0xFFE040FB),
-      Color(0xFFFF6E40),
+      AppColors.goldText,
+      AppColors.rarePurple,
+      AppColors.lavaGlow,
     ];
     final color = playerColors[player.colorIndex % playerColors.length];
 
@@ -297,14 +297,14 @@ class LobbyScreen extends ConsumerWidget {
               color: player.isReady ? const Color(0xFF1E3A24) : const Color(0xFF3A1A1A),
               borderRadius: BorderRadius.circular(4),
               border: Border.all(
-                color: player.isReady ? AppColors.neonGreen : const Color(0xFFFF5252),
+                color: player.isReady ? AppColors.neonGreen : AppColors.badgeRed,
                 width: 1,
               ),
             ),
             child: Text(
               player.isReady ? 'HAZIR' : 'BEKLİYOR',
               style: TextStyle(
-                color: player.isReady ? AppColors.neonGreen : const Color(0xFFFF5252),
+                color: player.isReady ? AppColors.neonGreen : AppColors.badgeRed,
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
               ),

@@ -25,12 +25,29 @@ class ApiResponse<T> {
 class CPanelApiService {
   final http.Client _client;
   final String baseUrl;
+  String? authToken;
 
   CPanelApiService({
     http.Client? client,
     String? baseUrl,
+    this.authToken,
   })  : _client = client ?? http.Client(),
         baseUrl = baseUrl ?? AppConfig.cpanelBaseUrl;
+
+  void setAuthToken(String? token) {
+    authToken = token;
+  }
+
+  Map<String, String> _headers({bool isJson = false}) {
+    final map = <String, String>{};
+    if (isJson) {
+      map['Content-Type'] = 'application/json; charset=utf-8';
+    }
+    if (authToken != null && authToken!.isNotEmpty) {
+      map['Authorization'] = 'Bearer $authToken';
+    }
+    return map;
+  }
 
   // 1. Oyuncu Giriş & Kayıt
   Future<ApiResponse<Map<String, dynamic>>> loginOrRegister({
@@ -104,11 +121,65 @@ class CPanelApiService {
     return _get('game_sync.php?action=fetch_events&room_id=$roomId&last_event_id=$lastEventId');
   }
 
+  // 8. Küresel Hızlı Eşleşme: Kuyruğa Katıl
+  Future<ApiResponse<Map<String, dynamic>>> enqueueGlobalMatch({
+    required int playerId,
+    required String username,
+    required String countryCode,
+    int maxPlayers = 4,
+  }) async {
+    return _post('matchmaking.php?action=enqueue', {
+      'player_id': playerId,
+      'username': username,
+      'country_code': countryCode,
+      'max_players': maxPlayers,
+    });
+  }
+
+  // 9. Küresel Hızlı Eşleşme: Durum Sorgula
+  Future<ApiResponse<Map<String, dynamic>>> pollGlobalMatch({
+    required int roomId,
+    required int playerId,
+  }) async {
+    return _get('matchmaking.php?action=poll&room_id=$roomId&player_id=$playerId');
+  }
+
+  // 10. Küresel Hızlı Eşleşme: Kuyruktan Çık
+  Future<ApiResponse<Map<String, dynamic>>> leaveGlobalMatch({
+    required int roomId,
+    required int playerId,
+  }) async {
+    return _post('matchmaking.php?action=leave', {
+      'room_id': roomId,
+      'player_id': playerId,
+    });
+  }
+
+  // 11. Hesap ve Verileri Kalıcı Olarak Sil (Play Store Zorunlu)
+  Future<ApiResponse<Map<String, dynamic>>> deleteAccount() async {
+    return _post('auth.php?action=delete_account', {});
+  }
+
+  // 12. Oyuncu Bildir (UGC Play Store Uyumlu)
+  Future<ApiResponse<Map<String, dynamic>>> reportPlayer({
+    required int reportedPlayerId,
+    required String reason,
+    String details = '',
+  }) async {
+    return _post('report.php', {
+      'reported_player_id': reportedPlayerId,
+      'reason': reason,
+      'details': details,
+    });
+  }
+
   // --- YARDIMCI HTTP METOTLARI ---
   Future<ApiResponse<T>> _get<T>(String endpoint) async {
     try {
       final uri = Uri.parse('$baseUrl/$endpoint');
-      final response = await _client.get(uri).timeout(AppConfig.apiTimeout);
+      final response = await _client
+          .get(uri, headers: _headers())
+          .timeout(AppConfig.apiTimeout);
       final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
       return ApiResponse.fromJson(json, (d) => d as T);
     } catch (e) {
@@ -122,7 +193,7 @@ class CPanelApiService {
       final response = await _client
           .post(
             uri,
-            headers: {'Content-Type': 'application/json; charset=utf-8'},
+            headers: _headers(isJson: true),
             body: jsonEncode(body),
           )
           .timeout(AppConfig.apiTimeout);

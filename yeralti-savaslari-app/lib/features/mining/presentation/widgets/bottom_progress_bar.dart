@@ -33,14 +33,14 @@ class BottomProgressBar extends ConsumerWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.favorite, color: Color(0xFFFF5252), size: 14),
+                          const Icon(Icons.favorite, color: AppColors.badgeRed, size: 14),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
                               'Can: $hp / $maxHp',
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: Color(0xFFFF5252),
+                                color: AppColors.badgeRed,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -55,15 +55,15 @@ class BottomProgressBar extends ConsumerWidget {
                 Container(
                   height: 8,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F0F28),
+                    color: AppColors.hudPanel,
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                      color: const Color(0xFFFF5252).withValues(alpha: 0.7),
+                      color: AppColors.badgeRed.withValues(alpha: 0.7),
                       width: 1.2,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFF5252).withValues(alpha: 0.2),
+                        color: AppColors.badgeRed.withValues(alpha: 0.2),
                         blurRadius: 4,
                       ),
                     ],
@@ -73,7 +73,7 @@ class BottomProgressBar extends ConsumerWidget {
                     child: LinearProgressIndicator(
                       value: hpRatio,
                       backgroundColor: Colors.transparent,
-                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFF5252)),
+                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.badgeRed),
                     ),
                   ),
                 ),
@@ -123,7 +123,7 @@ class BottomProgressBar extends ConsumerWidget {
                 Container(
                   height: 8,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F0F28),
+                    color: AppColors.hudPanel,
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
                       color: AppColors.neonGreen.withValues(alpha: 0.7),

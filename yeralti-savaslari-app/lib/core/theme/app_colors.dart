@@ -1,45 +1,73 @@
 import 'package:flutter/material.dart';
 
-/// Yeraltı Savaşları Resmi Logo Uyumlu Renk Paleti
-/// (Volkanik Obsidyen, Akkor Lav Turuncusu, Dövme Çelik & Antik Altın)
+/// Yeraltı Savaşları — "Kor ve Dövme Demir" Renk Sistemi
+/// Kaynak: Koyu gri kaya, dövme çelik, çatlaklardan sızan lav.
 class AppColors {
   AppColors._();
 
-  // 🌋 Ana Zeminler & Obsidyen Taş Tonları
-  static const Color background = Color(0xFF0E0A14); // Derin Volkanik Obsidyen
-  static const Color hudPanel = Color(0xFF161120);   // Yontulmuş Bazalt Taşı
-  static const Color shopPanel = Color(0xFF1B1426);  // Karanlık Ocak / Maden Taşı
-  static const Color panelBox = Color(0xFF241C33);   // Koyu Taş Çerçeve Kutusu
+  // ==========================================
+  // 1. Zemin ve Yüzeyler (Nötr Kömür)
+  // ==========================================
+  static const Color background = Color(0xFF0F1013);    // Ekran zemini
+  static const Color hudPanel = Color(0xFF181A1F);      // HUD, uygulama çubuğu
+  static const Color shopPanel = Color(0xFF1F2228);     // Kart yüzeyi
+  static const Color panelBox = Color(0xFF292D35);      // İç kutu, çip, ikincil buton
+  static const Color outline = Color(0xFF3A404A);       // Pasif kenarlık
+  static const Color outlineStrong = Color(0xFF5A6270); // Seçilebilir kenarlık
 
-  // 🔥 Akkor Lav & Kor Ateşi Vurguları (Logodaki Alev & Çatlak Lavları)
-  static const Color lavaOrange = Color(0xFFFF5722); // Akkor Lav Turuncusu
-  static const Color lavaFlame = Color(0xFFFF3D00);  // Kor Ateşi Kızılı
-  static const Color lavaGlow = Color(0xFFFF8A50);   // Parlayan Lav Işıltısı
-  static const Color resetRed = Color(0xFFFF2A00);   // Sıfırla / Tehlike Kızılı
+  // ==========================================
+  // 2. Vurgu ve Anlam Renkleri
+  // ==========================================
+  static const Color lavaOrange = Color(0xFFFF6A1F);    // Ana eylem (ekranda tek dolu buton)
+  static const Color lavaDeep = Color(0xFFC73E0A);      // Basılı hal, degrade altı
+  static const Color lavaFlame = Color(0xFFC73E0A);     // Geriye dönük uyumluluk -> lavaDeep
+  static const Color lavaGlow = Color(0xFFFFA24D);      // Lav parıltısı, hedef çerçevesi, parçacık
 
-  // ⚔️ Dövme Çelik & Antik Altın / Bronz (Logodaki Harfler, Kılıç ve Kazma)
-  static const Color goldText = Color(0xFFFFB300);   // Antik Dövme Altın
-  static const Color goldOre = Color(0xFFFFD54F);    // Parlak Altın Damarı
-  static const Color steelLight = Color(0xFFCFD8DC); // Parlak Savaş Çeliği
-  static const Color steelGray = Color(0xFF78909C);  // Dövme Çelik Grisi
+  static const Color goldText = Color(0xFFF2B233);      // Para, altın, orta zorluk, enerji
+  static const Color goldOre = Color(0xFFF2B233);       // Altın cevheri damarı
+  static const Color cyanText = Color(0xFF4FD8E8);      // Elmas
+  static const Color neonGreen = Color(0xFF4CCB78);     // Olumlu, dost, kolay zorluk, kuşanıldı
+  static const Color neonGreenAccent = Color(0xFF4CCB78);
+  static const Color badgeRed = Color(0xFFE5484D);      // Tehlike, düşman, can, uzman zorluk
+  static const Color resetRed = Color(0xFFE5484D);      // Tehlike / sıfırla
+  static const Color rarePurple = Color(0xFFA875E8);    // Yalnızca nadirlik (boss çekirdeği, efsane, kaos)
 
-  // 💎 Büyülü Kristal & Zümrüt Madenleri (Kontrast Renkler)
-  static const Color neonGreen = Color(0xFF00E676);  // Parlayan Zümrüt Yeşili
-  static const Color neonGreenAccent = Color(0xFF69F0AE);
-  static const Color cyanText = Color(0xFF00E5FF);   // Büyülü Elmas Camgöbeği
+  // Üstündeki metin renkleri (yüksek kontrast >= 4.5:1)
+  static const Color onLava = Color(0xFF1A0B02);
+  static const Color onGold = Color(0xFF231703);
+  static const Color onCyan = Color(0xFF042024);
+  static const Color onGreen = Color(0xFF05210F);
+  static const Color onPurple = Color(0xFF160826);
 
-  // 🟫 Maden ve Zemin Tonları
-  static const Color soilGround = Color(0xFF6E3214); // Kızıl Maden Toprağı
-  static const Color tileFrame = Color(0xFF421515);  // Koyu Kor Taş Çerçevesi
-  static const Color tileRock = Color(0xFF5A2210);   // Sert Volkanik Kaya
-  static const Color emptyTile = Color(0xFF08060B);  // Kazılmış Derin Boşluk
+  // Dövme Çelik Tonları
+  static const Color steelLight = Color(0xFFCFD8DC);
+  static const Color steelGray = Color(0xFF8A929E);
 
-  // 📝 Metin ve Rozet Renkleri
-  static const Color primaryText = Color(0xFFFFFFFF);
-  static const Color secondaryText = Color(0xFFB0A4C0);
-  static const Color levelBarEmpty = Color(0xFF261D36);
-  static const Color levelBarFill = Color(0xFFFF5722);
-  static const Color progressFill = Color(0xFFFFB300);
-  static const Color badgeRed = Color(0xFFFF3D00);
-  static const Color badgeGreen = Color(0xFF00E676);
+  // ==========================================
+  // 3. Metin Renkleri
+  // ==========================================
+  static const Color primaryText = Color(0xFFF4F1EC);
+  static const Color secondaryText = Color(0xFFB4B0A8);
+  static const Color disabledText = Color(0xFF6E6B66);
+
+  // ==========================================
+  // 4. Oyun Tahtası Sabitleri
+  // ==========================================
+  static const Color soilGround = Color(0xFF4A2417);    // Varsayılan biyom (Kızıl Toprak)
+  static const Color tileFrame = Color(0xFF3A404A);     // Hücre kenarlığı
+  static const Color tileRock = Color(0xFF4A4F58);      // Biyomdan bağımsız gri kaya
+  static const Color rockHighlight = Color(0xFF6B727D); // Kaya üst kenar ışığı
+  static const Color rockShadow = Color(0xFF2B2E35);    // Kaya alt kenar gölgesi
+  static const Color ironBlock = Color(0xFF2F333A);     // Kırılmaz dövme demir blok
+  static const Color ironRivet = Color(0xFF8A929E);     // Dövme demir perçin
+  static const Color agedGold = Color(0xFF8A6A1F);      // Alternatif eskitme altın
+  static const Color emptyTile = Color(0xFF08080A);     // Kazılmış boş tünel
+
+  // ==========================================
+  // 5. İlerleme ve Rozetler
+  // ==========================================
+  static const Color levelBarEmpty = Color(0xFF292D35);
+  static const Color levelBarFill = Color(0xFFFF6A1F);
+  static const Color progressFill = Color(0xFFF2B233);
+  static const Color badgeGreen = Color(0xFF4CCB78);
 }

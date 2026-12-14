@@ -34,9 +34,9 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
             constraints: const BoxConstraints(maxWidth: 480),
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F0F28),
+              color: AppColors.hudPanel,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFF2E2E68), width: 1.5),
+              border: Border.all(color: AppColors.outline, width: 1.5),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -55,7 +55,7 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                 const SizedBox(height: 6),
                 const Text(
                   'Odanıza katılacak maksimum oyuncu sayısını belirleyin (1 - 10 Oyuncu):',
-                  style: TextStyle(color: Color(0xFF8E8EAE), fontSize: 12),
+                  style: TextStyle(color: AppColors.secondaryText, fontSize: 12),
                 ),
                 const SizedBox(height: 24),
 
@@ -75,7 +75,7 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                             margin: const EdgeInsets.symmetric(horizontal: 16),
                             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E1038),
+                              color: AppColors.shopPanel,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: AppColors.goldText, width: 2),
                             ),
@@ -102,7 +102,7 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                         max: 10,
                         divisions: 9,
                         activeColor: AppColors.goldText,
-                        inactiveColor: const Color(0xFF2E2E68),
+                        inactiveColor: AppColors.outline,
                         onChanged: (val) => setState(() => _playerCount = val.round()),
                       ),
                     ],
@@ -114,7 +114,7 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF16163A),
+                    color: AppColors.shopPanel,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(

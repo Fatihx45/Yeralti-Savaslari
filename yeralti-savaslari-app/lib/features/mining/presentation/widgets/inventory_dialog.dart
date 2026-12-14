@@ -26,7 +26,7 @@ class InventoryDialog extends ConsumerWidget {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 480, maxHeight: 600),
         decoration: BoxDecoration(
-          color: const Color(0xFF140D1A),
+          color: AppColors.hudPanel,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.lavaOrange, width: 2),
           boxShadow: [
@@ -49,7 +49,7 @@ class InventoryDialog extends ConsumerWidget {
                   topLeft: Radius.circular(14),
                   topRight: Radius.circular(14),
                 ),
-                border: Border(bottom: BorderSide(color: Color(0xFF4A2518), width: 1.5)),
+                border: Border(bottom: BorderSide(color: AppColors.outline, width: 1.5)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -108,7 +108,7 @@ class InventoryDialog extends ConsumerWidget {
 
                     _buildItemCard(
                       icon: Icons.diamond,
-                      iconColor: const Color(0xFF00E676),
+                      iconColor: AppColors.neonGreen,
                       name: 'Ham Zümrüt & Yakut',
                       count: player.emeralds,
                       unitPrice: '100 🟡 + 1 💎 / adet',
@@ -118,7 +118,7 @@ class InventoryDialog extends ConsumerWidget {
 
                     _buildItemCard(
                       icon: Icons.whatshot,
-                      iconColor: const Color(0xFFFF5252),
+                      iconColor: AppColors.badgeRed,
                       name: 'Dinamit (Bomba)',
                       count: player.dynamites,
                       unitPrice: '3x3 Patlayıcı',
@@ -144,7 +144,7 @@ class InventoryDialog extends ConsumerWidget {
 
                     _buildItemCard(
                       icon: Icons.auto_awesome,
-                      iconColor: const Color(0xFFFFD54F),
+                      iconColor: AppColors.goldText,
                       name: 'Antik Fosil & Eser',
                       count: player.fossils,
                       unitPrice: 'Koleksiyon',
@@ -159,12 +159,12 @@ class InventoryDialog extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: const BoxDecoration(
-                color: Color(0xFF141438),
+                color: AppColors.shopPanel,
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(14),
                   bottomRight: Radius.circular(14),
                 ),
-                border: Border(top: BorderSide(color: Color(0xFF2E2E68), width: 1)),
+                border: Border(top: BorderSide(color: AppColors.outline, width: 1)),
               ),
               child: Row(
                 children: [
@@ -175,7 +175,7 @@ class InventoryDialog extends ConsumerWidget {
                       children: [
                         const Text(
                           'Madenlerin Toplam Değeri:',
-                          style: TextStyle(color: Color(0xFFB0B0D0), fontSize: 11),
+                          style: TextStyle(color: AppColors.secondaryText, fontSize: 11),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -286,7 +286,7 @@ class InventoryDialog extends ConsumerWidget {
                   children: [
                     Text(
                       desc,
-                      style: const TextStyle(color: Color(0xFF8E8EAE), fontSize: 10),
+                      style: const TextStyle(color: AppColors.secondaryText, fontSize: 10),
                     ),
                     Text(
                       unitPrice,

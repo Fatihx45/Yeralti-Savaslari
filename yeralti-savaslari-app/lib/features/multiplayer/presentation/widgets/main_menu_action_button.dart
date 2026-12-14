@@ -1,93 +1,102 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
+/// Ana menü ikincil / kilitli eylem kartı.
+/// Renk yalnızca ikonda yer alır; kilitli kartta parıltı yoktur.
 class MainMenuActionButton extends StatelessWidget {
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final IconData icon;
-  final Color buttonColor;
-  final Color borderColor;
-  final Color textColor;
-  final bool isPrimary;
+  final Color iconColor;
   final bool isLocked;
   final VoidCallback onTap;
 
   const MainMenuActionButton({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.icon,
-    required this.buttonColor,
-    required this.borderColor,
-    required this.textColor,
-    this.isPrimary = false,
+    required this.iconColor,
     this.isLocked = false,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final Color effectiveIconColor =
+        isLocked ? AppColors.disabledText : iconColor;
+    final Color effectiveTitleColor =
+        isLocked ? AppColors.disabledText : AppColors.primaryText;
+
     return Material(
-      color: Colors.transparent,
+      color: AppColors.shopPanel,
+      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
         child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: isPrimary ? 7.5 : (isLocked ? 5.5 : 6.0)),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.spaceMD,
+            vertical: AppTheme.spaceSM,
+          ),
           decoration: BoxDecoration(
-            color: buttonColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: borderColor, width: isPrimary ? 1.8 : 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: borderColor.withValues(alpha: isPrimary ? 0.35 : (isLocked ? 0.08 : 0.18)),
-                blurRadius: isPrimary ? 12 : 6,
-                spreadRadius: isPrimary ? 1 : 0,
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+            border: Border.all(
+              color: isLocked ? AppColors.outline : AppColors.outlineStrong,
+              width: 1,
+            ),
           ),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(7),
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
-                  color: Colors.black45,
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.panelBox,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusChip),
                 ),
-                child: Icon(icon, color: textColor, size: isPrimary ? 19 : 17),
+                child: Icon(
+                  isLocked ? Icons.lock_outline_rounded : icon,
+                  color: effectiveIconColor,
+                  size: 18,
+                ),
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: AppTheme.spaceSM),
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: TextStyle(
-                        color: isLocked ? Colors.white70 : Colors.white,
-                        fontSize: isPrimary ? 12.5 : 11.5,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                    const SizedBox(height: 1),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        color: textColor.withValues(alpha: isLocked ? 0.7 : 0.9),
-                        fontSize: 9.0,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      style: AppTheme.cardTitle.copyWith(
+                        color: effectiveTitleColor,
+                      ),
                     ),
+                    if (subtitle != null && subtitle!.isNotEmpty)
+                      Text(
+                        subtitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.label.copyWith(
+                          color: isLocked
+                              ? AppColors.disabledText
+                              : AppColors.secondaryText,
+                        ),
+                      ),
                   ],
                 ),
               ),
-              Icon(
-                isLocked ? Icons.lock_outline : Icons.arrow_forward_ios,
-                color: textColor.withValues(alpha: 0.7),
-                size: 13,
-              ),
+              if (!isLocked)
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.secondaryText,
+                  size: 18,
+                ),
             ],
           ),
         ),

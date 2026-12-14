@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/audio/audio_service.dart';
+import '../../../../core/notifications/notification_service.dart';
 import '../../mining/application/game_notifier.dart';
 
 class SettingsState {
@@ -87,6 +88,19 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
         enabled: true,
         sfxVol: state.sfxVolume,
         musicVol: state.musicVolume,
+      );
+    }
+
+    if (notificationsEnergyFull != null ||
+        notificationsDailyQuest != null ||
+        notificationsInvites != null ||
+        languageCode != null) {
+      final anyEnabled = state.notificationsEnergyFull ||
+          state.notificationsDailyQuest ||
+          state.notificationsInvites;
+      NotificationService.instance.syncSettings(
+        enabled: anyEnabled,
+        languageCode: state.languageCode,
       );
     }
 

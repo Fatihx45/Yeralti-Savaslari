@@ -64,11 +64,11 @@ class StageConfigService {
     if (stage <= 50) {
       tier = StageTier.easy;
       biomeName = 'Kızıl Toprak Vadisi';
-      // 1.00x -> 1.15x
+      // İlk 3 bölümde ilk yükseltme 2 dk içinde alınabilsin diye yumuşak başlangıç
       final double progress = (stage - 1) / 49.0;
-      hpMultiplier = 1.00 + (0.15 * progress);
-      rewardMultiplier = 1.00 + (0.10 * progress);
-      mineProbability = 0.10;
+      hpMultiplier = stage <= 3 ? 0.85 : (1.00 + (0.15 * progress));
+      rewardMultiplier = stage <= 3 ? 1.35 : (1.00 + (0.10 * progress));
+      mineProbability = stage <= 3 ? 0.06 : 0.10;
       solidGoldProbability = 0.12;
       specialNote = 'Öğretici Katman';
     } else if (stage <= 100) {

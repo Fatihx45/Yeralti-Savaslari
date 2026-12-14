@@ -1,5 +1,5 @@
+import 'package:derin_kazi/core/theme/app_colors.dart';
 import 'dart:math';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:derin_kazi/features/ai_team/domain/models/ai_miner_model.dart';
 import 'package:derin_kazi/features/mining/domain/models/grid_model.dart';
@@ -72,7 +72,7 @@ class AiTeamNotifier extends StateNotifier<AiTeamState> {
     final newFriendMiner = AiMinerModel(
       id: 'friend_${DateTime.now().millisecondsSinceEpoch}',
       name: '$friendName ($playerTag)',
-      color: const Color(0xFF00E5FF),
+      color: AppColors.cyanText,
       avatarEmoji: avatarEmoji,
       specialty: AiMinerSpecialty.speedDigger,
       digPower: 3,

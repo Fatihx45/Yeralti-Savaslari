@@ -43,3 +43,11 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Gizli sunucu yapılandırması ve yerel raporlar
+backend/config/database.php
+PDF/
+pdf_icerik.txt
+Yeralti_Savaslari_*.md
+android/key.properties
+*.jks

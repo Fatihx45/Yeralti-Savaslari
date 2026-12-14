@@ -36,7 +36,7 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: const BoxDecoration(
                 color: AppColors.hudPanel,
-                border: Border(bottom: BorderSide(color: Color(0xFF4A2518), width: 1.5)),
+                border: Border(bottom: BorderSide(color: AppColors.outline, width: 1.5)),
               ),
               child: Row(
                 children: [
@@ -80,7 +80,7 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.hudPanel,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF4A2518), width: 1.2),
+                      border: Border.all(color: AppColors.outline, width: 1.2),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +202,7 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
                     return _buildMinerCard(
                       name: bot.name,
                       emoji: bot.avatarEmoji,
-                      color: isFriend ? const Color(0xFF00E5FF) : bot.color,
+                      color: isFriend ? AppColors.cyanText : bot.color,
                       specialty: isFriend ? (gameState.player.languageCode == 'en' ? '🤝 Invited Friend' : '🤝 Davet Edilen Arkadaş') : _getSpecialtyTitle(bot.specialty),
                       isUser: false,
                     );
@@ -217,7 +217,7 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
                         margin: const EdgeInsets.only(top: 8),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF140D1A),
+                          color: AppColors.hudPanel,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: AppColors.cyanText.withValues(alpha: 0.4), style: BorderStyle.solid),
                         ),
@@ -243,7 +243,7 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
                 color: AppColors.hudPanel,
-                border: Border(top: BorderSide(color: Color(0xFF4A2518), width: 1.5)),
+                border: Border(top: BorderSide(color: AppColors.outline, width: 1.5)),
               ),
               child: SizedBox(
                 width: double.infinity,

@@ -16,15 +16,9 @@ class InventorySlotBar extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xCC0D0D26),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0x662E2E68), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 6,
-          ),
-        ],
+        color: AppColors.hudPanel.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.outline, width: 1.0),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -33,59 +27,56 @@ class InventorySlotBar extends ConsumerWidget {
           final ToolType? tool = hasTool ? tools[index] : null;
           final bool isActive = hasTool && index == activeIndex;
 
-          return GestureDetector(
-            onTap: hasTool
-                ? () {
-                    ref.read(gameNotifierProvider.notifier).selectInventoryTool(index);
-                  }
-                : null,
-            child: Container(
-              width: 36,
-              height: 36,
-              margin: const EdgeInsets.symmetric(horizontal: 2),
-              decoration: BoxDecoration(
-                color: isActive
-                    ? const Color(0xFF1E3A24)
-                    : (hasTool ? const Color(0xFF1E1E44) : const Color(0x6612122A)),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(
-                  color: isActive
-                      ? AppColors.neonGreen
-                      : (hasTool ? const Color(0xFF4A4A8A) : const Color(0xFF222244)),
-                  width: isActive ? 2.0 : 1.0,
+          return Opacity(
+            opacity: hasTool ? 1.0 : 0.4,
+            child: GestureDetector(
+              onTap: hasTool
+                  ? () {
+                      ref.read(gameNotifierProvider.notifier).selectInventoryTool(index);
+                    }
+                  : null,
+              child: Container(
+                width: 36,
+                height: 36,
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                decoration: BoxDecoration(
+                  color: isActive ? AppColors.panelBox : AppColors.shopPanel,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: isActive
+                        ? AppColors.lavaOrange
+                        : (hasTool ? AppColors.outlineStrong : AppColors.outline),
+                    width: isActive ? 2.0 : 1.0,
+                  ),
                 ),
-                boxShadow: isActive
-                    ? [
-                        BoxShadow(
-                          color: AppColors.neonGreen.withValues(alpha: 0.4),
-                          blurRadius: 6,
-                        )
-                      ]
-                    : null,
-              ),
-              child: Center(
-                child: hasTool
-                    ? Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            tool!.iconEmoji,
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                          Text(
-                            '+${tool.pvpDamage}',
-                            style: const TextStyle(
-                              color: AppColors.goldText,
-                              fontSize: 7,
-                              fontWeight: FontWeight.bold,
+                child: Center(
+                  child: hasTool
+                      ? Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              tool!.iconEmoji,
+                              style: const TextStyle(fontSize: 13),
                             ),
+                            Text(
+                              '+${tool.pvpDamage}',
+                              style: const TextStyle(
+                                color: AppColors.goldText,
+                                fontSize: 7,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Text(
+                          '${index + 1}',
+                          style: const TextStyle(
+                            color: AppColors.disabledText,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
                           ),
-                        ],
-                      )
-                    : Text(
-                        '${index + 1}',
-                        style: const TextStyle(color: Colors.white24, fontSize: 10, fontWeight: FontWeight.bold),
-                      ),
+                        ),
+                ),
               ),
             ),
           );

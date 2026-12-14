@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:derin_kazi/core/theme/app_colors.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../mining/application/game_notifier.dart';
 import '../../../mining/domain/models/tile_model.dart';
@@ -33,10 +34,10 @@ class BossHealthBar extends ConsumerWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF1E0505).withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFFF1744), width: 1.5),
+        border: Border.all(color: AppColors.badgeRed, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFFF1744).withValues(alpha: 0.4),
+            color: AppColors.badgeRed.withValues(alpha: 0.4),
             blurRadius: 12,
             spreadRadius: 1,
           ),
@@ -50,12 +51,12 @@ class BossHealthBar extends ConsumerWidget {
             children: [
               const Row(
                 children: [
-                  Text('👑', style: TextStyle(fontSize: 14)),
+                  Icon(Icons.whatshot_rounded, color: AppColors.badgeRed, size: 16),
                   SizedBox(width: 6),
                   Text(
                     'TİTAN BOSS ÇEKİRDEĞİ',
                     style: TextStyle(
-                      color: Color(0xFFFF5252),
+                      color: AppColors.badgeRed,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.2,
@@ -80,7 +81,7 @@ class BossHealthBar extends ConsumerWidget {
               value: hpRatio,
               minHeight: 8,
               backgroundColor: const Color(0xFF380808),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFF1744)),
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.badgeRed),
             ),
           ),
         ],

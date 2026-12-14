@@ -110,7 +110,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 480, maxHeight: 600),
         decoration: BoxDecoration(
-          color: const Color(0xFF140D1A),
+          color: AppColors.hudPanel,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.lavaOrange, width: 2),
           boxShadow: [
@@ -134,7 +134,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                   topLeft: Radius.circular(18),
                   topRight: Radius.circular(18),
                 ),
-                border: Border(bottom: BorderSide(color: Color(0xFF4A2518), width: 1.5)),
+                border: Border(bottom: BorderSide(color: AppColors.outline, width: 1.5)),
               ),
               child: Row(
                 children: [
@@ -214,7 +214,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                       decoration: BoxDecoration(
                         color: AppColors.hudPanel,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF4A2518)),
+                        border: Border.all(color: AppColors.outline),
                       ),
                       child: TextField(
                         controller: _idSearchController,
@@ -320,7 +320,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                           decoration: BoxDecoration(
                             color: AppColors.hudPanel,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFF4A2518)),
+                            border: Border.all(color: AppColors.outline),
                           ),
                           child: Row(
                             children: [

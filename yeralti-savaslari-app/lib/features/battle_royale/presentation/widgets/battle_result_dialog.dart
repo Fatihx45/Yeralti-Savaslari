@@ -1,3 +1,4 @@
+import 'package:derin_kazi/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class BattleResultDialog extends StatelessWidget {
@@ -25,15 +26,15 @@ class BattleResultDialog extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 420),
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: const Color(0xFF0F0F28),
+          color: AppColors.hudPanel,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: hasWinner ? const Color(0xFFFFD700) : const Color(0xFF4A4A8A),
+            color: hasWinner ? AppColors.goldText : AppColors.outlineStrong,
             width: 2.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: (hasWinner ? const Color(0xFFFFD700) : Colors.cyan).withValues(alpha: 0.3),
+              color: (hasWinner ? AppColors.goldText : Colors.cyan).withValues(alpha: 0.3),
               blurRadius: 25,
             ),
           ],
@@ -44,13 +45,13 @@ class BattleResultDialog extends StatelessWidget {
             Icon(
               hasWinner ? Icons.emoji_events : Icons.handshake,
               size: 56,
-              color: hasWinner ? const Color(0xFFFFD700) : Colors.white70,
+              color: hasWinner ? AppColors.goldText : Colors.white70,
             ),
             const SizedBox(height: 12),
             Text(
               hasWinner ? '🏆 ŞAMPİYON BELLİ OLDU!' : '🤝 OYUN BERABERE BİTTİ!',
               style: TextStyle(
-                color: hasWinner ? const Color(0xFFFFD700) : Colors.white,
+                color: hasWinner ? AppColors.goldText : Colors.white,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1,
@@ -61,9 +62,9 @@ class BattleResultDialog extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF16163A),
+                color: AppColors.shopPanel,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF2E2E68)),
+                border: Border.all(color: AppColors.outline),
               ),
               child: Text(
                 hasWinner
@@ -80,7 +81,7 @@ class BattleResultDialog extends StatelessWidget {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white70,
-                      side: const BorderSide(color: Color(0xFF4A4A8A)),
+                      side: const BorderSide(color: AppColors.outlineStrong),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     onPressed: onMainMenu,

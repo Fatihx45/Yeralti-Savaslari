@@ -39,7 +39,7 @@ class CountdownOverlay extends ConsumerWidget {
                 height: 100,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF16163A),
+                  color: AppColors.shopPanel,
                   border: Border.all(color: AppColors.neonGreen, width: 3),
                   boxShadow: [
                     BoxShadow(

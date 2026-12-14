@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../mining/application/game_notifier.dart';
 import '../../../multiplayer/presentation/screens/main_menu_screen.dart';
 import '../../../onboarding/presentation/screens/onboarding_screen.dart';
@@ -16,7 +17,8 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
+class _SplashScreenState extends ConsumerState<SplashScreen>
+    with TickerProviderStateMixin {
   late AnimationController _particleController;
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
@@ -28,47 +30,43 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
   final List<LavaParticle> _particles = [];
   final Random _rnd = Random();
 
-  final List<String> _loadingTipsTr = [
-    '🌋 1-500 Bölüm volkanik derinlik haritaları inşa ediliyor...',
-    '⛏️ Titanyum kazmalar, dinamitler ve silahlar kuşanılıyor...',
-    '👥 Çok oyunculu lobi odaları ve arkadaş ağı senkronize ediliyor...',
-    '👑 500. Bölüm Titan\'ın Kalbi ve Boss zindanı mühürleniyor...',
+  final List<(IconData, String)> _loadingTipsTr = const [
+    (Icons.terrain_rounded, '1–500 bölüm volkanik derinlik haritaları hazırlanıyor...'),
+    (Icons.hardware_rounded, 'Titanyum kazmalar ve silahlar kuşanılıyor...'),
+    (Icons.groups_rounded, 'Madenci ekibi ve görevler senkronize ediliyor...'),
+    (Icons.shield_rounded, '500. bölüm Titan\'ın Kalbi mühürleniyor...'),
   ];
 
-  final List<String> _loadingTipsEn = [
-    '🌋 Constructing Stage 1-500 volcanic depth maps...',
-    '⛏️ Equipping titanium pickaxes, dynamites & weapons...',
-    '👥 Synchronizing multiplayer lobby rooms & friends network...',
-    '👑 Sealing Stage 500 Heart of Titan Boss dungeon...',
+  final List<(IconData, String)> _loadingTipsEn = const [
+    (Icons.terrain_rounded, 'Constructing Stage 1–500 volcanic depth maps...'),
+    (Icons.hardware_rounded, 'Equipping titanium pickaxes and weapons...'),
+    (Icons.groups_rounded, 'Synchronizing mining squad and quests...'),
+    (Icons.shield_rounded, 'Sealing Stage 500 Heart of Titan...'),
   ];
 
   @override
   void initState() {
     super.initState();
 
-    // 1. Parçacık Animasyonu (Sonsuz Döngü)
     _particleController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 10),
     )..repeat();
 
-    // 2. Nefes Alan Magma Logo Animasyonu
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: const Duration(milliseconds: 1600),
     )..repeat(reverse: true);
 
-    _pulseAnimation = Tween<double>(begin: 1.0, end: 1.06).animate(
+    _pulseAnimation = Tween<double>(begin: 0.98, end: 1.04).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOutSine),
     );
 
-    // 3. Parçacıkları Başlat
-    for (int i = 0; i < 45; i++) {
+    for (int i = 0; i < 40; i++) {
       _particles.add(LavaParticle.random(_rnd, const Size(800, 600)));
     }
 
-    // 4. İpucu Değiştirme Zamanlayıcısı
-    _tipTimer = Timer.periodic(const Duration(milliseconds: 1100), (_) {
+    _tipTimer = Timer.periodic(const Duration(milliseconds: 1000), (_) {
       if (mounted) {
         setState(() {
           _currentTipIndex = (_currentTipIndex + 1) % _loadingTipsTr.length;
@@ -76,17 +74,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
       }
     });
 
-    // 5. Yükleme Barı İlerlemesi (0.0 -> 1.0)
     _startProgress();
   }
 
   void _startProgress() {
     const totalSteps = 100;
-    const intervalMs = 28; // ~2.8 saniyede açılış tamamlanır
+    const intervalMs = 26;
 
-    _progressTimer = Timer.periodic(const Duration(milliseconds: intervalMs), (timer) {
+    _progressTimer =
+        Timer.periodic(const Duration(milliseconds: intervalMs), (timer) {
       if (!mounted) return;
-
       setState(() {
         _loadingProgress += 1.0 / totalSteps;
         if (_loadingProgress >= 1.0) {
@@ -99,12 +96,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
   }
 
   void _navigateToNextScreen() {
-    Future.delayed(const Duration(milliseconds: 250), () async {
+    Future.delayed(const Duration(milliseconds: 220), () async {
       if (!mounted) return;
-
       final prefs = await SharedPreferences.getInstance();
       final hasSeenOnboarding = prefs.getBool('has_seen_onboarding') ?? false;
-
       if (!mounted) return;
 
       final Widget targetScreen = hasSeenOnboarding
@@ -114,14 +109,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
       Navigator.pushReplacement(
         context,
         PageRouteBuilder(
-          transitionDuration: const Duration(milliseconds: 800),
-          pageBuilder: (context, animation, secondaryAnimation) => targetScreen,
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            return FadeTransition(
-              opacity: animation,
-              child: child,
-            );
-          },
+          transitionDuration: const Duration(milliseconds: 600),
+          pageBuilder: (_, _, _) => targetScreen,
+          transitionsBuilder: (_, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
         ),
       );
     });
@@ -138,199 +129,168 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
-    final lang = ref.watch(gameNotifierProvider.select((s) => s.player.languageCode));
+    final lang =
+        ref.watch(gameNotifierProvider.select((s) => s.player.languageCode));
     final isEn = lang == 'en';
     final tips = isEn ? _loadingTipsEn : _loadingTipsTr;
-    final currentTip = tips[_currentTipIndex % tips.length];
+    final (tipIcon, tipText) = tips[_currentTipIndex % tips.length];
+    final int percent = (_loadingProgress * 100).round().clamp(0, 100);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
+        fit: StackFit.expand,
         children: [
-          // KATMAN 1: VOLKANİK ARKA PLAN GRADIENT
-          Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: const BoxDecoration(
+          // 1. Nötr kömür zemin + alttan hafif kor ışıması
+          DecoratedBox(
+            decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: Alignment(0, -0.1),
-                radius: 1.4,
+                center: const Alignment(0, 0.85),
+                radius: 1.15,
                 colors: [
-                  Color(0xFF2A1525), // Merkez kor tonu
-                  Color(0xFF140D1A), // Orta obsidyen
-                  Color(0xFF07050A), // Dış derin zemin
+                  AppColors.lavaDeep.withValues(alpha: 0.18),
+                  AppColors.background,
                 ],
               ),
             ),
           ),
 
-          // KATMAN 2: CANLI LAV KIVILCIMI PARÇACIK MOTORU
+          // 2. Lav parçacıkları
           AnimatedBuilder(
             animation: _particleController,
-            builder: (context, child) {
-              return CustomPaint(
-                size: Size.infinite,
-                painter: LavaParticlesPainter(
-                  animationValue: _particleController.value,
-                  particles: _particles,
-                ),
-              );
-            },
+            builder: (context, _) => CustomPaint(
+              size: Size.infinite,
+              painter: LavaParticlesPainter(
+                animationValue: _particleController.value,
+                particles: _particles,
+              ),
+            ),
           ),
 
-          // KATMAN 3: MERKEZİ LOGO, TİPOGRAFİ VE YÜKLEME BİLEŞENLERİ
-          Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // 🌋 NEFES ALAN MAGMA LOGO ARMASI
-                  AnimatedBuilder(
-                    animation: _pulseAnimation,
-                    builder: (context, child) {
-                      return Transform.scale(
+          // 3. Merkez içerik
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTheme.spaceXL,
+                  vertical: AppTheme.spaceMD,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Çerçevesiz, kenarları zemine eriyen nefes alan logo
+                    AnimatedBuilder(
+                      animation: _pulseAnimation,
+                      builder: (context, child) => Transform.scale(
                         scale: _pulseAnimation.value,
-                        child: Container(
-                          height: 165,
-                          width: 185,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF100A15),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: const Color(0xFFFF6D00), width: 2.5),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFFF3D00).withValues(alpha: 0.65),
-                                blurRadius: 36,
-                                spreadRadius: 4,
+                        child: child,
+                      ),
+                      child: SizedBox(
+                        height: 156,
+                        width: 180,
+                        child: ShaderMask(
+                          shaderCallback: (Rect bounds) => const RadialGradient(
+                            center: Alignment.center,
+                            radius: 0.72,
+                            colors: [
+                              Colors.white,
+                              Colors.white,
+                              Colors.transparent,
+                            ],
+                            stops: [0.0, 0.66, 1.0],
+                          ).createShader(bounds),
+                          blendMode: BlendMode.dstIn,
+                          child: Image.asset(
+                            'assets/image/logo.jpg',
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.spaceSM),
+
+                    // Başlık (Oswald 28 pt)
+                    Text(
+                      isEn ? 'UNDERGROUND WARS' : 'YERALTI SAVAŞLARI',
+                      textAlign: TextAlign.center,
+                      style: AppTheme.resultTitle.copyWith(
+                        letterSpacing: 2.0,
+                        color: AppColors.primaryText,
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.spaceLG),
+
+                    // Dövme çelik yükleme çubuğu
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 340),
+                      child: Column(
+                        children: [
+                          Container(
+                            height: 10,
+                            padding: const EdgeInsets.all(1.5),
+                            decoration: BoxDecoration(
+                              color: AppColors.panelBox,
+                              borderRadius:
+                                  BorderRadius.circular(AppTheme.radiusChip),
+                              border: Border.all(
+                                color: AppColors.outline,
+                                width: 1,
                               ),
-                              BoxShadow(
-                                color: const Color(0xFFFFD600).withValues(alpha: 0.4),
-                                blurRadius: 16,
-                                spreadRadius: 1,
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: FractionallySizedBox(
+                                  widthFactor: _loadingProgress.clamp(0.0, 1.0),
+                                  child: Container(
+                                    decoration: const BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          AppColors.lavaDeep,
+                                          AppColors.lavaOrange,
+                                          AppColors.lavaGlow,
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.9),
-                                blurRadius: 20,
-                                offset: const Offset(0, 10),
+                            ),
+                          ),
+                          const SizedBox(height: AppTheme.spaceSM),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                '%$percent',
+                                style: AppTheme.label.copyWith(
+                                  color: AppColors.goldText,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(width: AppTheme.spaceSM),
+                              Icon(
+                                tipIcon,
+                                size: 14,
+                                color: AppColors.secondaryText,
+                              ),
+                              const SizedBox(width: AppTheme.spaceXS),
+                              Flexible(
+                                child: Text(
+                                  tipText,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTheme.label,
+                                ),
                               ),
                             ],
                           ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(22),
-                            child: Image.asset(
-                              'assets/image/logo.jpg',
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 18),
-
-                  // ⚔️ PARILDAYAN VOLKANİK BAŞLIK & TİPOGRAFİ
-                  ShaderMask(
-                    shaderCallback: (bounds) => const LinearGradient(
-                      colors: [Color(0xFFFFD54F), Color(0xFFFF5722), Color(0xFFFFAB00)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ).createShader(bounds),
-                    child: Text(
-                      isEn ? 'UNDERGROUND WARS' : 'YERALTI SAVAŞLARI',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 2.2,
+                        ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    isEn
-                        ? 'Deep Mining • 500 Stages & Battle Royale'
-                        : 'Derin Kazı • 500 Bölüm Hikaye & Battle Royale',
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-
-                  // ⚡ AKKOR LAV ENERJİ YÜKLEME ÇUBUĞU
-                  Container(
-                    width: 320,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0E0812),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF4A2518), width: 1.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.lavaOrange.withValues(alpha: 0.2),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Stack(
-                      children: [
-                        // İlerleme Dolgusu (Gradient & Glow)
-                        FractionallySizedBox(
-                          widthFactor: _loadingProgress.clamp(0.0, 1.0),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xFFFF3D00),
-                                  Color(0xFFFF9100),
-                                  Color(0xFFFFD600),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(8),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFFFF9100).withValues(alpha: 0.8),
-                                  blurRadius: 10,
-                                  spreadRadius: 1,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Yüzde Göstergesi & İpucu Metni
-                  Text(
-                    '%${(_loadingProgress * 100).toInt()}',
-                    style: const TextStyle(
-                      color: AppColors.goldText,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 13,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    child: Text(
-                      currentTip,
-                      key: ValueKey<String>(currentTip),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white60,
-                        fontSize: 11,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

@@ -339,7 +339,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: const BoxDecoration(
                 color: AppColors.hudPanel,
-                border: Border(bottom: BorderSide(color: Color(0xFF4A2518), width: 1.5)),
+                border: Border(bottom: BorderSide(color: AppColors.outline, width: 1.5)),
               ),
               child: Row(
                 children: [
@@ -375,7 +375,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.panelBox,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF4A2518)),
+                      border: Border.all(color: AppColors.outline),
                     ),
                     child: Row(
                       children: [
@@ -670,7 +670,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           _buildStatDivider(),
           _buildMiniStat(isEn ? 'STAGE' : 'BÖLÜM', '${player.unlockedStage}/500', Icons.terrain, AppColors.neonGreen),
           _buildStatDivider(),
-          _buildMiniStat(isEn ? 'BOSS WINS' : 'BOSS ZAFERİ', '${player.bossesDefeatedTotal}', Icons.military_tech, const Color(0xFFFF5252)),
+          _buildMiniStat(isEn ? 'BOSS WINS' : 'BOSS ZAFERİ', '${player.bossesDefeatedTotal}', Icons.military_tech, AppColors.badgeRed),
           _buildStatDivider(),
           _buildMiniStat(isEn ? 'BADGES' : 'ROZETLER', '$totalClaimed/${_allBadges.length}', Icons.emoji_events, AppColors.goldText),
         ],
@@ -723,7 +723,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.goldText : const Color(0xFF141438),
+                  color: isSelected ? AppColors.goldText : AppColors.shopPanel,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: isSelected ? AppColors.goldText : const Color(0xFF2C2C64),
@@ -762,7 +762,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF131336),
+        color: AppColors.shopPanel,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isClaimed

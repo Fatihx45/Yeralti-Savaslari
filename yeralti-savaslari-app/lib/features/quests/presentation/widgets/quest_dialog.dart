@@ -4,8 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../mining/application/game_notifier.dart';
 import '../../../mining/presentation/screens/mining_screen.dart';
 import '../../domain/models/daily_quest_model.dart';
-import '../../../multiplayer/presentation/screens/lobby_screen.dart';
-import '../../../multiplayer/application/lobby_notifier.dart';
+import '../../../multiplayer/presentation/screens/matchmaking_screen.dart';
 
 class QuestDialog extends ConsumerStatefulWidget {
   const QuestDialog({super.key});
@@ -47,13 +46,13 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
   Color _getDifficultyColor(QuestDifficulty difficulty) {
     switch (difficulty) {
       case QuestDifficulty.easy:
-        return const Color(0xFF00E676);
+        return AppColors.neonGreen;
       case QuestDifficulty.medium:
-        return const Color(0xFFFFD54F);
+        return AppColors.goldText;
       case QuestDifficulty.hard:
-        return const Color(0xFFFF5252);
+        return AppColors.badgeRed;
       case QuestDifficulty.legendary:
-        return const Color(0xFFE040FB);
+        return AppColors.rarePurple;
     }
   }
 
@@ -74,11 +73,10 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
     Navigator.pop(context); // Diyalogu kapat
 
     if (quest.actionType == QuestActionType.pvp) {
-      // Multiplayer / Battle Royale Odası Kur & Yönlendir
-      ref.read(lobbyNotifierProvider.notifier).createRoom(maxPlayers: 4);
+      // Gerçek Küresel Eşleşme Ekranına Yönlendir
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (ctx) => const LobbyScreen()),
+        MaterialPageRoute(builder: (ctx) => const MatchmakingScreen()),
       );
     } else {
       // Solo Madencilik Başlat & Yönlendir
@@ -109,7 +107,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
         constraints: const BoxConstraints(maxWidth: 580, maxHeight: 420),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFF140D1A),
+          color: AppColors.hudPanel,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.lavaOrange, width: 1.8),
           boxShadow: [
@@ -173,7 +171,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
               decoration: BoxDecoration(
                 color: AppColors.hudPanel,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF4A2518)),
+                border: Border.all(color: AppColors.outline),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -253,7 +251,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                               width: 28,
                               height: 28,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0D0D26),
+                                color: AppColors.hudPanel,
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(color: diffColor.withValues(alpha: 0.6)),
                               ),
@@ -374,7 +372,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                           const SizedBox(height: 5),
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: quest.isClaimed ? const Color(0xFF222244) : AppColors.neonGreen,
+                              backgroundColor: quest.isClaimed ? AppColors.outline : AppColors.neonGreen,
                               foregroundColor: quest.isClaimed ? Colors.white38 : Colors.black,
                               padding: const EdgeInsets.symmetric(vertical: 5),
                               minimumSize: const Size(double.infinity, 26),
@@ -433,8 +431,8 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
         ),
         selected: isSelected,
         selectedColor: AppColors.goldText,
-        backgroundColor: const Color(0xFF16163A),
-        side: BorderSide(color: isSelected ? AppColors.goldText : const Color(0xFF2E2E68)),
+        backgroundColor: AppColors.shopPanel,
+        side: BorderSide(color: isSelected ? AppColors.goldText : AppColors.outline),
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 0),
         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         onSelected: (_) {

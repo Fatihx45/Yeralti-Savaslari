@@ -42,14 +42,14 @@ class _JoinRoomScreenState extends ConsumerState<JoinRoomScreen> {
             constraints: const BoxConstraints(maxWidth: 440),
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F0F28),
+              color: AppColors.hudPanel,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFF2E2E68), width: 1.5),
+              border: Border.all(color: AppColors.outline, width: 1.5),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.vpn_key, color: Color(0xFFE040FB), size: 40),
+                const Icon(Icons.vpn_key, color: AppColors.rarePurple, size: 40),
                 const SizedBox(height: 12),
                 const Text(
                   '6 Haneli Oda Kodunu Girin',
@@ -58,7 +58,7 @@ class _JoinRoomScreenState extends ConsumerState<JoinRoomScreen> {
                 const SizedBox(height: 6),
                 const Text(
                   'Arkadaşınızın paylaştığı oda kodunu girerek lobiye katılın:',
-                  style: TextStyle(color: Color(0xFF8E8EAE), fontSize: 12),
+                  style: TextStyle(color: AppColors.secondaryText, fontSize: 12),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),
@@ -80,14 +80,14 @@ class _JoinRoomScreenState extends ConsumerState<JoinRoomScreen> {
                     hintText: 'ABCDEF',
                     hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.2), letterSpacing: 8),
                     filled: true,
-                    fillColor: const Color(0xFF16163A),
+                    fillColor: AppColors.shopPanel,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF2E2E68)),
+                      borderSide: const BorderSide(color: AppColors.outline),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE040FB), width: 2),
+                      borderSide: const BorderSide(color: AppColors.rarePurple, width: 2),
                     ),
                   ),
                 ),
@@ -105,9 +105,9 @@ class _JoinRoomScreenState extends ConsumerState<JoinRoomScreen> {
                   height: 48,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1E1038),
-                      foregroundColor: const Color(0xFFE040FB),
-                      side: const BorderSide(color: Color(0xFFE040FB), width: 1.5),
+                      backgroundColor: AppColors.shopPanel,
+                      foregroundColor: AppColors.rarePurple,
+                      side: const BorderSide(color: AppColors.rarePurple, width: 1.5),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       elevation: 6,
                     ),

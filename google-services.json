@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "102105427663",
+    "project_id": "yeralti-savaslari",
+    "storage_bucket": "yeralti-savaslari.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:102105427663:android:5afb63b6785dcdf1ec51ba",
+        "android_client_info": {
+          "package_name": "tr.com.olmeztech.yeraltisavaslari"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvkEXK1GlYprQRtXCvlqJCRr7T6YyW-8A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

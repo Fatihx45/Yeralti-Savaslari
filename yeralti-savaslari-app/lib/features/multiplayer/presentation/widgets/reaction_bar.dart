@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:derin_kazi/core/theme/app_colors.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../mining/application/game_notifier.dart';
 
@@ -7,12 +8,12 @@ class ReactionBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const emojis = ['⛏️', '💎', '❤️', '🔥', '👑', '💣'];
+    const emojis = ['??', '??', '??', '??', '??', '??'];
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F0F28).withValues(alpha: 0.85),
+        color: AppColors.hudPanel.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFF2A2A5E), width: 1),
       ),

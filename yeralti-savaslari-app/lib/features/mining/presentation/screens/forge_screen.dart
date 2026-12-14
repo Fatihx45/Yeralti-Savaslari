@@ -356,7 +356,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
                   style: ElevatedButton.styleFrom(
                     backgroundColor: isMax
                         ? Colors.grey.shade800
-                        : (canAfford ? const Color(0xFFFF9100) : Colors.grey.shade800),
+                        : (canAfford ? AppColors.lavaGlow : Colors.grey.shade800),
                     foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     minimumSize: const Size(double.infinity, 30),

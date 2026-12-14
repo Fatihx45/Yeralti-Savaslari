@@ -1,4 +1,4 @@
-import 'dart:math';
+﻿import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/models/grid_model.dart';
@@ -27,18 +27,18 @@ class TileGridPainter extends CustomPainter {
     final double cellWidth = size.width / cols;
     final double cellHeight = size.height / rows;
 
-    // 1. 10 Biyoma Özel Zemin Dokusu & Renk Paleti
+    // 1. 10 Biyoma Özel Zemin Dokusu & Renk Paleti (düz ve sakin, seyrek nokta)
     final Color groundColor = _getBiomeGroundColor(grid.biomeName);
     final Paint soilPaint = Paint()..color = groundColor;
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), soilPaint);
 
     final Paint dotPaint = Paint()
-      ..color = Colors.black.withValues(alpha: 0.35)
-      ..strokeWidth = 1.5;
+      ..color = Colors.black.withValues(alpha: 0.20)
+      ..strokeWidth = 1.0;
 
-    for (double x = 4; x < size.width; x += 12) {
-      for (double y = 4; y < size.height; y += 12) {
-        canvas.drawCircle(Offset(x, y), 0.8, dotPaint);
+    for (double x = 8; x < size.width; x += 20) {
+      for (double y = 8; y < size.height; y += 20) {
+        canvas.drawCircle(Offset(x, y), 0.7, dotPaint);
       }
     }
 
@@ -82,15 +82,15 @@ class TileGridPainter extends CustomPainter {
       // 1. Düşman Tehlike Aurası
       final Paint auraPaint = Paint()
         ..color = enemy.isBoss
-            ? const Color(0xFFFFD700).withValues(alpha: 0.45)
-            : const Color(0xFFFF1744).withValues(alpha: 0.35)
+            ? AppColors.goldText.withValues(alpha: 0.45)
+            : AppColors.badgeRed.withValues(alpha: 0.35)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, enemy.isBoss ? 6 : 3);
       canvas.drawCircle(Offset(cx, cy), radius, auraPaint);
 
       // Boss Çerçeve Parıltısı
       if (enemy.isBoss) {
         final Paint bossRing = Paint()
-          ..color = const Color(0xFFFFD700)
+          ..color = AppColors.goldText
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5;
         canvas.drawCircle(Offset(cx, cy), radius + 2, bossRing);
@@ -127,15 +127,8 @@ class TileGridPainter extends CustomPainter {
         bgPaint,
       );
 
-      // Can Barı Doluluk (Düşmanlar için Kırmızı/Bordo Tonları)
-      Color hpColor = const Color(0xFFFF1744);
-      if (hpRatio < 0.3) {
-        hpColor = const Color(0xFFFF0033);
-      } else if (hpRatio < 0.6) {
-        hpColor = const Color(0xFFFF5252);
-      }
-
-      final Paint fillPaint = Paint()..color = hpColor;
+      // Can Barı Doluluk (Düşmanlar için Kırmızı)
+      final Paint fillPaint = Paint()..color = AppColors.badgeRed;
       canvas.drawRRect(
         RRect.fromRectAndRadius(Rect.fromLTWH(barLeft, barTop, barWidth * hpRatio, barHeight), const Radius.circular(2)),
         fillPaint,
@@ -143,7 +136,7 @@ class TileGridPainter extends CustomPainter {
 
       // Can Barı Çerçevesi
       final Paint borderPaint = Paint()
-        ..color = const Color(0xFFFF1744).withValues(alpha: 0.6)
+        ..color = AppColors.badgeRed.withValues(alpha: 0.6)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.8;
       canvas.drawRRect(
@@ -156,7 +149,7 @@ class TileGridPainter extends CustomPainter {
       final nameSpan = TextSpan(
         text: enemyLabel.length > 14 ? '${enemyLabel.substring(0, 12)}..' : enemyLabel,
         style: TextStyle(
-          color: enemy.isBoss ? const Color(0xFFFFD700) : const Color(0xFFFF8A80),
+          color: enemy.isBoss ? AppColors.goldText : const Color(0xFFFF8A80),
           fontSize: 6.5 * scale,
           fontWeight: FontWeight.bold,
           shadows: const [Shadow(color: Colors.black, blurRadius: 3)],
@@ -174,7 +167,7 @@ class TileGridPainter extends CustomPainter {
 
       final Paint enemyBadgeBg = Paint()..color = const Color(0xFF280808).withValues(alpha: 0.85);
       final Paint enemyBadgeBorder = Paint()
-        ..color = const Color(0xFFFF1744).withValues(alpha: 0.7)
+        ..color = AppColors.badgeRed.withValues(alpha: 0.7)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.8;
 
@@ -196,12 +189,12 @@ class TileGridPainter extends CustomPainter {
 
   void _drawOtherPlayers(Canvas canvas, List<RemotePlayerModel> players, double cellWidth, double cellHeight) {
     const List<Color> playerShirtColors = [
-      Color(0xFF00E676), // Neon Yeşil
-      Color(0xFF00E5FF), // Cyan
-      Color(0xFFFFD600), // Altın Sarısı
+      AppColors.neonGreen, // Neon Yeşil
+      AppColors.cyanText, // Cyan
+      AppColors.goldText, // Altın Sarısı
       Color(0xFFFF9100), // Turuncu
-      Color(0xFFE040FB), // Mor
-      Color(0xFFFF5252), // Kırmızı
+      AppColors.rarePurple, // Mor
+      AppColors.badgeRed, // Kırmızı
       Color(0xFF1DE9B6), // Turkuaz
       Color(0xFF448AFF), // Mavi
       Color(0xFFB388FF), // Eflatun
@@ -246,7 +239,7 @@ class TileGridPainter extends CustomPainter {
         scale,
         shirtColor: shirtColor,
         pantsColor: pantsColor,
-        helmetColor: const Color(0xFFFFD600), // Parlak Sarı Madenci Bareti
+        helmetColor: AppColors.goldText, // Parlak Sarı Madenci Bareti
         nameLabel: p.displayName.isNotEmpty ? p.displayName : 'Madenci',
         hp: p.hp,
         maxHp: p.maxHp,
@@ -263,49 +256,60 @@ class TileGridPainter extends CustomPainter {
       cellHeight,
     );
 
-    // Neon Yeşil Hedef Vurgu Çerçevesi
-    final Paint reticlePaint = Paint()
-      ..color = AppColors.neonGreen
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-
-    final RRect rrect = RRect.fromRectAndRadius(targetRect.deflate(1), const Radius.circular(3));
-    canvas.drawRRect(rrect, reticlePaint);
-
-    // 4 Köşe Vurgusu
-    final double cornerLen = min(cellWidth, cellHeight) * 0.25;
+    // Yalnızca 4 köşe, lav parıltısı (#FFA24D)
+    final double cornerLen = min(cellWidth, cellHeight) * 0.28;
     final Paint cornerPaint = Paint()
-      ..color = Colors.white
+      ..color = AppColors.lavaGlow
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5;
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.square;
+
+    final Rect r = targetRect.deflate(1.2);
 
     // Sol-Üst
-    canvas.drawLine(Offset(targetRect.left + 1, targetRect.top + 1), Offset(targetRect.left + 1 + cornerLen, targetRect.top + 1), cornerPaint);
-    canvas.drawLine(Offset(targetRect.left + 1, targetRect.top + 1), Offset(targetRect.left + 1, targetRect.top + 1 + cornerLen), cornerPaint);
+    canvas.drawLine(Offset(r.left, r.top), Offset(r.left + cornerLen, r.top), cornerPaint);
+    canvas.drawLine(Offset(r.left, r.top), Offset(r.left, r.top + cornerLen), cornerPaint);
 
     // Sağ-Üst
-    canvas.drawLine(Offset(targetRect.right - 1, targetRect.top + 1), Offset(targetRect.right - 1 - cornerLen, targetRect.top + 1), cornerPaint);
-    canvas.drawLine(Offset(targetRect.right - 1, targetRect.top + 1), Offset(targetRect.right - 1, targetRect.top + 1 + cornerLen), cornerPaint);
+    canvas.drawLine(Offset(r.right, r.top), Offset(r.right - cornerLen, r.top), cornerPaint);
+    canvas.drawLine(Offset(r.right, r.top), Offset(r.right, r.top + cornerLen), cornerPaint);
 
     // Sol-Alt
-    canvas.drawLine(Offset(targetRect.left + 1, targetRect.bottom - 1), Offset(targetRect.left + 1 + cornerLen, targetRect.bottom - 1), cornerPaint);
-    canvas.drawLine(Offset(targetRect.left + 1, targetRect.bottom - 1), Offset(targetRect.left + 1, targetRect.bottom - 1 - cornerLen), cornerPaint);
+    canvas.drawLine(Offset(r.left, r.bottom), Offset(r.left + cornerLen, r.bottom), cornerPaint);
+    canvas.drawLine(Offset(r.left, r.bottom), Offset(r.left, r.bottom - cornerLen), cornerPaint);
 
     // Sağ-Alt
-    canvas.drawLine(Offset(targetRect.right - 1, targetRect.bottom - 1), Offset(targetRect.right - 1 - cornerLen, targetRect.bottom - 1), cornerPaint);
-    canvas.drawLine(Offset(targetRect.right - 1, targetRect.bottom - 1), Offset(targetRect.right - 1, targetRect.bottom - 1 - cornerLen), cornerPaint);
+    canvas.drawLine(Offset(r.right, r.bottom), Offset(r.right - cornerLen, r.bottom), cornerPaint);
+    canvas.drawLine(Offset(r.right, r.bottom), Offset(r.right, r.bottom - cornerLen), cornerPaint);
+  }
+
+  bool _isWallAt(int row, int col) {
+    if (row < 0 || row >= grid.rows || col < 0 || col >= grid.columns) return false;
+    final t = grid.tiles[row][col];
+    return !t.isCleared && t.type != TileType.empty;
   }
 
   void _drawTile(Canvas canvas, TileModel tile, Rect rect, int row, int col) {
     if (tile.isCleared || tile.type == TileType.empty) {
-      // Kazılmış siyah alan
+      // Kazılmış boş tünel (#08080A)
       final Paint emptyPaint = Paint()..color = AppColors.emptyTile;
       canvas.drawRect(rect, emptyPaint);
 
-      // İnce koyu kırmızı parçacıklar
-      final Paint speckPaint = Paint()..color = const Color(0xFF3A1010);
-      canvas.drawCircle(Offset(rect.center.dx - 4, rect.center.dy - 3), 1, speckPaint);
-      canvas.drawCircle(Offset(rect.center.dx + 5, rect.center.dy + 4), 1.2, speckPaint);
+      // Komşu duvar tarafında 3 px iç gölge
+      final Paint shadowPaint = Paint()..color = Colors.black.withValues(alpha: 0.55);
+      const double shadowDepth = 3.0;
+      if (_isWallAt(row - 1, col)) {
+        canvas.drawRect(Rect.fromLTWH(rect.left, rect.top, rect.width, shadowDepth), shadowPaint);
+      }
+      if (_isWallAt(row + 1, col)) {
+        canvas.drawRect(Rect.fromLTWH(rect.left, rect.bottom - shadowDepth, rect.width, shadowDepth), shadowPaint);
+      }
+      if (_isWallAt(row, col - 1)) {
+        canvas.drawRect(Rect.fromLTWH(rect.left, rect.top, shadowDepth, rect.height), shadowPaint);
+      }
+      if (_isWallAt(row, col + 1)) {
+        canvas.drawRect(Rect.fromLTWH(rect.right - shadowDepth, rect.top, shadowDepth, rect.height), shadowPaint);
+      }
       return;
     }
 
@@ -324,7 +328,7 @@ class TileGridPainter extends CustomPainter {
       case TileType.tnt:         // Dışarıdan normal toprak gibi görünür (Gizli)
       case TileType.potion:      // Dışarıdan normal toprak gibi görünür (Gizli)
       case TileType.specialItem: // Dışarıdan normal toprak gibi görünür (Gizli)
-        _drawSoilTile(canvas, rect, tile);
+        _drawSoilTile(canvas, rect, tile, row, col);
         break;
       case TileType.bossCore:
         _drawBossCoreTile(canvas, rect, tile);
@@ -341,96 +345,157 @@ class TileGridPainter extends CustomPainter {
   }
 
   void _drawBossCoreTile(Canvas canvas, Rect rect, TileModel tile) {
-    // 👑 Titan Kristal Çekirdeği: Devasa Parlayan Mor/Eflatun Kristal
+    // Boss çekirdeği: rarePurple gövde, lav çatlağı, yumuşak dış parıltı
     final Paint outerGlow = Paint()
-      ..color = const Color(0xFFE040FB).withValues(alpha: 0.5)
+      ..color = AppColors.rarePurple.withValues(alpha: 0.45)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
-    canvas.drawRect(rect.inflate(2), outerGlow);
+    canvas.drawRect(rect.inflate(1.5), outerGlow);
 
-    final Paint baseFill = Paint()..color = const Color(0xFF4A148C);
+    final Paint baseFill = Paint()..color = AppColors.rarePurple;
     final RRect rrect = RRect.fromRectAndRadius(rect.deflate(1), const Radius.circular(4));
     canvas.drawRRect(rrect, baseFill);
 
-    // İç Kristal Çizgileri
-    final Paint crystalLine = Paint()
-      ..color = const Color(0xFFEA80FC)
+    // Lav çatlağı
+    final Paint lavaCrack = Paint()
+      ..color = AppColors.lavaGlow
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
+      ..strokeWidth = 1.8;
 
     final center = rect.center;
-    final Path starPath = Path()
-      ..moveTo(center.dx, rect.top + 2)
-      ..lineTo(rect.right - 2, center.dy)
-      ..lineTo(center.dx, rect.bottom - 2)
-      ..lineTo(rect.left + 2, center.dy)
-      ..close();
-    canvas.drawPath(starPath, crystalLine);
+    final Path crackPath = Path()
+      ..moveTo(rect.left + 3, rect.top + 3)
+      ..lineTo(center.dx, center.dy)
+      ..lineTo(rect.right - 3, rect.bottom - 3)
+      ..moveTo(rect.right - 4, rect.top + 4)
+      ..lineTo(center.dx, center.dy)
+      ..lineTo(rect.left + 4, rect.bottom - 4);
+    canvas.drawPath(crackPath, lavaCrack);
 
-    // Merkez Parlama
-    final Paint centerShine = Paint()..color = Colors.white;
-    canvas.drawCircle(center, 3, centerShine);
+    final Paint centerShine = Paint()..color = AppColors.primaryText;
+    canvas.drawCircle(center, 2.5, centerShine);
 
     final Paint borderPaint = Paint()
-      ..color = const Color(0xFFFFD700)
+      ..color = AppColors.onPurple
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
+      ..strokeWidth = 1.5;
     canvas.drawRRect(rrect, borderPaint);
   }
 
   void _drawSolidGoldTile(Canvas canvas, Rect rect, TileModel tile) {
-    // 1. Canlı Parlak Sarı Ana Dolgu
-    final Paint goldFill = Paint()..color = const Color(0xFFF1C40F);
-    final RRect rrect = RRect.fromRectAndRadius(rect.deflate(0.5), const Radius.circular(2));
-    canvas.drawRRect(rrect, goldFill);
+    // Kırılmaz dövme demir blok (#2F333A) + dört perçin (#8A929E)
+    final Rect inner = rect.deflate(0.6);
+    final RRect rrect = RRect.fromRectAndRadius(inner, const Radius.circular(2));
 
-    // 2. Koyu Altın/Kahverengi Dış Çerçeve
+    final Paint ironFill = Paint()..color = AppColors.ironBlock;
+    canvas.drawRRect(rrect, ironFill);
+
+    // Dış çerçeve
     final Paint borderPaint = Paint()
-      ..color = const Color(0xFF7A5C00)
+      ..color = AppColors.rockShadow
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
+      ..strokeWidth = 1.4;
     canvas.drawRRect(rrect, borderPaint);
 
-    // 3. Sol Üst Köşedeki Kare Beyaz Işıltı / Parlama (Referans görseldeki gibi)
-    final Paint shinePaint = Paint()..color = Colors.white;
-    final Rect shineRect = Rect.fromLTWH(
-      rect.left + 2,
-      rect.top + 2,
-      rect.width * 0.28,
-      rect.height * 0.28,
+    // Üst hafif metalik kenar
+    final Paint topEdge = Paint()
+      ..color = AppColors.outlineStrong.withValues(alpha: 0.6)
+      ..strokeWidth = 1.0;
+    canvas.drawLine(
+      Offset(inner.left + 1, inner.top + 1),
+      Offset(inner.right - 1, inner.top + 1),
+      topEdge,
     );
-    canvas.drawRect(shineRect, shinePaint);
+
+    // Dört köşe perçin
+    final Paint rivetPaint = Paint()..color = AppColors.ironRivet;
+    final double inset = max(3.0, min(inner.width, inner.height) * 0.2);
+    final double rivetR = max(1.1, min(inner.width, inner.height) * 0.065);
+    canvas.drawCircle(Offset(inner.left + inset, inner.top + inset), rivetR, rivetPaint);
+    canvas.drawCircle(Offset(inner.right - inset, inner.top + inset), rivetR, rivetPaint);
+    canvas.drawCircle(Offset(inner.left + inset, inner.bottom - inset), rivetR, rivetPaint);
+    canvas.drawCircle(Offset(inner.right - inset, inner.bottom - inset), rivetR, rivetPaint);
   }
 
   void _drawRockTile(Canvas canvas, Rect rect, TileModel tile) {
-    // Koyu kızıl-kahve çerçeveli kapalı kaya kutusu (İçeriği gizli)
-    final Paint framePaint = Paint()..color = AppColors.tileFrame;
-    final Paint innerPaint = Paint()..color = AppColors.tileRock;
-    final Paint borderPaint = Paint()
-      ..color = const Color(0xFF381010)
+    // Biyomdan bağımsız gri taş (#4A4F58), üst kenar (#6B727D), alt kenar (#2B2E35), köşeli çatlak
+    final Rect inner = rect.deflate(0.8);
+    final RRect rrect = RRect.fromRectAndRadius(inner, const Radius.circular(2));
+
+    final Paint rockFill = Paint()..color = AppColors.tileRock;
+    canvas.drawRRect(rrect, rockFill);
+
+    // Üst kenar ışığı (Kömür ve Demir biyomlarında ayrım için belirgin)
+    final Paint topHighlight = Paint()
+      ..color = AppColors.rockHighlight
+      ..strokeWidth = 2.0;
+    canvas.drawLine(
+      Offset(inner.left + 1, inner.top + 1),
+      Offset(inner.right - 1, inner.top + 1),
+      topHighlight,
+    );
+
+    // Alt kenar gölgesi
+    final Paint bottomShadow = Paint()
+      ..color = AppColors.rockShadow
+      ..strokeWidth = 2.0;
+    canvas.drawLine(
+      Offset(inner.left + 1, inner.bottom - 1),
+      Offset(inner.right - 1, inner.bottom - 1),
+      bottomShadow,
+    );
+
+    // Köşeli çatlak detayı
+    final Paint fissurePaint = Paint()
+      ..color = AppColors.rockShadow.withValues(alpha: 0.75)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
+      ..strokeWidth = 1.0;
+    final Path fissure = Path()
+      ..moveTo(inner.left + inner.width * 0.25, inner.top + inner.height * 0.35)
+      ..lineTo(inner.left + inner.width * 0.52, inner.top + inner.height * 0.48)
+      ..lineTo(inner.left + inner.width * 0.72, inner.top + inner.height * 0.38);
+    canvas.drawPath(fissure, fissurePaint);
 
-    final RRect rrect = RRect.fromRectAndRadius(rect.deflate(1), const Radius.circular(2));
-    canvas.drawRRect(rrect, framePaint);
-    canvas.drawRRect(rrect.deflate(2.5), innerPaint);
+    // İnce dış çerçeve
+    final Paint borderPaint = Paint()
+      ..color = AppColors.rockShadow
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
     canvas.drawRRect(rrect, borderPaint);
-
-    // İç süsleme: Ortada vida/dişli deseni
-    final Paint darkDetail = Paint()..color = const Color(0xFF2B0A0A);
-    final center = rect.center;
-    canvas.drawRect(Rect.fromCenter(center: center, width: rect.width * 0.4, height: rect.height * 0.4), darkDetail);
-
-    final Paint dotPaint = Paint()..color = const Color(0xFFC2571F);
-    canvas.drawCircle(center, 2, dotPaint);
   }
 
-  void _drawSoilTile(Canvas canvas, Rect rect, TileModel tile) {
-    final Paint borderPaint = Paint()
-      ..color = const Color(0xFF9E3E10).withValues(alpha: 0.6)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8;
+  bool _hasAdjacentHiddenMine(int row, int col) {
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (final d in dirs) {
+      final nr = row + d[0];
+      final nc = col + d[1];
+      if (nr >= 0 && nr < grid.rows && nc >= 0 && nc < grid.columns) {
+        final t = grid.tiles[nr][nc];
+        if (!t.isCleared && t.type == TileType.hiddenMine) return true;
+      }
+    }
+    return false;
+  }
 
-    canvas.drawRect(rect.deflate(0.5), borderPaint);
+  void _drawSoilTile(Canvas canvas, Rect rect, TileModel tile, int row, int col) {
+    final Paint borderPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7;
+
+    canvas.drawRect(rect.deflate(0.3), borderPaint);
+
+    // Komşuda gizli mayın varsa ince çatlak / duman uyarısı (haksızlık hissini azaltır)
+    if (_hasAdjacentHiddenMine(row, col)) {
+      final Paint hintPaint = Paint()
+        ..color = AppColors.badgeRed.withValues(alpha: 0.35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0;
+      canvas.drawLine(
+        Offset(rect.center.dx - 3, rect.center.dy + 2),
+        Offset(rect.center.dx + 2, rect.center.dy - 3),
+        hintPaint,
+      );
+    }
   }
 
   void _drawCracks(Canvas canvas, Rect rect, double ratio) {
@@ -466,7 +531,7 @@ class TileGridPainter extends CustomPainter {
     Color helmet = Colors.white;
 
     if (equippedSkinId == 'gold_knight') {
-      shirt = const Color(0xFFFFD700);
+      shirt = AppColors.goldText;
       pants = const Color(0xFFB8860B);
       helmet = const Color(0xFFFFF8DC);
     } else if (equippedSkinId == 'lava_miner') {
@@ -474,11 +539,11 @@ class TileGridPainter extends CustomPainter {
       pants = const Color(0xFF212121);
       helmet = const Color(0xFFFF6E40);
     } else if (equippedSkinId == 'emerald_guardian') {
-      shirt = const Color(0xFF00E676);
+      shirt = AppColors.neonGreen;
       pants = const Color(0xFF1B5E20);
       helmet = const Color(0xFF69F0AE);
     } else if (equippedSkinId == 'crystal_lord') {
-      shirt = const Color(0xFF00E5FF);
+      shirt = AppColors.cyanText;
       pants = const Color(0xFF006064);
       helmet = const Color(0xFFE0F7FA);
     }
@@ -504,9 +569,9 @@ class TileGridPainter extends CustomPainter {
     // Kafa Üstü Emoji Baloncuğu
     if (activeReactionEmoji != null) {
       final bubbleCenter = Offset(center.dx, center.dy - 18 * scale);
-      final bubblePaint = Paint()..color = const Color(0xFF0F0F28);
+      final bubblePaint = Paint()..color = AppColors.hudPanel;
       final borderPaint = Paint()
-        ..color = AppColors.neonGreen
+        ..color = AppColors.outlineStrong
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2;
 
@@ -589,7 +654,7 @@ class TileGridPainter extends CustomPainter {
     canvas.drawCircle(Offset(center.dx, center.dy - 7 * scale), 1.5 * scale, lightPaint);
 
     // 5. Elinde Küçük Kazma İkonu (Madenci kanıtı)
-    final Paint pickaxePaint = Paint()..color = const Color(0xFFFFD700);
+    final Paint pickaxePaint = Paint()..color = AppColors.goldText;
     canvas.drawLine(
       Offset(center.dx + 5 * scale, center.dy),
       Offset(center.dx + 8 * scale, center.dy + 4 * scale),
@@ -612,7 +677,7 @@ class TileGridPainter extends CustomPainter {
 
       // Doluluk (Parlak Yeşil Dostluk Barı)
       final double hpRatio = (hp / max(1, maxHp)).clamp(0.0, 1.0);
-      final Paint hpFill = Paint()..color = const Color(0xFF00E676);
+      final Paint hpFill = Paint()..color = AppColors.neonGreen;
       canvas.drawRRect(
         RRect.fromRectAndRadius(Rect.fromLTWH(barLeft, barTop, barWidth * hpRatio, barHeight), const Radius.circular(2)),
         hpFill,
@@ -664,16 +729,16 @@ class TileGridPainter extends CustomPainter {
   }
 
   Color _getBiomeGroundColor(String biomeName) {
-    if (biomeName.contains('Kızıl Toprak')) return const Color(0xFF5A2208);
-    if (biomeName.contains('Bakır Yamaç')) return const Color(0xFF6E3214);
-    if (biomeName.contains('Kömür')) return const Color(0xFF22222E);
-    if (biomeName.contains('Demir')) return const Color(0xFF383848);
-    if (biomeName.contains('Zümrüt')) return const Color(0xFF0F3A22);
-    if (biomeName.contains('Obsidyen')) return const Color(0xFF26123A);
-    if (biomeName.contains('Ejder')) return const Color(0xFF5E1414);
-    if (biomeName.contains('Buzul')) return const Color(0xFF143854);
-    if (biomeName.contains('Volkanik')) return const Color(0xFF6A1A0A);
-    if (biomeName.contains("Titan")) return const Color(0xFF2E1245);
+    if (biomeName.contains('Kızıl Toprak')) return const Color(0xFF4A2417);
+    if (biomeName.contains('Bakır Yamaç')) return const Color(0xFF5C3620);
+    if (biomeName.contains('Kömür')) return const Color(0xFF23242A);
+    if (biomeName.contains('Demir')) return const Color(0xFF353B44);
+    if (biomeName.contains('Zümrüt')) return const Color(0xFF15352A);
+    if (biomeName.contains('Obsidyen')) return const Color(0xFF221A33);
+    if (biomeName.contains('Ejder')) return const Color(0xFF47161A);
+    if (biomeName.contains('Buzul')) return const Color(0xFF1A3448);
+    if (biomeName.contains('Volkanik')) return const Color(0xFF531C0E);
+    if (biomeName.contains('Titan')) return const Color(0xFF2D1B42);
     return AppColors.soilGround;
   }
 

@@ -282,6 +282,7 @@ class GameNotifier extends StateNotifier<GameState> {
   }
 
   void _triggerHaptic(String type) {
+    if (!state.player.vibrationEnabled) return;
     try {
       if (type == 'heavy') {
         HapticFeedback.heavyImpact();
@@ -291,6 +292,43 @@ class GameNotifier extends StateNotifier<GameState> {
         HapticFeedback.lightImpact();
       }
     } catch (_) {}
+  }
+
+  /// Günlük giriş ödülünü oyuncunun hesabına ekler
+  void grantDailyReward({int gold = 0, int gems = 0}) {
+    state = state.copyWith(
+      player: state.player.copyWith(
+        gold: state.player.gold + gold,
+        gems: state.player.gems + gems,
+        lifetimeEarnings: state.player.lifetimeEarnings + gold,
+      ),
+    );
+    SaveService.savePlayer(state.player);
+  }
+
+  /// Ödüllü reklam ile ekstra altın (örn. bölüm sonu 2x altın)
+  void grantAdBonusGold(int bonusGold) {
+    if (bonusGold <= 0) return;
+    state = state.copyWith(
+      player: state.player.copyWith(
+        gold: state.player.gold + bonusGold,
+        lifetimeEarnings: state.player.lifetimeEarnings + bonusGold,
+      ),
+      lastMessage: '+$bonusGold bonus altın eklendi!',
+    );
+    SaveService.savePlayer(state.player);
+  }
+
+  /// Ödüllü reklam ile mermi ve enerjiyi tamamen doldur
+  void refillAmmoAndEnergy() {
+    state = state.copyWith(
+      player: state.player.copyWith(
+        currentAmmo: max(state.player.currentAmmo, 20),
+        energy: state.player.maxEnergy,
+      ),
+      lastMessage: 'Mermi ve enerjin tamamen doldu!',
+    );
+    SaveService.savePlayer(state.player);
   }
 
   void regenerateEnergy(int amount) {
@@ -384,12 +422,7 @@ class GameNotifier extends StateNotifier<GameState> {
     }
 
     if (targetEnemy != null) {
-      // Düşmana Saldırı!
-      if (state.player.energy <= 0) {
-        state = state.copyWith(lastMessage: 'Saldırmak için enerji gerekli! ⚡');
-        return;
-      }
-
+      // Düşmana Saldırı! (Enerji sınırı yok; saldırı özel yetenek enerjisini doldurur)
       final int nowMs = DateTime.now().millisecondsSinceEpoch;
       int currentCombo = (nowMs - state.lastDigTimestamp < 2500) ? state.comboCount + 1 : 1;
       double comboMultiplier = currentCombo >= 5 ? 1.5 : (currentCombo >= 3 ? 1.25 : 1.0);
@@ -408,7 +441,7 @@ class GameNotifier extends StateNotifier<GameState> {
         return e;
       }).toList();
 
-      final newEnergy = max(0, state.player.energy - 1);
+      final newEnergy = min(state.player.maxEnergy, state.player.energy + 1);
       int newGold = state.player.gold;
       int newGems = state.player.gems;
       int newHp = state.player.hp;
@@ -531,16 +564,8 @@ class GameNotifier extends StateNotifier<GameState> {
       return;
     }
 
-    // 2. Hedeflenen Hücre Taş ise: Kazı İşlemi
-    if (state.player.energy <= 0) {
-      state = state.copyWith(
-        lastMessage: 'Enerji tükendi! Kutu kırarak enerji toplayın. ⚡',
-      );
-      return;
-    }
-
-    // Kazı işlemi - Enerji tüketimi
-    final newEnergy = max(0, state.player.energy - 1);
+    // 2. Hedeflenen Hücre Taş ise: Kazı İşlemi (Enerji sınırı yok; kazdıkça özel yetenek enerjisi dolar)
+    final newEnergy = min(state.player.maxEnergy, state.player.energy + 2);
 
     // Kombo & Kritik Vuruş Hesabı
     final int nowMs = DateTime.now().millisecondsSinceEpoch;
@@ -1197,8 +1222,8 @@ class GameNotifier extends StateNotifier<GameState> {
       newPlayerHp = max(0, state.player.hp - damageTaken);
       _triggerHaptic('heavy');
       if (newPlayerHp <= 0) {
-        newPlayerHp = 40; // Acil toparlanma
-        attackInfo = '💀 Ağır hasar aldınız! Canınız acil yenilendi (+40 ❤️)';
+        newPlayerHp = 0;
+        attackInfo = 'Canınız tükendi! Tur sona erdi.';
       }
     }
 
@@ -1207,6 +1232,25 @@ class GameNotifier extends StateNotifier<GameState> {
       grid: state.grid.copyWith(enemies: updatedEnemies),
       lastMessage: attackInfo ?? state.lastMessage,
     );
+  }
+
+  /// Ödüllü reklam ile tur başına 1 kez canlanma
+  void reviveAfterDeath() {
+    final int revivedHp = max(40, (state.player.maxHp * 0.6).round());
+    state = state.copyWith(
+      player: state.player.copyWith(hp: revivedHp),
+      lastMessage: 'Canlandın! (+$revivedHp Can)',
+    );
+    _saveState();
+  }
+
+  /// Ölüm sonrası mevcut bölümü baştan başlat
+  void restartStageAfterDeath() {
+    final int currentStage = state.grid.stage;
+    state = state.copyWith(
+      player: state.player.copyWith(hp: state.player.maxHp),
+    );
+    startStage(currentStage);
   }
 
   void selectInventoryTool(int index) {

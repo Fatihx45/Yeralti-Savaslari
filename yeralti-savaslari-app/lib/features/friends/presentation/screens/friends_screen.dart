@@ -108,7 +108,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 const SizedBox(width: 8),
                 _buildModalStat('⛏️ Bölüm', '${friend.stage}', AppColors.neonGreen),
                 const SizedBox(width: 8),
-                _buildModalStat('👹 Canavar', '${friend.enemiesKilled}', const Color(0xFFFF5252)),
+                _buildModalStat('👹 Canavar', '${friend.enemiesKilled}', AppColors.badgeRed),
               ],
             ),
             const SizedBox(height: 20),
@@ -136,7 +136,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 ),
                 const SizedBox(width: 10),
                 IconButton(
-                  icon: const Icon(Icons.person_remove, color: Color(0xFFFF5252)),
+                  icon: const Icon(Icons.person_remove, color: AppColors.badgeRed),
                   onPressed: () {
                     ref.read(gameNotifierProvider.notifier).removeFriend(friend.uid);
                     Navigator.pop(ctx);
@@ -189,7 +189,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: const BoxDecoration(
                 color: AppColors.hudPanel,
-                border: Border(bottom: BorderSide(color: Color(0xFF4A2518), width: 1.5)),
+                border: Border(bottom: BorderSide(color: AppColors.outline, width: 1.5)),
               ),
               child: Row(
                 children: [
@@ -327,7 +327,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFF131336),
+            color: AppColors.shopPanel,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: friend.status == FriendStatus.online
@@ -455,7 +455,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
           decoration: BoxDecoration(
             color: const Color(0xFF141436),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF2E2E68)),
+            border: Border.all(color: AppColors.outline),
           ),
           child: Row(
             children: [
@@ -510,7 +510,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF131336),
+              color: AppColors.shopPanel,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: const Color(0xFF242456)),
             ),
@@ -596,7 +596,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFF131336),
+            color: AppColors.shopPanel,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.goldText.withValues(alpha: 0.5)),
           ),
@@ -627,7 +627,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 },
               ),
               IconButton(
-                icon: const Icon(Icons.cancel, color: Color(0xFFFF5252), size: 26),
+                icon: const Icon(Icons.cancel, color: AppColors.badgeRed, size: 26),
                 onPressed: () {
                   notifier.rejectFriendRequest(req);
                 },

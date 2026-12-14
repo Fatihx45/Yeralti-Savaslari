@@ -65,7 +65,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
             label: const Text(
               'GÜÇLENDİR',
               style: TextStyle(
-                color: Color(0xFFE040FB),
+                color: AppColors.rarePurple,
                 fontWeight: FontWeight.bold,
                 fontSize: 11,
               ),
@@ -193,7 +193,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF222244),
+                  color: AppColors.outline,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: isEquipped ? AppColors.neonGreen : Colors.white24,
@@ -337,7 +337,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF222244),
+                  color: AppColors.outline,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Center(
@@ -500,7 +500,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: const Color(0xFF222244),
+              color: AppColors.outline,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Center(child: Text(emoji, style: const TextStyle(fontSize: 18))),

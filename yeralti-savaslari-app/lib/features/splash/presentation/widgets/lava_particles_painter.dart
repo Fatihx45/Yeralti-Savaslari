@@ -1,3 +1,4 @@
+import 'package:derin_kazi/core/theme/app_colors.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 
@@ -20,10 +21,10 @@ class LavaParticle {
 
   static LavaParticle random(Random rnd, Size size) {
     final colors = [
-      const Color(0xFFFF5722), // Lav Turuncusu
-      const Color(0xFFFFAB00), // Akkor Altın
-      const Color(0xFFFF3D00), // Kor Kırmızısı
-      const Color(0xFFFFD600), // Parlak Sarı
+      AppColors.lavaOrange, // Lav Turuncusu
+      AppColors.goldText, // Akkor Altın
+      AppColors.lavaDeep, // Kor Kırmızısı
+      AppColors.goldText, // Parlak Sarı
     ];
 
     return LavaParticle(

@@ -166,46 +166,48 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // 1. JOYSTICK TABANI (BASE)
+            // 1. JOYSTICK TABANI (Nötr çelik, basılınca turuncu kenar)
             Container(
               width: _baseSize,
               height: _baseSize,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0x770A0F1E),
+                color: AppColors.hudPanel.withValues(alpha: 0.9),
                 border: Border.all(
-                  color: AppColors.neonGreen.withValues(alpha: 0.5),
+                  color: _currentDirection != null
+                      ? AppColors.lavaOrange
+                      : AppColors.outlineStrong,
                   width: 2.0,
                 ),
                 boxShadow: [
+                  if (_currentDirection != null)
+                    BoxShadow(
+                      color: AppColors.lavaOrange.withValues(alpha: 0.25),
+                      blurRadius: 10,
+                    ),
                   BoxShadow(
-                    color: AppColors.neonGreen.withValues(alpha: 0.15),
-                    blurRadius: 12,
-                    spreadRadius: 2,
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.6),
-                    blurRadius: 8,
+                    color: Colors.black.withValues(alpha: 0.5),
+                    blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),
                 ],
               ),
             ),
 
-            // 2. İÇ YARDIMCI ÇEMBER & EKSEN REHBERLERİ
+            // 2. İÇ YARDIMCI ÇEMBER
             Container(
               width: _baseSize - 36,
               height: _baseSize - 36,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: AppColors.neonGreen.withValues(alpha: 0.15),
+                  color: AppColors.outline,
                   width: 1.0,
                 ),
               ),
             ),
 
-            // Yön İpuçları (Hafif Fütüristik Ok / Noktalar)
+            // Yön İpuçları
             _buildDirectionIndicator(
               top: 8,
               icon: Icons.keyboard_arrow_up,
@@ -227,7 +229,7 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
               isActive: _currentDirection == PlayerDirection.right,
             ),
 
-            // 3. MERKEZ HAREKETLİ TOPUZ (KNOB)
+            // 3. MERKEZ HAREKETLİ TOPUZ (Nötr çelik, basılınca turuncu)
             Transform.translate(
               offset: _knobOffset,
               child: Container(
@@ -235,59 +237,34 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
                 height: _knobSize,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const RadialGradient(
-                    colors: [
-                      Color(0xFF225B34),
-                      Color(0xFF102819),
-                      Color(0xFF07140B),
-                    ],
-                    stops: [0.2, 0.7, 1.0],
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: _currentDirection != null
+                        ? const [AppColors.lavaOrange, AppColors.lavaDeep]
+                        : const [AppColors.panelBox, AppColors.hudPanel],
                   ),
                   border: Border.all(
                     color: _currentDirection != null
-                        ? AppColors.neonGreen
-                        : AppColors.neonGreen.withValues(alpha: 0.7),
-                    width: 2.2,
+                        ? AppColors.lavaGlow
+                        : AppColors.outlineStrong,
+                    width: 2.0,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.neonGreen.withValues(
-                        alpha: _currentDirection != null ? 0.45 : 0.2,
-                      ),
-                      blurRadius: _currentDirection != null ? 10 : 5,
-                      spreadRadius: _currentDirection != null ? 2 : 0,
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.7),
+                      color: Colors.black.withValues(alpha: 0.6),
                       blurRadius: 6,
-                      offset: const Offset(0, 3),
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
                 child: Center(
-                  child: Container(
-                    width: 18,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _currentDirection != null
-                          ? AppColors.neonGreen
-                          : AppColors.neonGreen.withValues(alpha: 0.4),
-                      boxShadow: [
-                        if (_currentDirection != null)
-                          BoxShadow(
-                            color: AppColors.neonGreen.withValues(alpha: 0.8),
-                            blurRadius: 6,
-                          ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.radar,
-                      size: 14,
-                      color: _currentDirection != null
-                          ? Colors.black87
-                          : Colors.black54,
-                    ),
+                  child: Icon(
+                    Icons.open_with_rounded,
+                    size: 18,
+                    color: _currentDirection != null
+                        ? AppColors.onLava
+                        : AppColors.secondaryText,
                   ),
                 ),
               ),
@@ -315,8 +292,8 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
         icon,
         size: 16,
         color: isActive
-            ? AppColors.neonGreen
-            : AppColors.neonGreen.withValues(alpha: 0.25),
+            ? AppColors.lavaOrange
+            : AppColors.secondaryText.withValues(alpha: 0.45),
       ),
     );
   }

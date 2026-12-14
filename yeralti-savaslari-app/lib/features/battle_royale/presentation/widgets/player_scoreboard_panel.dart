@@ -13,20 +13,20 @@ class PlayerScoreboardPanel extends ConsumerWidget {
     final otherPlayers = gameState.grid.otherPlayers;
 
     const List<Color> playerColors = [
-      Color(0xFF00E5FF),
+      AppColors.cyanText,
       Color(0xFFFF4081),
       Color(0xFF76FF03),
-      Color(0xFFFF9100),
-      Color(0xFFE040FB),
+      AppColors.lavaGlow,
+      AppColors.rarePurple,
     ];
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 180),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D0D26).withValues(alpha: 0.85),
+        color: AppColors.hudPanel.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF2E2E68), width: 1.2),
+        border: Border.all(color: AppColors.outline, width: 1.2),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.4),
@@ -61,7 +61,7 @@ class PlayerScoreboardPanel extends ConsumerWidget {
             name: 'Sen (Madenci)',
             hp: myPlayer.hp,
             maxHp: myPlayer.maxHp,
-            color: const Color(0xFF00E5FF),
+            color: AppColors.cyanText,
             isMe: true,
           ),
 
@@ -129,7 +129,7 @@ class PlayerScoreboardPanel extends ConsumerWidget {
             Text(
               isAlive ? '$hp' : '💀',
               style: TextStyle(
-                color: isAlive ? const Color(0xFFFF5252) : Colors.grey,
+                color: isAlive ? AppColors.badgeRed : Colors.grey,
                 fontSize: 8,
                 fontWeight: FontWeight.bold,
               ),

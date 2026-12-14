@@ -29,7 +29,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: const BoxDecoration(
                 color: AppColors.hudPanel,
-                border: Border(bottom: BorderSide(color: Color(0xFF4A2518), width: 1.5)),
+                border: Border(bottom: BorderSide(color: AppColors.outline, width: 1.5)),
               ),
               child: Row(
                 children: [
@@ -73,12 +73,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     margin: const EdgeInsets.only(bottom: 8),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFFF5722), Color(0xFFFF8A50)],
+                        colors: [AppColors.lavaOrange, Color(0xFFFF8A50)],
                       ),
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFF5722).withValues(alpha: 0.3),
+                          color: AppColors.lavaOrange.withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -177,7 +177,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                   // 4. Hakkında
                   _buildSectionHeader(AppStrings.tr('about', lang: lang)),
-                  _buildInfoTile(AppStrings.tr('game_version', lang: lang), 'v1.0.2 (Build 3)'),
+                  _buildInfoTile(AppStrings.tr('game_version', lang: lang), 'v1.0.4 (Build 12)'),
                   _buildInfoTile(AppStrings.tr('developer', lang: lang), 'Ölmez Tech — Oyun Tasarım Ekibi'),
                 ],
               ),
@@ -205,7 +205,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       decoration: BoxDecoration(
         color: AppColors.panelBox,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF4A2518)),
+        border: Border.all(color: AppColors.outline),
       ),
       child: Row(
         children: [
@@ -239,7 +239,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       decoration: BoxDecoration(
         color: AppColors.panelBox,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF4A2518)),
+        border: Border.all(color: AppColors.outline),
       ),
       child: Row(
         children: [
@@ -284,7 +284,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       decoration: BoxDecoration(
         color: AppColors.panelBox,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF4A2518)),
+        border: Border.all(color: AppColors.outline),
       ),
       child: Row(
         children: [
@@ -300,7 +300,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   label: Text(label, style: TextStyle(color: isSel ? Colors.black : Colors.white70, fontSize: 9, fontWeight: FontWeight.bold)),
                   selected: isSel,
                   selectedColor: AppColors.goldText,
-                  backgroundColor: const Color(0xFF140D1A),
+                  backgroundColor: AppColors.hudPanel,
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   onSelected: (_) => onSelected(opt),
@@ -320,7 +320,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       decoration: BoxDecoration(
         color: AppColors.panelBox,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF4A2518)),
+        border: Border.all(color: AppColors.outline),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

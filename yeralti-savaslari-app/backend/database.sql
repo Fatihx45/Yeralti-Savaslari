@@ -1,5 +1,5 @@
 -- ==========================================================
--- Yeraltı Savaşları (Derin Kazı) - cPanel MySQL Veritabanı Şeması
+-- Yeraltı Savaşları - cPanel MySQL Veritabanı Şeması (v2)
 -- Karakter Seti: UTF8MB4 (Emoji ve Türkçe Tam Uyumlu)
 -- ==========================================================
 
@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS `players` (
   `id` INT(11) NOT NULL AUTO_INCREMENT,
   `player_tag` VARCHAR(10) NOT NULL UNIQUE COMMENT '#5839 formatında benzersiz etiket',
   `username` VARCHAR(60) NOT NULL,
+  `auth_token` VARCHAR(64) NOT NULL UNIQUE COMMENT 'Güvenli oturum anahtarı (Bearer Token)',
   `trophies` INT(11) NOT NULL DEFAULT 0,
   `unlocked_stage` INT(11) NOT NULL DEFAULT 1,
   `gold` INT(11) NOT NULL DEFAULT 100,
@@ -21,6 +22,7 @@ CREATE TABLE IF NOT EXISTS `players` (
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   INDEX `idx_player_tag` (`player_tag`),
+  INDEX `idx_auth_token` (`auth_token`),
   INDEX `idx_username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -68,7 +70,8 @@ CREATE TABLE IF NOT EXISTS `game_events` (
   `payload_json` TEXT NOT NULL COMMENT 'JSON formatında dinamik olay verisi',
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  INDEX `idx_events_room_id` (`room_id`, `id`)
+  INDEX `idx_events_room_id` (`room_id`, `id`),
+  INDEX `idx_events_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. ARKADAŞLIK VE SOSYAL TABLOSU (FRIENDS)
@@ -83,6 +86,31 @@ CREATE TABLE IF NOT EXISTS `friends` (
   UNIQUE KEY `idx_friends_unique` (`player_id`, `friend_id`),
   INDEX `idx_player_id` (`player_id`),
   INDEX `idx_friend_id` (`friend_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 6. KÜRESEL EŞLEŞME KUYRUĞU (MATCHMAKING_QUEUE)
+CREATE TABLE IF NOT EXISTS `matchmaking_queue` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `player_id` INT(11) NOT NULL UNIQUE,
+  `username` VARCHAR(60) NOT NULL,
+  `country_code` VARCHAR(8) NOT NULL DEFAULT 'TR',
+  `max_players` INT(11) NOT NULL DEFAULT 4,
+  `matched_room_id` INT(11) NULL DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  INDEX `idx_queue_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 7. ŞİKAYET / UGC BİLDİRİM TABLOSU (REPORTS - PLAY STORE UGC UYUMU)
+CREATE TABLE IF NOT EXISTS `reports` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `reporter_player_id` INT(11) NOT NULL,
+  `reported_player_id` INT(11) NOT NULL,
+  `reason` VARCHAR(120) NOT NULL,
+  `details` VARCHAR(500) NULL DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  INDEX `idx_reported` (`reported_player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

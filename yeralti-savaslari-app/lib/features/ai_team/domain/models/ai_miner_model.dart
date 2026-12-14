@@ -1,3 +1,4 @@
+﻿import 'package:derin_kazi/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:derin_kazi/features/mining/domain/models/grid_model.dart';
 
@@ -77,7 +78,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_1',
         name: 'Demir Kazma Ahmet',
-        color: const Color(0xFF00E676), // Neon Yeşil
+        color: AppColors.neonGreen, // Neon Yeşil
         avatarEmoji: '👷',
         specialty: AiMinerSpecialty.speedDigger,
         digPower: 2,
@@ -86,7 +87,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_2',
         name: 'Elmas Avcısı Can',
-        color: const Color(0xFF00E5FF), // Camgöbeği
+        color: AppColors.cyanText, // Camgöbeği
         avatarEmoji: '💎',
         specialty: AiMinerSpecialty.goldHunter,
         digPower: 3,
@@ -104,7 +105,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_4',
         name: 'Usta Madenci Kaya',
-        color: const Color(0xFFFFD600), // Altın Sarısı
+        color: AppColors.goldText, // Altın Sarısı
         avatarEmoji: '⛏️',
         specialty: AiMinerSpecialty.bossBreaker,
         digPower: 3,
@@ -113,7 +114,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_5',
         name: 'Gezgin Kazıcı Burak',
-        color: const Color(0xFFE040FB), // Büyülü Mor
+        color: AppColors.rarePurple, // Büyülü Mor
         avatarEmoji: '🧭',
         specialty: AiMinerSpecialty.goldHunter,
         digPower: 2,

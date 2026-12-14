@@ -1,0 +1,14 @@
+YERALTI SAVAŞLARI — cPanel Küresel Eşleşme Yükleme Adımları
+============================================================
+
+1. PHP Dosyası:
+   api/matchmaking.php dosyasını cPanel Dosya Yöneticisi'nde
+   /home/olmeztec/api.yeraltisavaslari.olmeztech.com.tr/api/
+   klasörünün içine yükleyin.
+
+2. Veritabanı Tabloları:
+   matchmaking_tables.sql dosyasını phpMyAdmin'de veritabanınızı seçip
+   "İçe Aktar" (veya SQL sekmesine yapıştırıp "Git") ile çalıştırın.
+
+Not: matchmaking.php, config/ klasöründeki veritabanı dosyasını
+(database.php / db.php / config.php) otomatik olarak bulur.

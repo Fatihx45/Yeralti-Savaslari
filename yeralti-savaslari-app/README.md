@@ -1,16 +1,18 @@
-# flutter_application_1
+# Yeraltı Savaşları (Underground Wars)
 
-A new Flutter project.
+Flutter ve Riverpod ile geliştirilmiş **madencilik ve savaş** oyunu.
 
-## Getting Started
+## Özellikler
+- **500 Bölüm & 10 Biyom:** Kızıl Toprak'tan Titan'ın Kalbi'ne uzanan derinlik haritaları ve boss savaşları.
+- **Kazı ve Savaş Birlikte:** Silahlar, atölye yükseltmeleri, kritik vuruşlar, gizli mayın ipuçları ve vuruş hissi efektleri.
+- **Ekip Kazısı & Küresel Eşleşme:** Yapay zekâ madenci ekibi ve cPanel API destekli küresel hızlı eşleşme.
+- **Günlük Ödüller & Haftalık Görevler:** 7 günlük giriş serisi, ödüllü reklamla seri kurtarma ve canlanma.
+- **Akıllı Bildirimler:** 7 günlük kişiselleştirilmiş yerel hatırlatmalar + Firebase Cloud Messaging (FCM).
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Geliştirme
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
