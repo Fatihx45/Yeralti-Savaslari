@@ -19,7 +19,7 @@ class AdService {
   bool _isFirstSession = true;
   static const Duration _interstitialCooldown = Duration(minutes: 3);
 
-  // ⚠️ GERÇEK REKLAM BİRİMİ ID'LERİ
+  // GERÇEK REKLAM BİRİMİ ID'LERİ
   static const String _prodAndroidBannerId = 'ca-app-pub-8174961205373924/5366016780';
   static const String _prodAndroidInterstitialId = 'ca-app-pub-8174961205373924/6379715559';
   static const String _prodAndroidRewardedId = 'ca-app-pub-8174961205373924/7633087478';
@@ -79,7 +79,6 @@ class AdService {
 
   bool get isRewardedReady => _rewardedAd != null;
 
-  /// AdMob SDK Başlatma + Oturum Sayacı
   Future<void> initialize() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -117,7 +116,6 @@ class AdService {
     }
   }
 
-  /// Banner Reklam Oluşturucu (Oyun tahtasında kullanılmaz)
   BannerAd? createBannerAd({
     required void Function(Ad) onAdLoaded,
     required void Function(Ad, LoadAdError) onAdFailedToLoad,
@@ -139,7 +137,6 @@ class AdService {
     return bannerAd;
   }
 
-  /// Geçiş (Interstitial) Reklamı Yükle
   void loadInterstitialAd() {
     if (!_isInitialized || _isInterstitialLoading || interstitialAdUnitId.isEmpty) return;
     _isInterstitialLoading = true;
@@ -161,7 +158,6 @@ class AdService {
     );
   }
 
-  /// Geçiş (Interstitial) Reklamı Göster
   /// Kural: İlk oturumda hiç gösterilmez; en çok 3 dakikada bir gösterilir.
   void showInterstitialAd({VoidCallback? onDismissed}) {
     if (_isFirstSession) {

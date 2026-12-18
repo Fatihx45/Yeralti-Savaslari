@@ -1,246 +1,146 @@
 <div align="center">
 
-# ⛏️ Yeraltı Savaşları (Underground Wars)
+# Yeraltı Savaşları
 
-### *500 Katmanlı Prosedürel Madencilik, Gerçek Zamanlı Battle Royale & 9 Kişilik AI Takım Mücadelesi*
+**Izgara tabanlı madencilik, silahlı savaş ve çok oyunculu arena oyunu.**
+500 bölüm, 10 biyom, Flutter istemcisi ve kendi PHP/MySQL sunucusu.
 
-[![Version](https://img.shields.io/badge/Version-1.0.2%2B15-blueviolet?style=for-the-badge)](yeralti-savaslari-app/pubspec.yaml)
-[![Flutter](https://img.shields.io/badge/Flutter-3.10+-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
-[![Dart](https://img.shields.io/badge/Dart-3.10.4+-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
-[![Riverpod](https://img.shields.io/badge/State-Riverpod_2.5-40c4ff?style=for-the-badge)](https://riverpod.dev)
-[![Firebase](https://img.shields.io/badge/Firebase-FCM_%26_Core-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com)
-[![PHP](https://img.shields.io/badge/Backend-PHP_8.x-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
-[![MySQL](https://img.shields.io/badge/Database-MySQL_8.x-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://mysql.com)
-[![Tests](https://img.shields.io/badge/Test_Suites-18_Specs-2ea44f?style=for-the-badge)](yeralti-savaslari-app/test)
-[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web%20%7C%20Windows-success?style=for-the-badge)]()
+[Gizlilik politikası](yeralti-savaslari-web/gizlilik-politikasi.html) ·
+[Backend kurulumu](yeralti-savaslari-app/backend/README_CPANEL_KURULUM.md)
 
-<p align="center">
-  <b>Yeraltı Savaşları</b>; prosedürel 500 katmanlı maden dünyasında stratejik kazı yaptığınız, Titan boss'larla savaştığınız, <b>9 kişilik otonom AI madenci ekibi</b> yönettiğiniz ve özel PHP/MySQL REST mimarisi üzerinden <b>Battle Royale &amp; Co-op</b> çok oyunculu arenalarda rekabet ettiğiniz, uçtan uca tasarlanmış çapraz platform bir oyun ekosistemidir.
-</p>
+![Flutter](https://img.shields.io/badge/Flutter-Dart_3.10-02569B?logo=flutter&logoColor=white)
+![Riverpod](https://img.shields.io/badge/State-Riverpod_2.5-40c4ff)
+![PHP](https://img.shields.io/badge/Backend-PHP_8-777BB4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/DB-MySQL-4479A1?logo=mysql&logoColor=white)
+![Version](https://img.shields.io/badge/Sürüm-1.1.0+20-informational)
 
-[🎮 Oyun Sistemleri](#-oyun-sistemleri) • [🏗️ Sistem Mimarisi](#️-sistem-mimarisi) • [📦 Monorepo Yapısı](#-monorepo-yapısı) • [🔌 Backend API](#-backend--api-referansı) • [🛠️ Teknoloji Yığını](#️-teknoloji-yığını) • [🚀 Kurulum & Derleme](#-kurulum--derleme) • [🧪 Test Altyapısı](#-test-altyapısı)
-
----
+<img src="yeralti-savaslari-app/TANITIM%20FOTO%C4%9ERAFLARI/PLAY_STORE_HAZIR/01_oynanis_madencilik.png" alt="Oynanış" width="720">
 
 </div>
 
-## 🎮 Oyun Sistemleri
+## Oyun
 
-| Sistem | Açıklama |
+Oyuncu bir ızgaradaki blokları kırarak maden, hazine ve alet toplar. Her kazı hamlesi enerji harcar; bloklar arasında düşmanlar, patlayıcı kutular (TNT) ve gizli mayınlar vardır. Kazıdan çıkan altın ve elmasla silah, alet ve zırh yükseltilir.
+
+| Mod | Ayrıntı |
 |---|---|
-| **⛏️ 500 Katmanlı Prosedürel Madencilik** | 10 farklı biyom (Yüzey Toprağı → Kristal Mağaraları → Magma Odaları → Kadim Çekirdek), katmana bağlı sertlik eğrileri, patlayıcı gaz cepleri, lav sızıntıları, gizli hazine sandıkları ve `CustomPainter` tabanlı yüksek FPS ızgara render motoru. |
-| **⚔️ Battle Royale & Co-op Çok Oyunculu** | 1v1 ve çok oyunculu arenalar, yükselen lav & daralan güvenli bölge mekaniği, canlı skor tablosu, envanter slot çubuğu, oda kurma/katılma ve otomatik matchmaking kuyruğu. |
-| **🤖 9 Kişilik Otonom AI Madenci Takımı** | Kazıcı, Taşıyıcı, Koruyucu ve Kaşif rollerine sahip yapay zekâ ekibi ile eşzamanlı kazı otomasyonu, takım lobisi ve pasif kaynak üretimi. |
-| **🔨 Demirhane (Forge) & Silah Dükkanı** | Kazmalar, matkaplar, lazer kazıcılar, plazma kesiciler, zırh setleri, oksijen tüpleri, dinamitler, maden radarları ve kademeli geliştirme ağaçları. |
-| **📅 Canlı Operasyonlar & Sosyal Sistem** | Günlük Maden (`daily_mine`), Günlük Giriş Ödülleri (`daily_reward`), Görev Zincirleri (`quests`), Kostüm & Kozmetik Mağazası (`cosmetics`), Arkadaşlık & Oda Daveti (`friends`) ve Etkileşimli Öğretici (`tutorial` & `onboarding`). |
-| **🔔 Bildirim & Gelir Altyapısı** | Firebase Cloud Messaging (FCM) push bildirimleri, `timezone` destekli zamanlanmış yerel bildirimler ve Google Mobile Ads (AdMob) entegrasyonu. |
+| **Kampanya** | 500 bölüm, 10 biyom. Her biyom 50 bölüm sürer ve sonunda boss vardır. Zorluk bölüm numarasıyla artar. |
+| **Ekip kazısı** | Yapay zekâ madencilerden oluşan 1-10 kişilik takım. Madenciler uzmanlık alanına göre kazar, bot yön seçimi yakındaki değerli bloklara doğru ağırlıklıdır. |
+| **Battle Royale** | 2-10 oyuncu. Oda kurma, odaya katılma ve otomatik eşleşme. Süre dolunca kutular kalkar ve serbest dövüş başlar. |
+| **Günlük içerik** | Günlük madeni, 7 günlük giriş serisi, haftalık görevler, başarımlar. |
+| **Ekonomi** | Atölyede alet ve silah yükseltme (5 seviye), silah mağazası, mermi sistemi, kozmetikler, ödüllü reklamla seri kurtarma. |
 
----
+### Biyomlar
 
-## 🏗️ Sistem Mimarisi
+Kızıl Toprak Vadisi, Bakır Yamaçları, Kömür Galerileri, Demir Kemer, Zümrüt Mağaraları, Obsidyen Yarıkları, Ejder Damarı, Buzul Çekirdeği, Volkanik Uçurum, Titan'ın Kalbi.
 
-Uygulama, **Feature-First Clean Architecture** prensiplerine göre katmanlandırılmıştır (`domain` → `application` → `presentation`). Durum yönetimi **Riverpod 2.5** ile reaktif olarak sağlanır; çok oyunculu senkronizasyon, eşleştirme ve sosyal özellikler **PHP 8 / MySQL 8** REST API üzerinden yürütülür.
+### Ekran görüntüleri
+
+<table>
+  <tr>
+    <td><img src="yeralti-savaslari-app/TANITIM%20FOTO%C4%9ERAFLARI/PLAY_STORE_HAZIR/02_ana_menu.png" alt="Ana menü"></td>
+    <td><img src="yeralti-savaslari-app/TANITIM%20FOTO%C4%9ERAFLARI/PLAY_STORE_HAZIR/03_ekip_kazisi.png" alt="Ekip kazısı"></td>
+  </tr>
+  <tr>
+    <td><img src="yeralti-savaslari-app/TANITIM%20FOTO%C4%9ERAFLARI/PLAY_STORE_HAZIR/04_silah_magazasi.png" alt="Silah mağazası"></td>
+    <td><img src="yeralti-savaslari-app/TANITIM%20FOTO%C4%9ERAFLARI/PLAY_STORE_HAZIR/05_madenci_atolyesi.png" alt="Madenci atölyesi"></td>
+  </tr>
+</table>
+
+## Mimari
+
+İstemci, özellik başına klasör düzeniyle yazılmıştır. Her özellik kendi içinde `domain` (modeller, servisler), `application` (Riverpod notifier'ları) ve `presentation` (ekranlar, widget'lar) katmanlarına ayrılır. Izgara `CustomPainter` ile çizilir.
 
 ```mermaid
 flowchart LR
-    subgraph Client["📱 Flutter İstemcisi (yeralti-savaslari-app)"]
-        UI["Presentation Layer\n(Screens, Widgets, CustomPainter)"]
-        State["Application Layer\n(Riverpod Notifiers & AI Engine)"]
-        Domain["Domain Layer\n(Models & Stage Configs)"]
-        Core["Core Services\n(Audio, AdMob, Local/Push Notifications, Prefs)"]
-        UI --> State
-        State --> Domain
-        State --> Core
+    subgraph Istemci["Flutter istemcisi"]
+        UI[presentation] --> App[application: Riverpod]
+        App --> Dom[domain: modeller ve servisler]
+        App --> Core[core: ses, reklam, bildirim, ağ, depolama]
     end
-
-    subgraph Cloud["☁️ Harici Servisler"]
-        FCM["Firebase Cloud Messaging"]
-        AdMob["Google Mobile Ads"]
+    Core -->|HTTPS / JSON| API
+    Core --> FCM[Firebase Cloud Messaging]
+    Core --> Ads[AdMob]
+    subgraph Sunucu["PHP 8 REST API"]
+        API[api/*.php] --> DB[(MySQL)]
     end
-
-    subgraph Backend["⚙️ cPanel PHP 8 REST API"]
-        Auth["auth.php"]
-        Rooms["rooms.php"]
-        Match["matchmaking.php"]
-        Sync["game_sync.php"]
-        Friends["friends.php"]
-        Report["report.php"]
-        DB[("MySQL 8.x\nVeritabanı")]
-        Auth & Rooms & Match & Sync & Friends & Report --> DB
-    end
-
-    subgraph Web["🌐 Web Vitrini (yeralti-savaslari-web)"]
-        Landing["index.html / Canvas FX\napp-ads.txt / Gizlilik Politikası"]
-    end
-
-    State <-->|HTTPS / JSON| Backend
-    Core <--> FCM
-    Core <--> AdMob
 ```
 
----
+Çok oyunculu mod WebSocket kullanmaz. İstemci sunucuyu periyodik sorgular: lobide 1,2 saniyede bir, maç içinde 500 ms'de bir (`lib/core/config/app_config.dart`). Sunucu erişilemezse oyun çevrimdışı ve botlarla devam edebilir.
 
-## 📦 Monorepo Yapısı
+### Depo yapısı
 
-```plaintext
-Yeralti-Savaslari/
-├── 📱 yeralti-savaslari-app/            # Flutter Çapraz Platform Uygulaması (v1.0.2+15)
-│   ├── lib/
-│   │   ├── main.dart                    # Uygulama giriş noktası & ProviderScope
-│   │   ├── core/                        # Tema, renk paleti, ses motoru, AdMob, ağ/API istemcisi
-│   │   └── features/                    # 14 bağımsız özellik modülü (Feature-First)
-│   │       ├── ai_team/                 # 9 kişilik AI madenci motoru ve lobi
-│   │       ├── battle_royale/           # BR arayüzü, skor tablosu, geri sayım, sonuç diyaloğu
-│   │       ├── cosmetics/               # Kostüm ve ekipman özelleştirme
-│   │       ├── daily_mine/              # Günlük özel maden etkinliği
-│   │       ├── daily_reward/            # Günlük giriş ödül serisi
-│   │       ├── friends/                 # Arkadaş listesi, istekler ve oyun davetleri
-│   │       ├── mining/                  # 500 katmanlı kazı ızgarası, Forge, Silah Dükkanı, Boss
-│   │       ├── multiplayer/             # Oda kurma, katılma ve lobi yönetimi
-│   │       ├── onboarding/              # İlk kullanım akışı
-│   │       ├── profile/                 # Oyuncu profili ve istatistik kartları
-│   │       ├── quests/                  # Günlük görev motoru
-│   │       ├── settings/                # Ses, dil ve uygulama ayarları
-│   │       ├── splash/                  # Lav parçacık animasyonlu açılış ekranı
-│   │       └── tutorial/                # Etkileşimli oyun içi eğitim
-│   ├── backend/                         # cPanel uyumlu PHP 8 + MySQL 8 API
-│   │   ├── api/                         # auth, rooms, matchmaking, game_sync, friends, report
-│   │   ├── config/                      # Veritabanı bağlantı yapılandırması
-│   │   ├── database.sql                 # Ana veritabanı şeması
-│   │   └── matchmaking_tables.sql       # Eşleştirme kuyruğu tabloları
-│   ├── assets/                          # Görseller, ikonlar, SFX & BGM ses paketleri
-│   ├── scripts/                         # Yardımcı araçlar (ör. generate_audio.py)
-│   └── test/                            # 18 birim, widget ve entegrasyon test dosyası
-│
-├── 🌐 yeralti-savaslari-web/            # Statik Tanıtım Sitesi & Mağaza Uyumluluk Dosyaları
-│   ├── index.html                       # Ana vitrin (Canvas parçacık motoru, galeri, biyomlar)
-│   ├── gizlilik-politikasi.html         # Google Play / App Store gizlilik politikası
-│   ├── app-ads.txt                      # AdMob yetkili satıcı doğrulaması
-│   ├── robots.txt & sitemap.xml         # SEO yapılandırması
-│   └── css/ js/ img/                    # Stil, etkileşim ve medya varlıkları
-│
-└── 📄 README.md                         # Proje ana dokümantasyonu
+```
+yeralti-savaslari-app/     Flutter uygulaması
+  lib/core/                tema, ses, reklam, bildirim, ağ istemcisi, yerelleştirme
+  lib/features/            mining, battle_royale, ai_team, multiplayer, friends,
+                           quests, daily_reward, daily_mine, cosmetics, profile,
+                           settings, onboarding, tutorial, splash
+  backend/                 PHP API, SQL şemaları, kurulum notları
+  test/                    18 test dosyası
+  scripts/                 yardımcı betikler (ses üretimi)
+yeralti-savaslari-web/     tanıtım sayfası, gizlilik politikası, hesap silme, app-ads.txt
 ```
 
----
+## Backend
 
-## 🔌 Backend & API Referansı
+`yeralti-savaslari-app/backend/` altında bağımlılıksız PHP 8 ve PDO ile yazılmış, cPanel barındırmada çalışan bir REST API vardır. Her uç nokta `action` parametresiyle çalışır.
 
-Çok oyunculu, eşleştirme ve sosyal özellikler `yeralti-savaslari-app/backend/` altındaki hafif ve cPanel uyumlu PHP REST servisleriyle çalışır:
-
-| Endpoint | Sorumluluk |
+| Dosya | İş |
 |---|---|
-| `api/auth.php` | Oyuncu kaydı, oturum açma ve kimlik doğrulama |
-| `api/rooms.php` | Özel oda oluşturma, odaya katılma, hazır durumu ve lobi yönetimi |
-| `api/matchmaking.php` | Otomatik rakip/takım eşleştirme kuyruğu |
-| `api/game_sync.php` | Oyun içi konum, kazı ve skor durumu senkronizasyonu |
-| `api/friends.php` | Arkadaş ekleme, istek onaylama ve oda daveti gönderme |
-| `api/report.php` | Oyuncu şikayet ve moderasyon kayıtları |
+| `api/auth.php` | Kayıt/giriş (`login_or_register`), profil güncelleme, hesap silme |
+| `api/rooms.php` | Oda listesi, oluşturma, katılma, hazır durumu |
+| `api/matchmaking.php` | Eşleşme kuyruğu |
+| `api/game_sync.php` | Maç içi durum eşitleme |
+| `api/friends.php` | Arkadaş listesi, istek, davet |
+| `api/report.php` | Oyuncu şikayeti |
 
-### Sunucu Kurulumu
-1. Sunucunuzda (cPanel / VPS) yeni bir **MySQL 8.x** veritabanı oluşturun.
-2. `backend/database.sql` ve `backend/matchmaking_tables.sql` şemalarını içe aktarın.
-3. `backend/api/` ve `backend/config/` dizinlerini sunucunuza yükleyip `config/database.php` bilgilerini güncelleyin.
-4. Flutter tarafında `lib/core/network/cpanel_api_service.dart` içindeki temel API URL'sini kendi alan adınıza yönlendirin.
-5. Ayrıntılı canlıya alma adımları için [API_CANLIYA_ALMA_REHBERI.md](yeralti-savaslari-app/API_CANLIYA_ALMA_REHBERI.md) ve [README_CPANEL_KURULUM.md](yeralti-savaslari-app/backend/README_CPANEL_KURULUM.md) dosyalarına bakın.
+Güvenlik tarafında yapılanlar:
 
----
+- Oturum belirteçleri veritabanında SHA-256 özeti olarak saklanır; eski düz metin belirteçler ilk girişte özete çevrilir.
+- Oyuncu kimliği istekten değil belirteçten alınır; oda ve eşitleme işlemleri yalnızca oda üyelerine açıktır.
+- Hız sınırlama (`api_rate_limit` tablosu) ve parametreli sorgular kullanılır.
+- Veritabanı bilgileri koda yazılmaz, `DB_*` ortam değişkenlerinden okunur.
 
-## 🛠️ Teknoloji Yığını
+Kurulum için `backend/database.sql` ve `backend/matchmaking_tables.sql` dosyalarını içe aktarın, ortam değişkenlerini tanımlayın ve `lib/core/config/app_config.dart` içindeki `cpanelBaseUrl` değerini kendi adresinize çevirin. Adım adım anlatım: [README_CPANEL_KURULUM.md](yeralti-savaslari-app/backend/README_CPANEL_KURULUM.md), [API_CANLIYA_ALMA_REHBERI.md](yeralti-savaslari-app/API_CANLIYA_ALMA_REHBERI.md).
 
-| Katman | Teknoloji | Sürüm / Detay |
-|---|---|---|
-| **UI & Oyun Motoru** | Flutter & Dart | Dart `^3.10.4`, CustomPainter 2D Render |
-| **State Management** | `flutter_riverpod` | `^2.5.1` |
-| **Ses Motoru** | `audioplayers` | `^6.0.0` (BGM + SFX kanal yönetimi) |
-| **Bildirimler** | `firebase_messaging` + `flutter_local_notifications` | `^15.1.5` / `^18.0.1` + `timezone ^0.9.4` |
-| **Gelir Modeli** | `google_mobile_ads` | `^5.2.0` (Banner, Geçiş & Ödüllü Reklam) |
-| **Ağ & Yerel Depolama** | `http` + `shared_preferences` | `^1.2.0` / `^2.2.3` |
-| **Tipografi** | `google_fonts` | `^6.2.1` |
-| **Backend & DB** | PHP 8.x + MySQL 8.x | PDO tabanlı RESTful API |
-| **Web Vitrini** | HTML5 / CSS3 / Vanilla JS | Sıfır bağımlılıklı, responsive statik site |
+## Geliştirme
 
----
-
-## 🚀 Kurulum & Derleme
-
-### Ön Koşullar
-- **Flutter SDK** (Dart `3.10.4+` ile uyumlu)
-- **Android Studio** veya **VS Code** (Flutter & Dart eklentileri)
-- Release derlemesi için Android imza yapılandırması (`android/key.properties` — repoya dahil edilmez)
-
-### Hızlı Başlangıç
+Gerekenler: Flutter SDK (Dart 3.10.4 veya üstü), Android Studio ya da VS Code.
 
 ```bash
-# 1. Depoyu klonlayın
 git clone https://github.com/Fatihx45/Yeralti-Savaslari.git
 cd Yeralti-Savaslari/yeralti-savaslari-app
-
-# 2. Bağımlılıkları yükleyin
 flutter pub get
-
-# 3. Kod analizi ve testleri çalıştırın
 flutter analyze
 flutter test
-
-# 4. Uygulamayı başlatın
 flutter run
 ```
 
-### Üretim (Release) Derlemeleri
+Release derlemesi Android imza dosyası ister (`android/key.properties`, depoda yoktur):
 
 ```bash
-# Android App Bundle (Google Play)
 flutter build appbundle --release
-
-# Android APK
-flutter build apk --release
-
-# Web
-flutter build web --release
 ```
 
----
+Reklam birimleri: debug ve profile derlemelerinde Google'ın test kimlikleri, yalnızca release derlemesinde gerçek kimlikler kullanılır (`lib/core/ads/ad_service.dart`). iOS için gerçek kimlikler henüz girilmemiştir.
 
-## 🧪 Test Altyapısı
+### Testler
 
-Proje, oyun mekanikleri, ekonomi, çok oyunculu senkronizasyon, arkadaşlık ve yerelleştirme katmanlarını kapsayan **18 test paketi** içerir:
+`test/` altında oyun mantığı, bölüm yapılandırması, yükseltme ve mağaza, ekip kazısı, Battle Royale, çok oyunculu mantık, arkadaş sistemi, yerelleştirme, ses ve ekran testleri bulunur.
 
-```bash
-cd yeralti-savaslari-app
-flutter test
-```
+### Bağımlılıklar
 
-<details>
-<summary><b>📋 Tüm Test Paketlerini Görüntüle (18 Dosya)</b></summary>
+`flutter_riverpod`, `google_mobile_ads`, `firebase_core`, `firebase_messaging`, `flutter_local_notifications`, `timezone`, `audioplayers`, `flutter_secure_storage`, `shared_preferences`, `http`, `google_fonts`. Sürümler için [pubspec.yaml](yeralti-savaslari-app/pubspec.yaml).
 
-- **Çekirdek Oyun & İlerleme:** `game_logic_test.dart`, `stage_config_test.dart`, `stage_select_test.dart`, `forge_upgrade_test.dart`, `weapon_and_shop_test.dart`
-- **AI & Battle Royale:** `ai_team_mining_test.dart`, `battle_royale_test.dart`
-- **Çok Oyunculu & Sosyal:** `multiplayer_logic_test.dart`, `multiplayer_friend_invite_test.dart`, `friends_system_test.dart`, `friends_and_multiplayer_test.dart`, `cpanel_backend_integration_test.dart`
-- **UI, Ses & Sistem:** `audio_service_test.dart`, `localization_test.dart`, `profile_settings_test.dart`, `splash_screen_test.dart`, `refactored_modules_test.dart`, `widget_test.dart`
+## Durum
 
-</details>
+- Hedef platform Android (`tr.com.olmeztech.yeraltisavaslari`). Dil: Türkçe ve İngilizce.
+- Arkadaş ekranı yazılmıştır, ana menüdeki girişi şimdilik "yakında" olarak kapalıdır.
+- iOS, web, Windows, macOS ve Linux klasörleri Flutter iskeleti olarak durur, bu platformlar için yayın yapılmadı.
 
----
+## Lisans
 
-## 🌐 Web Tanıtım Sitesi
+Tüm hakları saklıdır.
 
-`yeralti-savaslari-web/` dizini, oyun için sıfır bağımlılıklı modern bir vitrin ve mağaza doğrulama altyapısı sunar:
-- **Görsel Deneyim:** Canvas tabanlı kıvılcım/lav parçacık efektleri, biyom tanıtım kartları ve lightbox ekran görüntüsü galerisi.
-- **Mağaza & SEO Hazırlığı:** `app-ads.txt`, `gizlilik-politikasi.html`, `sitemap.xml` ve `robots.txt` doğrudan barındırmaya hazırdır.
-
----
-
-## 🤝 Katkıda Bulunma
-
-1. Depoyu **Fork**'layın.
-2. Yeni bir özellik dalı açın: `git checkout -b feat/yeni-ozellik`
-3. Değişikliklerinizi test edip commit'leyin: `git commit -m "feat: yeni özellik eklendi"`
-4. Dalınızı gönderin: `git push origin feat/yeni-ozellik`
-5. Bir **Pull Request** oluşturun.
-
----
-
-<div align="center">
-  <sub>Geliştirici: <b>Fatihx45</b> • Yeraltı Savaşları © 2026</sub>
-</div>
+<div align="center"><sub>Ölmez Tech · Fatih</sub></div>

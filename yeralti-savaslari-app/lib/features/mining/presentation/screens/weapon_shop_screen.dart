@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/game_text.dart';
+import '../../../../core/localization/game_messages.dart';
+import '../../../../core/widgets/game_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/cave_scaffold.dart';
 import '../../application/game_notifier.dart';
 import '../../domain/models/weapon_model.dart';
 import '../../domain/models/tool_model.dart';
@@ -15,6 +20,8 @@ class WeaponShopScreen extends ConsumerStatefulWidget {
 
 class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
     with SingleTickerProviderStateMixin {
+  bool get en => ref.watch(gameNotifierProvider).player.languageCode == 'en';
+
   late TabController _tabController;
 
   @override
@@ -34,96 +41,117 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
     final gameState = ref.watch(gameNotifierProvider);
     final player = gameState.player;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.hudPanel,
-        elevation: 0,
-        toolbarHeight: 44,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Row(
-          children: [
-            Text('🛒', style: TextStyle(fontSize: 18)),
-            SizedBox(width: 6),
-            Text(
-              'MERKEZ CEPHANELİK & MAĞAZA',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 13.5,
-                letterSpacing: 0.8,
+    return CaveScaffold(
+      title: tx(en, 'MAĞAZA & CEPHANELİK', 'SHOP & ARMORY'),
+      subtitle: tx(en, 'Silah, alet ve yükseltmeler', 'Weapons, tools and upgrades'),
+      icon: Icons.storefront_rounded,
+      accent: AppColors.rarePurple,
+      actions: [
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (ctx) => const ForgeScreen()),
+            ),
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: AppColors.lavaOrange.withValues(alpha: 0.14),
+                border: Border.all(color: AppColors.lavaOrange),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.bolt_rounded,
+                      size: 16, color: AppColors.lavaGlow),
+                  const SizedBox(width: 4),
+                  Text(
+                    tx(en, 'GÜÇLENDİR', 'UPGRADE'),
+                    style: AppTheme.label.copyWith(
+                      color: AppColors.lavaGlow,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-        actions: [
-          TextButton.icon(
-            icon: const Text('⚡', style: TextStyle(fontSize: 14)),
-            label: const Text(
-              'GÜÇLENDİR',
-              style: TextStyle(
-                color: AppColors.rarePurple,
-                fontWeight: FontWeight.bold,
-                fontSize: 11,
-              ),
-            ),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (ctx) => const ForgeScreen()),
-              );
-            },
           ),
-          const SizedBox(width: 4),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: AppColors.lavaOrange,
-          indicatorWeight: 2.5,
-          labelColor: AppColors.lavaOrange,
-          unselectedLabelColor: Colors.white60,
-          labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5),
-          tabs: const [
-            Tab(height: 38, icon: Text('🔫', style: TextStyle(fontSize: 13)), text: 'SİLAHLAR'),
-            Tab(height: 38, icon: Text('⛏️', style: TextStyle(fontSize: 13)), text: 'ALETLER'),
-            Tab(height: 38, icon: Text('🎒', style: TextStyle(fontSize: 13)), text: 'CEPHANE & YÜKSELTME'),
-          ],
         ),
-      ),
+      ],
       body: Column(
         children: [
-          // Üst Bakiye Bilgi Çubuğu
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            color: AppColors.hudPanel,
+          // Bakiye çubuğu
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildBalanceChip('🟡', '${player.gold}', 'Altın', AppColors.goldText),
-                _buildBalanceChip('💎', '${player.gems}', 'Elmas', AppColors.cyanText),
-                _buildBalanceChip('🔫', '${player.currentAmmo}', 'Mermi', AppColors.lavaOrange),
-                _buildBalanceChip('❤️', '${player.hp}/${player.maxHp}', 'Can', Colors.redAccent),
+                Expanded(child: _buildBalanceChip(Icons.monetization_on_rounded, '${player.gold}', AppColors.goldText)),
+                const SizedBox(width: 6),
+                Expanded(child: _buildBalanceChip(Icons.diamond_rounded, '${player.gems}', AppColors.cyanText)),
+                const SizedBox(width: 6),
+                Expanded(child: _buildBalanceChip(Icons.adjust_rounded, '${player.currentAmmo}', AppColors.lavaOrange)),
+                const SizedBox(width: 6),
+                Expanded(child: _buildBalanceChip(Icons.favorite_rounded, '${player.hp}/${player.maxHp}', AppColors.badgeRed)),
               ],
             ),
           ),
 
-          // Son mesaj / bildirim
           if (gameState.lastMessage != null && gameState.lastMessage!.isNotEmpty)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              color: AppColors.neonGreen.withValues(alpha: 0.15),
+              margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.neonGreen.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                    color: AppColors.neonGreen.withValues(alpha: 0.5)),
+              ),
               child: Text(
-                gameState.lastMessage!,
-                style: const TextStyle(color: AppColors.neonGreen, fontSize: 11, fontWeight: FontWeight.w600),
+                localizeGameMessage(gameState.lastMessage!, gameState.player.languageCode == 'en'),
+                style: AppTheme.label.copyWith(
+                  color: AppColors.neonGreen,
+                  fontWeight: FontWeight.w700,
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
 
-          // Sekme İçerikleri
+          // Sekmeler
+          Container(
+            margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.outline),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              dividerColor: Colors.transparent,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicator: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                gradient: const LinearGradient(
+                  colors: [AppColors.lavaOrange, AppColors.lavaDeep],
+                ),
+              ),
+              labelColor: AppColors.onLava,
+              unselectedLabelColor: AppColors.secondaryText,
+              labelStyle: AppTheme.label
+                  .copyWith(fontWeight: FontWeight.w900, letterSpacing: 0.6),
+              tabs: [
+                Tab(height: 36, text: tx(en, 'SİLAHLAR', 'WEAPONS')),
+                Tab(height: 36, text: tx(en, 'ALETLER', 'TOOLS')),
+                Tab(height: 36, text: tx(en, 'CEPHANE', 'AMMO')),
+              ],
+            ),
+          ),
+
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -139,22 +167,153 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
     );
   }
 
-  Widget _buildBalanceChip(String emoji, String value, String label, Color color) {
+  Widget _buildBalanceChip(IconData icon, String value, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+      height: 34,
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E38),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        color: Colors.black.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 12)),
-          const SizedBox(width: 4),
-          Text(
-            value,
-            style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 11),
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTheme.label.copyWith(
+                color: AppColors.primaryText,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Ortak ürün kartı (silah / alet / paket).
+  Widget _itemCard({
+    required IconData icon,
+    required String title,
+    required String desc,
+    required Color accent,
+    List<Widget> badges = const [],
+    bool highlighted = false,
+    String? tag,
+    required String buttonLabel,
+    Widget? price,
+    required Color buttonColor,
+    VoidCallback? onPressed,
+  }) {
+    final bool enabled = onPressed != null;
+    return GlassPanel(
+      accent: highlighted ? AppColors.neonGreen : accent,
+      glow: highlighted,
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              gradient: RadialGradient(
+                colors: [
+                  accent.withValues(alpha: 0.30),
+                  accent.withValues(alpha: 0.06),
+                ],
+              ),
+              border: Border.all(color: accent.withValues(alpha: 0.6)),
+            ),
+            child: Center(
+              child: Icon(icon, size: 28, color: accent),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.cardTitle.copyWith(fontSize: 17),
+                      ),
+                    ),
+                    if (tag != null) ...[
+                      const SizedBox(width: 6),
+                      StatBadge(tag, color: AppColors.neonGreen),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  desc,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.label.copyWith(color: AppColors.secondaryText),
+                ),
+                if (badges.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Wrap(spacing: 6, runSpacing: 4, children: badges),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onPressed,
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 84, minHeight: 44),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  gradient: enabled
+                      ? LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color.lerp(buttonColor, Colors.white, 0.2)!,
+                            Color.lerp(buttonColor, Colors.black, 0.25)!,
+                          ],
+                        )
+                      : null,
+                  color: enabled ? null : AppColors.panelBox,
+                  border: Border.all(
+                    color: enabled ? buttonColor : AppColors.outline,
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      buttonLabel,
+                      style: AppTheme.label.copyWith(
+                        color: enabled
+                            ? AppColors.onLava
+                            : AppColors.disabledText,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    ?price,
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -165,139 +324,55 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
   Widget _buildWeaponsTab(dynamic player) {
     final weapons = WeaponType.values;
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
       itemCount: weapons.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final weapon = weapons[index];
         final bool isOwned = player.ownedWeapons.contains(weapon);
         final bool isEquipped = player.equippedWeapon == weapon;
 
-        return Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFF16162E),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isEquipped
-                  ? AppColors.neonGreen
-                  : (isOwned ? Colors.blueGrey : const Color(0xFF2E2E54)),
-              width: isEquipped ? 1.8 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              // Silah İkonu
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: AppColors.outline,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: isEquipped ? AppColors.neonGreen : Colors.white24,
-                  ),
-                ),
-                child: Center(
-                  child: Text(weapon.iconEmoji, style: const TextStyle(fontSize: 20)),
-                ),
-              ),
-              const SizedBox(width: 10),
+        Widget? price;
+        if (!isOwned) {
+          if (weapon.goldPrice > 0) {
+            price = CostLabel(weapon.goldPrice, Resource.gold,
+                textColor: AppColors.onLava);
+          }
+          if (weapon.gemPrice > 0) {
+            price = CostLabel(weapon.gemPrice, Resource.gems,
+                textColor: AppColors.onLava);
+          }
+        }
 
-              // Bilgiler
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          weapon.displayName,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13.5,
-                          ),
-                        ),
-                        if (isEquipped) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                            decoration: BoxDecoration(
-                              color: AppColors.neonGreen,
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            child: const Text(
-                              'KUŞANILDI',
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 8,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      weapon.description,
-                      style: const TextStyle(color: Colors.white70, fontSize: 10),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        _buildStatBadge('⚔️ Hasar: ${weapon.damage}', Colors.redAccent),
-                        const SizedBox(width: 5),
-                        _buildStatBadge('📦 Blok Delme: ${weapon.tileDamage}', Colors.amberAccent),
-                        const SizedBox(width: 5),
-                        _buildStatBadge('🔫 Şarjör: ${weapon.maxAmmo}', Colors.lightBlueAccent),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-
-              // Satın Al / Kuşan Butonu
-              ElevatedButton(
-                onPressed: () {
+        return _itemCard(
+          icon: weaponIcon(weapon),
+          title: weaponName(weapon, en),
+          desc: weaponDesc(weapon, en),
+          accent: AppColors.rarePurple,
+          highlighted: isEquipped,
+          tag: isEquipped ? tx(en, 'KUŞANILDI', 'EQUIPPED') : null,
+          badges: [
+            IconStatBadge(Icons.bolt_rounded, '${tx(en, 'Hasar', 'Dmg')} ${weapon.damage}', AppColors.badgeRed),
+            IconStatBadge(Icons.grid_view_rounded, '${tx(en, 'Blok', 'Block')} ${weapon.tileDamage}', AppColors.goldText),
+            IconStatBadge(Icons.battery_charging_full_rounded, '${tx(en, 'Şarjör', 'Ammo')} ${weapon.maxAmmo}', AppColors.cyanText),
+          ],
+          buttonLabel: isEquipped
+              ? tx(en, 'KULLANILIYOR', 'IN USE')
+              : (isOwned ? tx(en, 'KUŞAN', 'EQUIP') : tx(en, 'SATIN AL', 'BUY')),
+          price: price,
+          buttonColor: isEquipped
+              ? AppColors.outlineStrong
+              : (isOwned ? AppColors.cyanText : AppColors.neonGreen),
+          onPressed: isEquipped
+              ? null
+              : () {
                   if (isOwned) {
                     ref.read(gameNotifierProvider.notifier).equipWeapon(weapon);
                   } else {
                     ref.read(gameNotifierProvider.notifier).buyWeapon(weapon);
                   }
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isEquipped
-                      ? Colors.grey.shade800
-                      : (isOwned ? Colors.blue.shade700 : AppColors.neonGreen),
-                  foregroundColor: (isOwned || isEquipped) ? Colors.white : Colors.black,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  minimumSize: const Size(70, 32),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
-                child: isEquipped
-                    ? const Text('KULLANILIYOR', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold))
-                    : (isOwned
-                        ? const Text('KUŞAN', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold))
-                        : Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Text('SATIN AL', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900)),
-                              if (weapon.goldPrice > 0)
-                                Text('${weapon.goldPrice} 🟡', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold)),
-                              if (weapon.gemPrice > 0)
-                                Text('${weapon.gemPrice} 💎', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold)),
-                            ],
-                          )),
-              ),
-            ],
-          ),
         );
       },
     );
@@ -306,98 +381,43 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
   // 2. MADEN ALETLERİ SEKMESİ
   Widget _buildToolsTab(dynamic player) {
     final tools = [
-      (tool: ToolType.shovel, price: 300, desc: 'Toprak ve yumuşak zeminleri hızla kazar.'),
-      (tool: ToolType.pickaxe, price: 600, desc: 'Sert kaya ve taş blokları kolayca kırar.'),
-      (tool: ToolType.axe, price: 850, desc: 'Kökleri ve ahşap destekleri parçalar.'),
-      (tool: ToolType.baseballBat, price: 1100, desc: 'Ağır darbe vurur ve düşmanları sarsar.'),
-      (tool: ToolType.diamondPick, price: 2000, desc: 'En sert obsidyen ve elmas blokları deler.'),
+      (tool: ToolType.shovel, price: 300, descEn: 'Digs soil and soft ground quickly.', desc: 'Toprak ve yumuşak zeminleri hızla kazar.'),
+      (tool: ToolType.pickaxe, price: 600, descEn: 'Easily breaks hard rock and stone blocks.', desc: 'Sert kaya ve taş blokları kolayca kırar.'),
+      (tool: ToolType.axe, price: 850, descEn: 'Splits roots and wooden supports.', desc: 'Kökleri ve ahşap destekleri parçalar.'),
+      (tool: ToolType.baseballBat, price: 1100, descEn: 'Delivers heavy blows and staggers enemies.', desc: 'Ağır darbe vurur ve düşmanları sarsar.'),
+      (tool: ToolType.diamondPick, price: 2000, descEn: 'Drills the hardest obsidian and diamond blocks.', desc: 'En sert obsidyen ve elmas blokları deler.'),
     ];
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
       itemCount: tools.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final item = tools[index];
         final tool = item.tool;
         final bool isOwned = player.inventoryTools.contains(tool);
 
-        return Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFF16162E),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isOwned ? AppColors.neonGreen.withValues(alpha: 0.5) : const Color(0xFF2E2E54),
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.outline,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Center(
-                  child: Text(tool.iconEmoji, style: const TextStyle(fontSize: 20)),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tool.displayName,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
-                    ),
-                    const SizedBox(height: 1),
-                    Text(
-                      item.desc,
-                      style: const TextStyle(color: Colors.white70, fontSize: 10),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 3),
-                    Row(
-                      children: [
-                        _buildStatBadge('⛏️ Kazma: +${tool.tileDamage}', Colors.orangeAccent),
-                        const SizedBox(width: 5),
-                        _buildStatBadge('⚔️ Saldırı: +${tool.pvpDamage}', Colors.redAccent),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              ElevatedButton(
-                onPressed: isOwned
-                    ? null
-                    : () {
-                        ref.read(gameNotifierProvider.notifier).buyTool(tool, item.price);
-                      },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isOwned ? Colors.grey.shade800 : AppColors.neonGreen,
-                  foregroundColor: isOwned ? Colors.white60 : Colors.black,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  minimumSize: const Size(70, 32),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
-                child: isOwned
-                    ? const Text('ENVANTERDE', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold))
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text('SATIN AL', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold)),
-                          Text('${item.price} 🟡', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-              ),
-            ],
-          ),
+        return _itemCard(
+          icon: toolIcon(tool),
+          title: toolName(tool, en),
+          desc: tx(en, item.desc, item.descEn),
+          accent: AppColors.lavaGlow,
+          highlighted: isOwned,
+          tag: isOwned ? tx(en, 'SAHİPSİN', 'OWNED') : null,
+          badges: [
+            IconStatBadge(Icons.hardware_rounded, '${tx(en, 'Kazma', 'Dig')} +${tool.tileDamage}', AppColors.lavaGlow),
+            IconStatBadge(Icons.bolt_rounded, '${tx(en, 'Saldırı', 'Attack')} +${tool.pvpDamage}', AppColors.badgeRed),
+          ],
+          buttonLabel: isOwned ? 'ENVANTERDE' : 'SATIN AL',
+          price: isOwned
+              ? null
+              : CostLabel(item.price, Resource.gold, textColor: AppColors.onLava),
+          buttonColor: AppColors.neonGreen,
+          onPressed: isOwned
+              ? null
+              : () => ref
+                  .read(gameNotifierProvider.notifier)
+                  .buyTool(tool, item.price),
         );
       },
     );
@@ -406,14 +426,14 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
   // 3. CEPHANE & YÜKSELTME SEKMESİ
   Widget _buildUpgradesTab(dynamic player) {
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
       children: [
         // 1. Tabanca Mermisi Paketi
         _buildUpgradeCard(
-          emoji: '🔫',
-          title: 'Tabanca Mermisi Paketi',
-          desc: 'Standart 9mm tabanca mermisi (+15 Mermi ekler).',
-          costText: '120 🟡',
+          icon: Icons.gps_fixed_rounded,
+          title: tx(en, 'Tabanca Mermisi Paketi', 'Pistol Ammo Pack'),
+          desc: tx(en, 'Standart 9mm tabanca mermisi (+15 Mermi ekler).', 'Standard 9mm pistol rounds (+15 ammo).'),
+          cost: 120,
           onBuy: () {
             ref.read(gameNotifierProvider.notifier).buyAmmopack(15, 120);
           },
@@ -421,10 +441,10 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
 
         // 2. Tüfek Mermisi Kasası
         _buildUpgradeCard(
-          emoji: '⚡🔫',
-          title: 'Tüfek Yüksek Kalibre Mermisi',
-          desc: 'Yüksek delici güce sahip tüfek mermisi şarjörü (+30 Mermi ekler).',
-          costText: '220 🟡',
+          icon: Icons.flash_on_rounded,
+          title: tx(en, 'Tüfek Yüksek Kalibre Mermisi', 'High-Caliber Rifle Ammo'),
+          desc: tx(en, 'Yüksek delici güce sahip tüfek mermisi şarjörü (+30 Mermi ekler).', 'High-penetration rifle magazine (+30 ammo).'),
+          cost: 220,
           onBuy: () {
             ref.read(gameNotifierProvider.notifier).buyAmmopack(30, 220);
           },
@@ -432,10 +452,10 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
 
         // 3. Pompalı Saçma Fişeği
         _buildUpgradeCard(
-          emoji: '💥',
-          title: 'Pompalı Saçma Fişekleri',
-          desc: 'Geniş saçılımlı ağır av fişeği paketi (+20 Mermi ekler).',
-          costText: '280 🟡',
+          icon: Icons.scatter_plot_rounded,
+          title: tx(en, 'Pompalı Saçma Fişekleri', 'Shotgun Shells'),
+          desc: tx(en, 'Geniş saçılımlı ağır av fişeği paketi (+20 Mermi ekler).', 'Wide-spread heavy shell pack (+20 ammo).'),
+          cost: 280,
           onBuy: () {
             ref.read(gameNotifierProvider.notifier).buyAmmopack(20, 280);
           },
@@ -443,10 +463,10 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
 
         // 4. Ağır Roket & Lazer Hücresi
         _buildUpgradeCard(
-          emoji: '🚀',
-          title: 'Roket & Lazer Enerji Paketi',
-          desc: 'Yıkıcı patlayıcı roketler ve lazer hücreleri (+10 Mermi ekler).',
-          costText: '380 🟡',
+          icon: Icons.rocket_launch_rounded,
+          title: tx(en, 'Roket & Lazer Enerji Paketi', 'Rocket & Laser Energy Pack'),
+          desc: tx(en, 'Yıkıcı patlayıcı roketler ve lazer hücreleri (+10 Mermi ekler).', 'Explosive rockets and laser cells (+10 ammo).'),
+          cost: 380,
           onBuy: () {
             ref.read(gameNotifierProvider.notifier).buyAmmopack(10, 380);
           },
@@ -454,10 +474,10 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
 
         // 5. Envanter Genişletme
         _buildUpgradeCard(
-          emoji: '🎒',
-          title: 'Envanter Çantası Genişletme',
-          desc: 'Envanter yuva kapasitesini +2 Slot artırır (Mevcut: ${player.maxInventorySlots}/12 Slot).',
-          costText: '750 🟡',
+          icon: Icons.backpack_rounded,
+          title: tx(en, 'Envanter Çantası Genişletme', 'Backpack Expansion'),
+          desc: tx(en, 'Envanter yuva kapasitesini +2 Slot artırır (Mevcut: ${player.maxInventorySlots}/12 Slot).', 'Adds +2 inventory slots (Current: ${player.maxInventorySlots}/12).'),
+          cost: 750,
           isMax: player.maxInventorySlots >= 12,
           onBuy: () {
             ref.read(gameNotifierProvider.notifier).buyInventorySlotExpansion();
@@ -466,10 +486,10 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
 
         // 6. Çelik Zırh
         _buildUpgradeCard(
-          emoji: '🛡️',
-          title: 'Titanyum Madenci Zırhı',
-          desc: 'Maksimum Can kapasitenizi kalıcı olarak +30 Can artırır.',
-          costText: '600 🟡',
+          icon: Icons.shield_rounded,
+          title: tx(en, 'Titanyum Madenci Zırhı', 'Titanium Miner Armor'),
+          desc: tx(en, 'Maksimum Can kapasitenizi kalıcı olarak +30 Can artırır.', 'Permanently increases max health by +30.'),
+          cost: 600,
           onBuy: () {
             ref.read(gameNotifierProvider.notifier).buyShieldUpgrade();
           },
@@ -479,88 +499,25 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
   }
 
   Widget _buildUpgradeCard({
-    required String emoji,
+    required IconData icon,
     required String title,
     required String desc,
-    required String costText,
+    required int cost,
     required VoidCallback onBuy,
     bool isMax = false,
   }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF16162E),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF2E2E54)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: AppColors.outline,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Center(child: Text(emoji, style: const TextStyle(fontSize: 18))),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12.5),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  desc,
-                  style: const TextStyle(color: Colors.white70, fontSize: 10),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          ElevatedButton(
-            onPressed: isMax ? null : onBuy,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isMax ? Colors.grey.shade800 : AppColors.neonGreen,
-              foregroundColor: isMax ? Colors.white60 : Colors.black,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              minimumSize: const Size(64, 30),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            child: isMax
-                ? const Text('MAKSİMUM', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold))
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('AL', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold)),
-                      Text(costText, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatBadge(String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: color.withValues(alpha: 0.4), width: 0.8),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(color: color, fontSize: 8.5, fontWeight: FontWeight.bold),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: _itemCard(
+        icon: icon,
+        title: title,
+        desc: desc,
+        accent: AppColors.goldText,
+        tag: isMax ? tx(en, 'MAKSİMUM', 'MAX') : null,
+        buttonLabel: isMax ? tx(en, 'MAKSİMUM', 'MAX') : tx(en, 'AL', 'BUY'),
+        price: isMax ? null : CostLabel(cost, Resource.gold, textColor: AppColors.onLava),
+        buttonColor: AppColors.neonGreen,
+        onPressed: isMax ? null : onBuy,
       ),
     );
   }

@@ -1,6 +1,7 @@
 ﻿import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class MiningToastBadge extends StatefulWidget {
   final String? message;
@@ -81,57 +82,50 @@ class _MiningToastBadgeState extends State<MiningToastBadge> with SingleTickerPr
         scale: _scaleAnimation,
         alignment: Alignment.topRight,
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 190, minWidth: 100),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          constraints: const BoxConstraints(maxWidth: 200, minWidth: 110),
           decoration: BoxDecoration(
-            color: const Color(0xF20F0F2A),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: AppColors.goldText.withValues(alpha: 0.85),
-              width: 1.5,
-            ),
+            color: AppColors.panelBox.withValues(alpha: 0.96),
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+            border: Border.all(color: AppColors.outline),
             boxShadow: [
               BoxShadow(
-                color: AppColors.goldText.withValues(alpha: 0.25),
-                blurRadius: 10,
-                spreadRadius: 1,
-              ),
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.6),
-                blurRadius: 6,
+                color: Colors.black.withValues(alpha: 0.55),
+                blurRadius: 8,
                 offset: const Offset(0, 3),
               ),
             ],
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: AppColors.goldText.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.auto_awesome,
-                  color: AppColors.goldText,
-                  size: 14,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  _displayMessage!,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    height: 1.2,
+          child: IntrinsicHeight(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  width: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.goldText,
+                    borderRadius: const BorderRadius.horizontal(
+                      left: Radius.circular(AppTheme.radiusCard),
+                    ),
                   ),
                 ),
-              ),
-            ],
+                Flexible(
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    child: Text(
+                      _displayMessage!,
+                      style: AppTheme.label.copyWith(
+                        color: AppColors.primaryText,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        height: 1.25,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

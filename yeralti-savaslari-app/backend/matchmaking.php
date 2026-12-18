@@ -23,24 +23,16 @@
  * );
  */
 
-header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
+// Not: Bu dosya eski sürümdür; güncel akış api/matchmaking.php içindedir.
+// Yine de dağıtılmışsa kimlik doğrulaması zorunludur.
+require_once __DIR__ . '/config/database.php';
 
-// config/ veya api/ altındaki mevcut veritabanı bağlantısını otomatik bul
-foreach ([
-    __DIR__ . '/../config/database.php',
-    __DIR__ . '/../config/db.php',
-    __DIR__ . '/../config/config.php',
-    __DIR__ . '/db.php',
-] as $dbFile) {
-    if (file_exists($dbFile)) {
-        require_once $dbFile;
-        break;
-    }
-}
+$pdo = (new Database())->getConnection();
+$authPlayer = Database::requireAuth($pdo);
+$authPlayerId = (int)$authPlayer['id'];
 
 $action = $_GET['action'] ?? '';
-$input = json_decode(file_get_contents('php://input'), true) ?? [];
+$input = Database::getJsonInput();
 
 function respond($success, $message, $data = null) {
     echo json_encode([
@@ -52,8 +44,8 @@ function respond($success, $message, $data = null) {
 }
 
 if ($action === 'enqueue') {
-    $playerId = intval($input['player_id'] ?? 0);
-    $username = trim($input['username'] ?? 'Madenci');
+    $playerId = $authPlayerId;
+    $username = Database::sanitizeText($input['username'] ?? $authPlayer['username'], 32, 'Madenci');
     $country = substr(strtoupper(trim($input['country_code'] ?? 'TR')), 0, 4);
     $maxPlayers = max(2, min(10, intval($input['max_players'] ?? 4)));
 
@@ -103,6 +95,10 @@ if ($action === 'poll') {
     $roomId = intval($_GET['room_id'] ?? 0);
     if ($roomId <= 0) respond(false, 'Geçersiz room_id');
 
+    $mStmt = $pdo->prepare("SELECT 1 FROM global_match_players WHERE room_id = ? AND player_id = ? LIMIT 1");
+    $mStmt->execute([$roomId, $authPlayerId]);
+    if (!$mStmt->fetch()) respond(false, 'Bu odanın üyesi değilsiniz.');
+
     $rStmt = $pdo->prepare("SELECT id, room_code, grid_seed, status FROM global_match_rooms WHERE id = ?");
     $rStmt->execute([$roomId]);
     $room = $rStmt->fetch(PDO::FETCH_ASSOC);
@@ -122,7 +118,7 @@ if ($action === 'poll') {
 
 if ($action === 'leave') {
     $roomId = intval($input['room_id'] ?? 0);
-    $playerId = intval($input['player_id'] ?? 0);
+    $playerId = $authPlayerId;
     if ($roomId > 0 && $playerId > 0) {
         $pdo->prepare("DELETE FROM global_match_players WHERE room_id = ? AND player_id = ?")->execute([$roomId, $playerId]);
     }

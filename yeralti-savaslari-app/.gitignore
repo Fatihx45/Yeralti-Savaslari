@@ -51,3 +51,7 @@ pdf_icerik.txt
 Yeralti_Savaslari_*.md
 android/key.properties
 *.jks
+
+# Ic tasarim dokumanlari (uygulamayla ilgisiz)
+/PDF/
+/pdf_icerik.txt

@@ -284,7 +284,11 @@ class ForgeCard extends StatelessWidget {
     final content = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: AppColors.shopPanel,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF252830), Color(0xFF181A1F)],
+        ),
         borderRadius: BorderRadius.circular(AppTheme.radiusCard),
         border: Border.all(
           color: selected ? AppColors.lavaOrange : AppColors.outline,
@@ -384,58 +388,105 @@ class ForgeDialog extends StatelessWidget {
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppTheme.radiusDialog),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.shopPanel,
-              borderRadius: BorderRadius.circular(AppTheme.radiusDialog),
-              border: Border.all(color: AppColors.outline, width: 1),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppTheme.radiusDialog + 4),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF1F2228), Color(0xFF121418)],
             ),
+            border: Border.all(
+              color: accentColor.withValues(alpha: 0.55),
+              width: 1.3,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: accentColor.withValues(alpha: 0.22),
+                blurRadius: 28,
+                spreadRadius: -2,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.radiusDialog + 4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Üstte 3 px anlam rengi şeridi
-                Container(height: 3, color: accentColor),
+                // Başlık şeridi
+                Container(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTheme.spaceLG,
+                    AppTheme.spaceMD,
+                    AppTheme.spaceLG,
+                    AppTheme.spaceMD,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        accentColor.withValues(alpha: 0.22),
+                        Colors.transparent,
+                      ],
+                    ),
+                    border: Border(
+                      bottom: BorderSide(
+                        color: accentColor.withValues(alpha: 0.3),
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      if (icon != null) ...[
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: accentColor.withValues(alpha: 0.16),
+                            border: Border.all(color: accentColor),
+                          ),
+                          child: Icon(icon, color: accentColor, size: 22),
+                        ),
+                        const SizedBox(width: AppTheme.spaceMD),
+                      ],
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: AppTheme.screenTitle.copyWith(
+                            color: AppColors.primaryText,
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.spaceLG,
+                      AppTheme.spaceMD,
+                      AppTheme.spaceLG,
+                      0,
+                    ),
+                    child: content,
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.all(AppTheme.spaceLG),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          if (icon != null) ...[
-                            Icon(icon, color: accentColor, size: 22),
-                            const SizedBox(width: AppTheme.spaceSM),
-                          ],
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: AppTheme.screenTitle.copyWith(
-                                color: AppColors.primaryText,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppTheme.spaceMD),
-                      Flexible(child: SingleChildScrollView(child: content)),
-                      if (actions.isNotEmpty) ...[
-                        const SizedBox(height: AppTheme.spaceLG),
-                        Row(
+                  child: actions.isEmpty
+                      ? const SizedBox.shrink()
+                      : Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: actions
                               .map((w) => Padding(
-                                    padding: const EdgeInsets.only(left: AppTheme.spaceSM),
+                                    padding: const EdgeInsets.only(
+                                        left: AppTheme.spaceSM),
                                     child: w,
                                   ))
                               .toList(),
                         ),
-                      ],
-                    ],
-                  ),
                 ),
               ],
             ),

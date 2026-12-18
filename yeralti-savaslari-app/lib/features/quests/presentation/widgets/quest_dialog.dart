@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/game_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/cave_scaffold.dart';
 import '../../../mining/application/game_notifier.dart';
 import '../../../mining/presentation/screens/mining_screen.dart';
 import '../../domain/models/daily_quest_model.dart';
@@ -21,15 +24,17 @@ class QuestDialog extends ConsumerStatefulWidget {
 }
 
 class _QuestDialogState extends ConsumerState<QuestDialog> {
+  bool get en => ref.watch(gameNotifierProvider).player.languageCode == 'en';
+
   QuestDifficulty? _selectedDifficulty; // null = Tümü
 
   String _formatRemainingTime(int lastResetTimestamp) {
-    if (lastResetTimestamp <= 0) return '7 gün';
+    if (lastResetTimestamp <= 0) return tx(en, '7 gün', '7 days');
     const int sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
     final int nextReset = lastResetTimestamp + sevenDaysMs;
     final int diffMs = nextReset - DateTime.now().millisecondsSinceEpoch;
 
-    if (diffMs <= 0) return 'Yenileniyor...';
+    if (diffMs <= 0) return tx(en, 'Yenileniyor...', 'Refreshing...');
 
     final duration = Duration(milliseconds: diffMs);
     final days = duration.inDays;
@@ -37,9 +42,9 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
     final minutes = duration.inMinutes % 60;
 
     if (days > 0) {
-      return '$days gün $hours saat';
+      return tx(en, '$days gün $hours saat', '${days}d ${hours}h');
     } else {
-      return '$hours saat $minutes dakika';
+      return tx(en, '$hours saat $minutes dakika', '${hours}h ${minutes}m');
     }
   }
 
@@ -59,13 +64,13 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
   String _getDifficultyLabel(QuestDifficulty difficulty) {
     switch (difficulty) {
       case QuestDifficulty.easy:
-        return 'KOLAY';
+        return tx(en, 'KOLAY', 'EASY');
       case QuestDifficulty.medium:
-        return 'ORTA';
+        return tx(en, 'ORTA', 'MEDIUM');
       case QuestDifficulty.hard:
-        return 'ZOR';
+        return tx(en, 'ZOR', 'HARD');
       case QuestDifficulty.legendary:
-        return 'EFSANEVİ';
+        return tx(en, 'EFSANEVİ', 'LEGENDARY');
     }
   }
 
@@ -100,346 +105,460 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
     final totalCount = allQuests.length;
     final String remainingTimeStr = _formatRemainingTime(gameState.lastQuestResetTimestamp);
 
+    final double overall = totalCount == 0 ? 0 : completedCount / totalCount;
+
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 580, maxHeight: 420),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        constraints: const BoxConstraints(maxWidth: 640, maxHeight: 520),
         decoration: BoxDecoration(
-          color: AppColors.hudPanel,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.lavaOrange, width: 1.8),
+          borderRadius: BorderRadius.circular(20),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF1F2228), Color(0xFF121418)],
+          ),
+          border: Border.all(
+            color: AppColors.goldText.withValues(alpha: 0.6),
+            width: 1.4,
+          ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.lavaOrange.withValues(alpha: 0.3),
-              blurRadius: 20,
-              spreadRadius: 1,
+              color: AppColors.goldText.withValues(alpha: 0.22),
+              blurRadius: 28,
+              spreadRadius: -2,
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // 1. Üst Başlık & Kalan Süre
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // 1. Başlık şeridi
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.goldText.withValues(alpha: 0.20),
+                      Colors.transparent,
+                    ],
+                  ),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: AppColors.goldText.withValues(alpha: 0.3),
+                    ),
+                  ),
+                ),
+                child: Row(
                   children: [
-                    const Icon(Icons.assignment, color: AppColors.goldText, size: 18),
-                    const SizedBox(width: 6),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'HAFTALIK GÖREVLER',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            const Icon(Icons.timer_outlined, color: AppColors.cyanText, size: 10),
-                            const SizedBox(width: 3),
-                            Text(
-                              'Yenilenmeye Kalan: $remainingTimeStr',
-                              style: const TextStyle(color: AppColors.cyanText, fontSize: 9, fontWeight: FontWeight.w600),
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.goldText.withValues(alpha: 0.16),
+                        border: Border.all(color: AppColors.goldText),
+                      ),
+                      child: const Icon(Icons.assignment_turned_in_rounded,
+                          color: AppColors.goldText, size: 22),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            tx(en, 'HAFTALIK GÖREVLER', 'WEEKLY QUESTS'),
+                            style: AppTheme.screenTitle.copyWith(
+                              fontSize: 21,
+                              letterSpacing: 1.2,
                             ),
-                          ],
-                        ),
-                      ],
+                          ),
+                          Row(
+                            children: [
+                              const Icon(Icons.timer_outlined,
+                                  color: AppColors.cyanText, size: 13),
+                              const SizedBox(width: 4),
+                              Text(
+                                tx(en, 'Yenilenmeye Kalan: $remainingTimeStr', 'Resets in: $remainingTimeStr'),
+                                style: AppTheme.label.copyWith(
+                                  color: AppColors.cyanText,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded,
+                          color: AppColors.secondaryText, size: 22),
+                      onPressed: () => Navigator.pop(context),
                     ),
                   ],
                 ),
-                IconButton(
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  icon: const Icon(Icons.close, color: Colors.white70, size: 18),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-
-            // 2. Toplam Tamamlanma Durumu Rozeti
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.hudPanel,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.outline),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Tamamlanan: $completedCount / $totalCount Görev',
-                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                  ),
-                  Row(
-                    children: [
-                      const Text('💎 ', style: TextStyle(fontSize: 10)),
-                      Text(
-                        '${gameState.player.gems} Elmas',
-                        style: const TextStyle(color: Color(0xFF4FC3F7), fontSize: 10, fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 6),
 
-            // 3. Zorluk Filtreleme Sekmeleri
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildFilterChip('TÜMÜ (${allQuests.length})', null),
-                  _buildFilterChip('🟢 KOLAY', QuestDifficulty.easy),
-                  _buildFilterChip('🟡 ORTA', QuestDifficulty.medium),
-                  _buildFilterChip('🔴 ZOR', QuestDifficulty.hard),
-                  _buildFilterChip('🟣 EFSANEVİ', QuestDifficulty.legendary),
-                ],
-              ),
-            ),
-            const SizedBox(height: 6),
-
-            // 4. Görev Listesi
-            Expanded(
-              child: ListView.builder(
-                itemCount: filteredQuests.length,
-                itemBuilder: (context, index) {
-                  final quest = filteredQuests[index];
-                  final diffColor = _getDifficultyColor(quest.difficulty);
-                  final diffLabel = _getDifficultyLabel(quest.difficulty);
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 6),
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF151538),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: quest.isCompleted
-                            ? (quest.isClaimed ? Colors.white24 : AppColors.neonGreen)
-                            : diffColor.withValues(alpha: 0.5),
-                        width: quest.isCompleted && !quest.isClaimed ? 1.5 : 1,
-                      ),
-                      boxShadow: quest.isCompleted && !quest.isClaimed
-                          ? [
-                              BoxShadow(
-                                color: AppColors.neonGreen.withValues(alpha: 0.2),
-                                blurRadius: 6,
-                                spreadRadius: 1,
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+              // 2. Genel ilerleme
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                child: Column(
+                  children: [
+                    Row(
                       children: [
-                        // Üst Satır: İkon, Başlık, Zorluk ve GÖREVİ YAP Butonu
-                        Row(
-                          children: [
-                            // İkon
-                            Container(
-                              width: 28,
-                              height: 28,
-                              decoration: BoxDecoration(
-                                color: AppColors.hudPanel,
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: diffColor.withValues(alpha: 0.6)),
-                              ),
-                              child: Center(
-                                child: Text(quest.iconEmoji, style: const TextStyle(fontSize: 14)),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-
-                            // Başlık & Açıklama
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text(
-                                        quest.title,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                                        decoration: BoxDecoration(
-                                          color: diffColor.withValues(alpha: 0.15),
-                                          borderRadius: BorderRadius.circular(3),
-                                          border: Border.all(color: diffColor, width: 0.7),
-                                        ),
-                                        child: Text(
-                                          diffLabel,
-                                          style: TextStyle(
-                                            color: diffColor,
-                                            fontSize: 7,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  Text(
-                                    quest.description,
-                                    style: const TextStyle(color: Color(0xFF9E9EBE), fontSize: 9),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // Sağ Taraf: GÖREVİ YAP Butonu (Tamamlanmadıysa)
-                            if (!quest.isCompleted)
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF1E3A5F),
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  minimumSize: Size.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                                ),
-                                onPressed: () => _handleDoQuest(context, quest),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text('GÖREVİ YAP', style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold)),
-                                    SizedBox(width: 2),
-                                    Icon(Icons.arrow_forward_ios, size: 7.5),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 5),
-
-                        // Orta Satır: İlerleme Çubuğu & Ödül Değerleri
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(3),
-                                child: LinearProgressIndicator(
-                                  value: quest.progress,
-                                  minHeight: 5,
-                                  backgroundColor: const Color(0xFF0A0A1C),
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    quest.isCompleted ? AppColors.neonGreen : const Color(0xFF29B6F6),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              '${quest.current}/${quest.target}',
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            // Ödül Rozeti
-                            Row(
-                              children: [
-                                Text('+${quest.rewardGems} 💎', style: const TextStyle(color: Color(0xFF4FC3F7), fontSize: 9.5, fontWeight: FontWeight.bold)),
-                                const SizedBox(width: 4),
-                                Text('+${quest.rewardGold} 🟡', style: const TextStyle(color: AppColors.goldText, fontSize: 9.5, fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                          ],
-                        ),
-
-                        // Alt Satır: ÖDÜLÜ AL Butonu (Tamamlandıysa Parlayan Yeşil Buton)
-                        if (quest.isCompleted) ...[
-                          const SizedBox(height: 5),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: quest.isClaimed ? AppColors.outline : AppColors.neonGreen,
-                              foregroundColor: quest.isClaimed ? Colors.white38 : Colors.black,
-                              padding: const EdgeInsets.symmetric(vertical: 5),
-                              minimumSize: const Size(double.infinity, 26),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                              elevation: quest.isClaimed ? 0 : 3,
-                            ),
-                            onPressed: quest.isClaimed
-                                ? null
-                                : () {
-                                    ref.read(gameNotifierProvider.notifier).claimQuestReward(quest.id);
-                                  },
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  quest.isClaimed ? Icons.check_circle : Icons.card_giftcard,
-                                  size: 12,
-                                  color: quest.isClaimed ? Colors.white38 : Colors.black,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  quest.isClaimed
-                                      ? 'ÖDÜL ALINDI'
-                                      : '🎁 ÖDÜLÜ AL (+${quest.rewardGems} 💎 +${quest.rewardGold} 🟡)',
-                                  style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold),
-                                ),
-                              ],
-                            ),
+                        Text(
+                          tx(en, 'Tamamlanan: $completedCount / $totalCount Görev', 'Completed: $completedCount / $totalCount quests'),
+                          style: AppTheme.label.copyWith(
+                            color: AppColors.primaryText,
+                            fontWeight: FontWeight.w800,
                           ),
-                        ],
+                        ),
+                        const Spacer(),
+                        const Icon(Icons.diamond_rounded,
+                            size: 14, color: AppColors.cyanText),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${gameState.player.gems}',
+                          style: AppTheme.label.copyWith(
+                            color: AppColors.cyanText,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ],
                     ),
-                  );
-                },
+                    const SizedBox(height: 6),
+                    Container(
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0D0F12),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.outline),
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: overall.clamp(0.0, 1.0),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              gradient: const LinearGradient(
+                                colors: [AppColors.lavaDeep, AppColors.goldText],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+
+              // 3. Zorluk filtreleri
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                child: Row(
+                  children: [
+                    _buildFilterChip('${tx(en, 'TÜMÜ', 'ALL')} (${allQuests.length})', null,
+                        AppColors.goldText),
+                    _buildFilterChip(
+                        tx(en, 'KOLAY', 'EASY'), QuestDifficulty.easy, AppColors.neonGreen),
+                    _buildFilterChip(
+                        tx(en, 'ORTA', 'MEDIUM'), QuestDifficulty.medium, AppColors.goldText),
+                    _buildFilterChip(
+                        tx(en, 'ZOR', 'HARD'), QuestDifficulty.hard, AppColors.badgeRed),
+                    _buildFilterChip(tx(en, 'EFSANEVİ', 'LEGENDARY'), QuestDifficulty.legendary,
+                        AppColors.rarePurple),
+                  ],
+                ),
+              ),
+
+              // 4. Görev listesi
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+                  itemCount: filteredQuests.length,
+                  itemBuilder: (context, index) =>
+                      _buildQuestCard(context, filteredQuests[index]),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildFilterChip(String label, QuestDifficulty? difficulty) {
-    final bool isSelected = _selectedDifficulty == difficulty;
-    return Padding(
-      padding: const EdgeInsets.only(right: 5),
-      child: ChoiceChip(
-        label: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.black : Colors.white70,
-            fontSize: 8.5,
-            fontWeight: FontWeight.bold,
+  Widget _buildQuestCard(BuildContext context, DailyQuestModel quest) {
+    final diffColor = _getDifficultyColor(quest.difficulty);
+    final diffLabel = _getDifficultyLabel(quest.difficulty);
+    final bool ready = quest.isCompleted && !quest.isClaimed;
+    final Color border = quest.isCompleted
+        ? (quest.isClaimed ? AppColors.outline : AppColors.neonGreen)
+        : diffColor.withValues(alpha: 0.45);
+
+    return Opacity(
+      opacity: quest.isClaimed ? 0.6 : 1,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.lerp(const Color(0xFF23262D), diffColor, 0.10)!,
+              const Color(0xFF17191E),
+            ],
+          ),
+          border: Border.all(color: border, width: ready ? 1.6 : 1),
+          boxShadow: ready
+              ? [
+                  BoxShadow(
+                    color: AppColors.neonGreen.withValues(alpha: 0.28),
+                    blurRadius: 14,
+                  ),
+                ]
+              : null,
+        ),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Zorluk rengi şeridi
+              Container(
+                width: 4,
+                decoration: BoxDecoration(
+                  color: diffColor,
+                  borderRadius: const BorderRadius.horizontal(
+                    left: Radius.circular(14),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: diffColor.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: diffColor.withValues(alpha: 0.6),
+                              ),
+                            ),
+                            child: Center(
+                              child: Text(quest.iconEmoji,
+                                  style: const TextStyle(fontSize: 21)),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        quest.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTheme.cardTitle
+                                            .copyWith(fontSize: 16),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    StatBadge(diffLabel, color: diffColor),
+                                  ],
+                                ),
+                                if (quest.description.isNotEmpty)
+                                  Text(
+                                    quest.description,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTheme.label.copyWith(
+                                      color: AppColors.secondaryText,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (!quest.isCompleted) ...[
+                            const SizedBox(width: 8),
+                            Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: () => _handleDoQuest(context, quest),
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    gradient: const LinearGradient(
+                                      colors: [
+                                        AppColors.lavaOrange,
+                                        AppColors.lavaDeep,
+                                      ],
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        tx(en, 'GÖREVİ YAP', 'GO'),
+                                        style: AppTheme.label.copyWith(
+                                          color: AppColors.onLava,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: 0.5,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 3),
+                                      const Icon(Icons.arrow_forward_rounded,
+                                          size: 14, color: AppColors.onLava),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0D0F12),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: FractionallySizedBox(
+                                  widthFactor: quest.progress.clamp(0.0, 1.0),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(8),
+                                      color: quest.isCompleted
+                                          ? AppColors.neonGreen
+                                          : diffColor,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: (quest.isCompleted
+                                                  ? AppColors.neonGreen
+                                                  : diffColor)
+                                              .withValues(alpha: 0.6),
+                                          blurRadius: 5,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${quest.current}/${quest.target}',
+                            style: AppTheme.label.copyWith(
+                              color: AppColors.secondaryText,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          const Icon(Icons.diamond_rounded,
+                              size: 13, color: AppColors.cyanText),
+                          const SizedBox(width: 2),
+                          Text(
+                            '+${quest.rewardGems}',
+                            style: AppTheme.label.copyWith(
+                              color: AppColors.cyanText,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.monetization_on_rounded,
+                              size: 13, color: AppColors.goldText),
+                          const SizedBox(width: 2),
+                          Text(
+                            '+${quest.rewardGold}',
+                            style: AppTheme.label.copyWith(
+                              color: AppColors.goldText,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (quest.isCompleted) ...[
+                        const SizedBox(height: 10),
+                        GlowButton(
+                          minHeight: 38,
+                          color: quest.isClaimed
+                              ? AppColors.outline
+                              : AppColors.neonGreen,
+                          icon: quest.isClaimed
+                              ? Icons.check_circle_rounded
+                              : Icons.card_giftcard_rounded,
+                          label: quest.isClaimed ? tx(en, 'ÖDÜL ALINDI', 'CLAIMED') : tx(en, 'ÖDÜLÜ AL', 'CLAIM'),
+                          onPressed: quest.isClaimed
+                              ? null
+                              : () => ref
+                                  .read(gameNotifierProvider.notifier)
+                                  .claimQuestReward(quest.id),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        selected: isSelected,
-        selectedColor: AppColors.goldText,
-        backgroundColor: AppColors.shopPanel,
-        side: BorderSide(color: isSelected ? AppColors.goldText : AppColors.outline),
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 0),
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        onSelected: (_) {
-          setState(() {
-            _selectedDifficulty = difficulty;
-          });
-        },
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String label, QuestDifficulty? difficulty, Color color) {
+    final bool isSelected = _selectedDifficulty == difficulty;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: GestureDetector(
+        onTap: () => setState(() => _selectedDifficulty = difficulty),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            color: isSelected
+                ? color.withValues(alpha: 0.22)
+                : Colors.white.withValues(alpha: 0.04),
+            border: Border.all(
+              color: isSelected ? color : AppColors.outline,
+              width: isSelected ? 1.4 : 1,
+            ),
+          ),
+          child: Text(
+            label,
+            style: AppTheme.label.copyWith(
+              color: isSelected ? color : AppColors.secondaryText,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.6,
+            ),
+          ),
+        ),
       ),
     );
   }

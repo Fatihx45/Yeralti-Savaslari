@@ -1,4 +1,7 @@
 import 'package:derin_kazi/core/theme/app_colors.dart';
+import 'package:derin_kazi/core/theme/app_theme.dart';
+import 'package:derin_kazi/core/widgets/cave_scaffold.dart';
+import 'package:derin_kazi/core/widgets/forge_components.dart';
 import 'package:flutter/material.dart';
 
 class BattleResultDialog extends StatelessWidget {
@@ -18,94 +21,61 @@ class BattleResultDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool hasWinner = !isDraw && winnerName != null;
+    final Color accent = hasWinner ? AppColors.goldText : AppColors.cyanText;
 
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 420),
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: AppColors.hudPanel,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: hasWinner ? AppColors.goldText : AppColors.outlineStrong,
-            width: 2.5,
+    return ForgeDialog(
+      accentColor: accent,
+      title: hasWinner ? 'ŞAMPİYON BELLİ OLDU' : 'OYUN BERABERE BİTTİ',
+      icon: hasWinner ? Icons.emoji_events_rounded : Icons.handshake_rounded,
+      maxWidth: 420,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 84,
+            height: 84,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [accent.withValues(alpha: 0.4), Colors.transparent],
+              ),
+              border: Border.all(color: accent, width: 2),
+            ),
+            child: Icon(
+              hasWinner ? Icons.emoji_events_rounded : Icons.handshake_rounded,
+              size: 44,
+              color: accent,
+            ),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: (hasWinner ? AppColors.goldText : Colors.cyan).withValues(alpha: 0.3),
-              blurRadius: 25,
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              hasWinner ? Icons.emoji_events : Icons.handshake,
-              size: 56,
-              color: hasWinner ? AppColors.goldText : Colors.white70,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              hasWinner ? '🏆 ŞAMPİYON BELLİ OLDU!' : '🤝 OYUN BERABERE BİTTİ!',
-              style: TextStyle(
-                color: hasWinner ? AppColors.goldText : Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.shopPanel,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.outline),
-              ),
-              child: Text(
-                hasWinner
-                    ? '$winnerName\nHayatta Kalan Tek Madenci Oldu!'
-                    : '3+1 Dakika Süre Doldu!\nBirden Fazla Madenci Hayatta Kaldı.',
-                style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4),
+          const SizedBox(height: 14),
+          if (hasWinner)
+            Text(winnerName!,
                 textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white70,
-                      side: const BorderSide(color: AppColors.outlineStrong),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onPressed: onMainMenu,
-                    child: const Text('ANA MENÜ', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2E7D32),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onPressed: onPlayAgain,
-                    child: const Text('YENİ MAÇ', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+                style: AppTheme.screenTitle.copyWith(fontSize: 26, color: accent)),
+          const SizedBox(height: 6),
+          Text(
+            hasWinner
+                ? 'Hayatta kalan tek madenci oldu!'
+                : 'Süre doldu, birden fazla madenci hayatta kaldı.',
+            textAlign: TextAlign.center,
+            style: AppTheme.body.copyWith(color: AppColors.secondaryText),
+          ),
+        ],
       ),
+      actions: [
+        ForgeSecondaryButton(
+          label: 'Ana Menü',
+          minHeight: 44,
+          onPressed: onMainMenu,
+        ),
+        GlowButton(
+          label: 'YENİ MAÇ',
+          icon: Icons.replay_rounded,
+          color: AppColors.neonGreen,
+          minHeight: 44,
+          onPressed: onPlayAgain,
+        ),
+      ],
     );
   }
 }
-

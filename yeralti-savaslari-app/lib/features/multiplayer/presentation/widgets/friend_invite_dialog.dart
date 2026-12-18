@@ -90,7 +90,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
             const Icon(Icons.check_circle, color: AppColors.lavaOrange, size: 20),
             const SizedBox(width: 8),
             Text(
-              '🤝 ${friend.name} ${friend.playerTag} odaya katıldı!',
+              '${friend.name} ${friend.playerTag} odaya katıldı!',
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ],
@@ -282,7 +282,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       onPressed: () => _inviteToRoom(_foundFriend!),
-                      child: const Text('⚡ ODAYA AL', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                      child: const Text('ODAYA AL', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),

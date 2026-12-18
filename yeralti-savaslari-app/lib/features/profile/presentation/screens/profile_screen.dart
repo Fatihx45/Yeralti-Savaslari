@@ -1,17 +1,44 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/game_text.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/cave_scaffold.dart';
+import '../../../../core/widgets/forge_components.dart';
+import '../../../../core/widgets/game_icons.dart';
 import '../../../mining/application/game_notifier.dart';
 import '../../../mining/domain/models/player_state_model.dart';
 import '../../../cosmetics/presentation/screens/cosmetics_screen.dart';
 import '../../../../core/localization/app_strings.dart';
 
+const Map<String, List<String>> _badgeEn = {
+  'ach_first_dig': ['Rookie Digger', 'Dig your first block underground'],
+  'ach_tiles_50': ['Rock Crusher', 'Break 50 blocks in total'],
+  'ach_tiles_200': ['Deep Mine Conqueror', 'Dig 200 blocks in total'],
+  'ach_tnt_master': ['Dynamite & TNT Expert', 'Use explosives on at least 3 bosses or hard layers'],
+  'ach_stage_10': ['Mini-Boss Slayer', 'Reach stage 10'],
+  'ach_stage_50': ['Red Earth Conqueror', 'Defeat the Red Earth Valley boss at stage 50'],
+  'ach_stage_100': ['Copper Master', 'Reach stage 100, Copper Slopes'],
+  'ach_stage_250': ['Emerald King', 'Defeat the Emerald Caves boss at stage 250'],
+  'ach_stage_500': ['GREAT TITAN CONQUEROR', 'Reach stage 500 and destroy the legendary Titan Core'],
+  'ach_gold_1000': ['Gold Hunter', 'Collect at least 1,000 gold in total'],
+  'ach_gold_10000': ['Millionaire Miner', 'Earn 10,000 gold in total'],
+  'ach_gems_50': ['Gem Collector', 'Hold at least 25 gems in your vault'],
+  'ach_prestige_1': ['Flawless Prestige', 'Reset your rank to earn a Prestige level'],
+  'ach_br_warrior': ['Arena Warrior', 'Join a Battle Royale or Team Dig match'],
+  'ach_friend_1': ['Loyal Team Captain', 'Add at least 1 friend to your favorites'],
+};
+
+const Map<String, String> _catEn = {
+  'TÜMÜ': 'ALL', 'KAZI': 'DIG', 'BOSS': 'BOSS', 'SERVET': 'WEALTH', 'EKİP': 'TEAM',
+};
+
 class BadgeItem {
   final String id;
   final String title;
   final String desc;
-  final String icon;
+  final IconData icon;
   final int rewardGems;
   final String category;
   final int targetValue;
@@ -42,12 +69,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   String _selectedCategory = 'TÜMÜ';
 
   final List<BadgeItem> _allBadges = [
-    // ⛏️ 1. KAZI & MADEN ROZETLERİ
+    // 1. KAZI & MADEN ROZETLERİ
     BadgeItem(
       id: 'ach_first_dig',
       title: 'Acemi Kazıcı',
       desc: 'Yeraltında ilk kutunu kaz',
-      icon: '⛏️',
+      icon: Icons.hardware_rounded,
       rewardGems: 5,
       category: 'KAZI',
       targetValue: 1,
@@ -58,7 +85,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       id: 'ach_tiles_50',
       title: 'Kaya Parçalayan',
       desc: 'Toplam 50 kutu kır',
-      icon: '🧱',
+      icon: Icons.grid_view_rounded,
       rewardGems: 15,
       category: 'KAZI',
       targetValue: 50,
@@ -69,7 +96,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       id: 'ach_tiles_200',
       title: 'Derin Maden Fatihi',
       desc: 'Toplam 200 kutu kazarak derinliklere in',
-      icon: '🌋',
+      icon: Icons.landscape_rounded,
       rewardGems: 30,
       category: 'KAZI',
       targetValue: 200,
@@ -80,7 +107,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       id: 'ach_tnt_master',
       title: 'Dinamit & TNT Uzmanı',
       desc: 'En az 3 Boss veya zorlu katmanda patlayıcı kullan',
-      icon: '🧨',
+      icon: Icons.local_fire_department_rounded,
       rewardGems: 20,
       category: 'KAZI',
       targetValue: 3,
@@ -88,12 +115,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       isUnlocked: (state) => state.player.bossesDefeatedTotal >= 1 || state.player.dynamites > 0,
     ),
 
-    // 👑 2. BÖLÜM & BOSS ROZETLERİ
+    // 2. BÖLÜM & BOSS ROZETLERİ
     BadgeItem(
       id: 'ach_stage_10',
       title: 'Mini-Boss Fatihi',
       desc: '10. Bölüm seviyesine ulaş',
-      icon: '⚔️',
+      icon: Icons.military_tech_rounded,
       rewardGems: 10,
       category: 'BOSS',
       targetValue: 10,
@@ -104,7 +131,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       id: 'ach_stage_50',
       title: 'Kızıl Toprak Fatihi',
       desc: '50. Bölüm Kızıl Toprak Vadisi Bossunu yen',
-      icon: '🏜️',
+      icon: Icons.terrain_rounded,
       rewardGems: 25,
       category: 'BOSS',
       targetValue: 50,
@@ -115,7 +142,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       id: 'ach_stage_100',
       title: 'Bakır Ustası',
       desc: '100. Bölüm Bakır Yamaçları seviyesine ulaş',
-      icon: '🟤',
+      icon: Icons.circle,
       rewardGems: 35,
       category: 'BOSS',
       targetValue: 100,
@@ -126,7 +153,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       id: 'ach_stage_250',
       title: 'Zümrüt Kralı',
       desc: '250. Bölüm Zümrüt Mağaraları Bossunu yen',
-      icon: '🟢',
+      icon: Icons.hexagon_rounded,
       rewardGems: 50,
       category: 'BOSS',
       targetValue: 250,
@@ -137,7 +164,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       id: 'ach_stage_500',
       title: 'BÜYÜK TİTAN FATİHİ',
       desc: '500. Bölüme ulaş ve efsanevi Titan Çekirdeğini yok et',
-      icon: '👑',
+      icon: Icons.workspace_premium_rounded,
       rewardGems: 100,
       category: 'BOSS',
       targetValue: 500,
@@ -145,12 +172,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       isUnlocked: (state) => state.player.unlockedStage >= 500,
     ),
 
-    // 💎 3. SERVET & PRESTİJ ROZETLERİ
+    // 3. SERVET & PRESTİJ ROZETLERİ
     BadgeItem(
       id: 'ach_gold_1000',
       title: 'Altın Avcısı',
       desc: 'Yaşam boyu en az 1.000 altın topla',
-      icon: '🟡',
+      icon: Icons.monetization_on_rounded,
       rewardGems: 10,
       category: 'SERVET',
       targetValue: 1000,
@@ -161,7 +188,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       id: 'ach_gold_10000',
       title: 'Milyoner Madenci',
       desc: 'Yaşam boyu 10.000 altın kazanca ulaş',
-      icon: '💰',
+      icon: Icons.savings_rounded,
       rewardGems: 30,
       category: 'SERVET',
       targetValue: 10000,
@@ -172,7 +199,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       id: 'ach_gems_50',
       title: 'Elmas Koleksiyoneri',
       desc: 'Kasanda en az 25 elmas biriktir',
-      icon: '💎',
+      icon: Icons.diamond_rounded,
       rewardGems: 20,
       category: 'SERVET',
       targetValue: 25,
@@ -183,7 +210,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       id: 'ach_prestige_1',
       title: 'Kusursuz Prestij',
       desc: 'Rütbeni sıfırlayarak Prestij seviyesi kazan',
-      icon: '⚡',
+      icon: Icons.bolt_rounded,
       rewardGems: 40,
       category: 'SERVET',
       targetValue: 2,
@@ -191,12 +218,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       isUnlocked: (state) => state.player.rank >= 2,
     ),
 
-    // ⚔️ 4. SAVAŞ & EKİP ROZETLERİ
+    // 4. SAVAŞ & EKİP ROZETLERİ
     BadgeItem(
       id: 'ach_br_warrior',
       title: 'Arena Savaşçısı',
       desc: 'Battle Royale veya Ekip Kazısı mücadelesine katıl',
-      icon: '🛡️',
+      icon: Icons.shield_rounded,
       rewardGems: 25,
       category: 'EKİP',
       targetValue: 1,
@@ -207,7 +234,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       id: 'ach_friend_1',
       title: 'Sadık Takım Kaptanı',
       desc: 'Favori takımına en az 1 arkadaş ekle',
-      icon: '👥',
+      icon: Icons.groups_rounded,
       rewardGems: 15,
       category: 'EKİP',
       targetValue: 1,
@@ -216,94 +243,87 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     ),
   ];
 
-  String _getRankTitle(int rank) {
-    if (rank >= 5) return '👑 Efsanevi Titan Fatihi';
-    if (rank >= 4) return '⚡ Usta Kazıcı';
-    if (rank >= 3) return '⛏️ Kıdemli Madenci';
-    if (rank >= 2) return '🛠️ Çırak Madenci';
-    return '🌱 Acemi Madenci';
+  String _getRankTitle(int rank, bool en) {
+    if (rank >= 5) return tx(en, 'Efsanevi Titan Fatihi', 'Legendary Titan Conqueror');
+    if (rank >= 4) return tx(en, 'Usta Kazıcı', 'Master Digger');
+    if (rank >= 3) return tx(en, 'Kıdemli Madenci', 'Senior Miner');
+    if (rank >= 2) return tx(en, 'Çırak Madenci', 'Apprentice Miner');
+    return tx(en, 'Acemi Madenci', 'Rookie Miner');
   }
 
-  String _getSkinEmoji(String skinId) {
+  Color _skinColor(String skinId) {
     switch (skinId) {
       case 'gold_knight':
-        return '🛡️';
+        return AppColors.goldText;
       case 'lava_miner':
-        return '🔥';
+        return AppColors.lavaOrange;
       case 'emerald_guardian':
-        return '🟢';
+        return AppColors.neonGreen;
       case 'crystal_lord':
-        return '💎';
+        return AppColors.cyanText;
       default:
-        return '👷';
+        return AppColors.steelLight;
     }
   }
 
-  void _showEditNameDialog(BuildContext context, String currentName) {
+  void _showEditNameDialog(BuildContext context, String currentName, bool en) {
     final controller = TextEditingController(text: currentName);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF16163C),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.goldText, width: 1.5),
-        ),
-        title: const Row(
-          children: [
-            Icon(Icons.badge, color: AppColors.goldText, size: 22),
-            SizedBox(width: 8),
-            Text(
-              'Madenci Adını Değiştir',
-              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
+      builder: (ctx) => ForgeDialog(
+        accentColor: AppColors.goldText,
+        title: tx(en, 'MADENCİ ADINI DEĞİŞTİR', 'CHANGE MINER NAME'),
+        icon: Icons.badge_rounded,
+        maxWidth: 420,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Yeni kullanıcı adınız tüm oyunda ve ekip odalarında görünecektir:',
-              style: TextStyle(color: Colors.white70, fontSize: 12),
+            Text(
+              tx(en, 'Yeni adın oyunda ve ekip odalarında görünür.', 'Your new name shows in game and team rooms.'),
+              style: AppTheme.label.copyWith(color: AppColors.secondaryText),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
               autofocus: true,
-              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+              maxLength: 16,
+              style: AppTheme.body.copyWith(
+                color: AppColors.primaryText,
+                fontWeight: FontWeight.w700,
+              ),
               decoration: InputDecoration(
-                hintText: 'Örn: EfsaneMadenci',
-                hintStyle: const TextStyle(color: Colors.white30),
-                prefixIcon: const Icon(Icons.person, color: AppColors.goldText, size: 20),
+                hintText: tx(en, 'Örn: EfsaneMadenci', 'e.g. LegendMiner'),
+                hintStyle: AppTheme.body.copyWith(color: AppColors.disabledText),
+                prefixIcon: const Icon(Icons.person_rounded,
+                    color: AppColors.goldText, size: 20),
                 filled: true,
-                fillColor: const Color(0xFF0C0C22),
+                fillColor: AppColors.background,
+                counterText: '',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF2C2C64)),
+                  borderSide: const BorderSide(color: AppColors.outline),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.neonGreen, width: 2),
+                  borderSide:
+                      const BorderSide(color: AppColors.goldText, width: 1.6),
                 ),
               ),
             ),
           ],
         ),
         actions: [
-          TextButton(
+          ForgeSecondaryButton(
+            label: tx(en, 'İptal', 'Cancel'),
+            minHeight: 40,
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('İPTAL', style: TextStyle(color: Colors.white60)),
           ),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.neonGreen,
-              foregroundColor: Colors.black,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            ),
-            icon: const Icon(Icons.check, size: 18, color: Colors.black),
-            label: const Text('KAYDET', style: TextStyle(fontWeight: FontWeight.bold)),
+          GlowButton(
+            label: tx(en, 'KAYDET', 'SAVE'),
+            icon: Icons.check_rounded,
+            color: AppColors.goldText,
+            minHeight: 44,
             onPressed: () {
               final newName = controller.text.trim();
               if (newName.isNotEmpty) {
@@ -322,161 +342,75 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final gameState = ref.watch(gameNotifierProvider);
     final player = gameState.player;
     final showcaseIds = player.showcaseBadgeIds;
+    final bool en = player.languageCode == 'en';
 
     final filteredBadges = _selectedCategory == 'TÜMÜ'
         ? _allBadges
         : _allBadges.where((b) => b.category == _selectedCategory).toList();
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // ==========================================
-            // 1. ÜST BAŞLIK & BAKİYE ÇUBUĞU
-            // ==========================================
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: const BoxDecoration(
-                color: AppColors.hudPanel,
-                border: Border(bottom: BorderSide(color: AppColors.outline, width: 1.5)),
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  const SizedBox(width: 4),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: Image.asset(
-                      'assets/image/logo.jpg',
-                      width: 24,
-                      height: 24,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'MADENCİ PROFİLİ',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const Spacer(),
-
-                  // Altın & Elmas Bakiyesi
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.panelBox,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.outline),
-                    ),
-                    child: Row(
-                      children: [
-                        Text('💎 ${player.gems}', style: const TextStyle(color: AppColors.cyanText, fontSize: 11, fontWeight: FontWeight.bold)),
-                        const SizedBox(width: 8),
-                        Text('🟡 ${player.gold}', style: const TextStyle(color: AppColors.goldText, fontSize: 11, fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // ==========================================
-            // 2. ANA İÇERİK (KAYDIRILABİLİR)
-            // ==========================================
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(12),
-                children: [
-                  // MADENCİ KİMLİK KARTI & VİTRİN
-                  _buildMinerIdCard(context, player, showcaseIds),
-                  const SizedBox(height: 12),
-
-                  // KARİYER İSTATİSTİKLERİ ŞERİDİ
-                  _buildCareerStatsBar(player, gameState),
-                  const SizedBox(height: 14),
-
-                  // KATEGORİ SEÇİCİ FİLTRELERİ
-                  _buildCategoryFilter(),
-                  const SizedBox(height: 10),
-
-                  // ROZETLER IZGARASI / LİSTESİ
-                  ...filteredBadges.map((badge) => _buildBadgeCard(badge, gameState, showcaseIds)),
-                ],
-              ),
-            ),
-          ],
-        ),
+    return CaveScaffold(
+      title: tx(en, 'MADENCİ PROFİLİ', 'MINER PROFILE'),
+      subtitle: tx(en, 'Rozetler ve kariyer', 'Badges and career'),
+      icon: Icons.badge_rounded,
+      accent: AppColors.goldText,
+      actions: [
+        CostLabel(player.gems, Resource.gems),
+        const SizedBox(width: 10),
+        CostLabel(player.gold, Resource.gold),
+      ],
+      body: ListView(
+        padding: const EdgeInsets.all(12),
+        children: [
+          _buildMinerIdCard(context, player, showcaseIds),
+          const SizedBox(height: 12),
+          _buildCareerStatsBar(player, gameState),
+          const SizedBox(height: 14),
+          _buildCategoryFilter(en),
+          const SizedBox(height: 10),
+          ...filteredBadges
+              .map((badge) => _buildBadgeCard(badge, gameState, showcaseIds)),
+        ],
       ),
     );
   }
 
-  // ==========================================
-  // 🪪 MADENCİ KİMLİK KARTI & VİTRİN BİLEŞENİ
-  // ==========================================
-  Widget _buildMinerIdCard(BuildContext context, PlayerStateModel player, List<String> showcaseIds) {
+  Widget _buildMinerIdCard(
+      BuildContext context, PlayerStateModel player, List<String> showcaseIds) {
     final lang = player.languageCode;
     final isEn = lang == 'en';
+    final Color skin = _skinColor(player.equippedSkinId);
+    final String initial = player.playerName.trim().isEmpty
+        ? 'M'
+        : player.playerName.trim().characters.first.toUpperCase();
 
-    return Container(
+    return GlassPanel(
+      accent: AppColors.goldText,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF161642), Color(0xFF0F0F2E)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.goldText.withValues(alpha: 0.6), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.goldText.withValues(alpha: 0.15),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              // Avatar
               InkWell(
-                onTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (ctx) => const CosmeticsScreen()));
-                },
-                borderRadius: BorderRadius.circular(30),
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (ctx) => const CosmeticsScreen())),
+                borderRadius: BorderRadius.circular(40),
                 child: Container(
-                  width: 58,
-                  height: 58,
+                  width: 60,
+                  height: 60,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0C0C22),
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.neonGreen, width: 2.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.neonGreen.withValues(alpha: 0.4),
-                        blurRadius: 10,
-                      ),
-                    ],
+                    gradient: RadialGradient(
+                      colors: [skin.withValues(alpha: 0.55), AppColors.background],
+                    ),
+                    border: Border.all(color: skin, width: 2),
                   ),
-                  child: Center(
-                    child: Text(_getSkinEmoji(player.equippedSkinId), style: const TextStyle(fontSize: 30)),
-                  ),
+                  alignment: Alignment.center,
+                  child: Text(initial,
+                      style: AppTheme.screenTitle.copyWith(fontSize: 26)),
                 ),
               ),
               const SizedBox(width: 14),
-
-              // İsim, Düzenle Butonu ve Rütbe
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,80 +420,71 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         Flexible(
                           child: Text(
                             player.playerName,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
-                            ),
+                            style: AppTheme.cardTitle.copyWith(fontSize: 22),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         const SizedBox(width: 8),
-
-                        // İSİM DÜZENLEME BUTONU
                         InkWell(
-                          onTap: () => _showEditNameDialog(context, player.playerName),
+                          onTap: () =>
+                              _showEditNameDialog(context, player.playerName, isEn),
                           borderRadius: BorderRadius.circular(8),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.all(5),
                             decoration: BoxDecoration(
-                              color: AppColors.goldText.withValues(alpha: 0.2),
+                              color: AppColors.goldText.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.goldText, width: 1),
+                              border: Border.all(
+                                  color: AppColors.goldText.withValues(alpha: 0.7)),
                             ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.edit, color: AppColors.goldText, size: 12),
-                                SizedBox(width: 4),
-                                Text(
-                                  'DÜZENLE',
-                                  style: TextStyle(
-                                    color: AppColors.goldText,
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
+                            child: const Icon(Icons.edit_rounded,
+                                color: AppColors.goldText, size: 14),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          _getRankTitle(player.rank),
-                          style: const TextStyle(color: AppColors.goldText, fontSize: 12, fontWeight: FontWeight.w600),
+                          _getRankTitle(player.rank, isEn),
+                          style: AppTheme.label.copyWith(
+                              color: AppColors.goldText,
+                              fontWeight: FontWeight.w700),
                         ),
-                        const SizedBox(width: 8),
-                        // #TAG ve Kopyala Çipi
                         InkWell(
                           onTap: () {
                             Clipboard.setData(ClipboardData(text: player.playerTag));
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Oyuncu etiketiniz panoya kopyalandı!')),
+                              SnackBar(
+                                content: Text(isEn
+                                    ? 'Player tag copied!'
+                                    : 'Oyuncu etiketi kopyalandı!'),
+                              ),
                             );
                           },
                           borderRadius: BorderRadius.circular(6),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: AppColors.panelBox,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: AppColors.goldText.withValues(alpha: 0.6), width: 0.8),
+                              border: Border.all(color: AppColors.outlineStrong),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  player.playerTag,
-                                  style: const TextStyle(color: AppColors.goldText, fontSize: 10, fontWeight: FontWeight.bold),
-                                ),
+                                Text(player.playerTag,
+                                    style: AppTheme.label.copyWith(
+                                        color: AppColors.secondaryText,
+                                        fontWeight: FontWeight.w700)),
                                 const SizedBox(width: 3),
-                                const Icon(Icons.copy, size: 11, color: Colors.white70),
+                                const Icon(Icons.copy_rounded,
+                                    size: 11, color: AppColors.secondaryText),
                               ],
                             ),
                           ),
@@ -571,61 +496,52 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 12),
-          const Divider(color: Color(0xFF28285C), height: 1),
-          const SizedBox(height: 10),
-
-          // 🎖️ 3'LÜ VİTRİN ROZETLERİ (SHOWCASE SLOTS)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.stars, color: AppColors.goldText, size: 16),
-                  const SizedBox(width: 6),
-                  Text(
-                    AppStrings.tr('badge_showcase', lang: lang),
-                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-              Text(
-                '${showcaseIds.length} / 3 ${isEn ? 'Equipped' : 'Kuşanıldı'}',
-                style: const TextStyle(color: AppColors.goldText, fontSize: 10.5, fontWeight: FontWeight.bold),
-              ),
-            ],
+          SectionLabel(
+            AppStrings.tr('badge_showcase', lang: lang),
+            accent: AppColors.goldText,
+            trailing: Text(
+              '${showcaseIds.length} / 3 ${isEn ? 'Equipped' : 'Kuşanıldı'}',
+              style: AppTheme.label.copyWith(
+                  color: AppColors.goldText, fontWeight: FontWeight.w800),
+            ),
           ),
           const SizedBox(height: 8),
-
-          // 3 Yuva
           Row(
             children: List.generate(3, (index) {
-              final String? badgeId = index < showcaseIds.length ? showcaseIds[index] : null;
-              final BadgeItem? badge = badgeId != null ? _allBadges.firstWhere((b) => b.id == badgeId, orElse: () => _allBadges.first) : null;
-
+              final String? badgeId =
+                  index < showcaseIds.length ? showcaseIds[index] : null;
+              final BadgeItem? badge = badgeId != null
+                  ? _allBadges.firstWhere((b) => b.id == badgeId,
+                      orElse: () => _allBadges.first)
+                  : null;
               return Expanded(
                 child: Container(
                   margin: EdgeInsets.only(right: index < 2 ? 8 : 0),
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
                   decoration: BoxDecoration(
-                    color: badge != null ? const Color(0xFF1E1E4E) : const Color(0xFF0D0D24),
+                    color: badge != null
+                        ? AppColors.goldText.withValues(alpha: 0.12)
+                        : AppColors.background.withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: badge != null ? AppColors.goldText : const Color(0xFF282858),
-                      width: badge != null ? 1.5 : 1.0,
+                      color: badge != null
+                          ? AppColors.goldText.withValues(alpha: 0.7)
+                          : AppColors.outline,
                     ),
                   ),
                   child: badge != null
                       ? Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(badge.icon, style: const TextStyle(fontSize: 16)),
+                            Icon(badge.icon, size: 16, color: AppColors.goldText),
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
-                                badge.title,
-                                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                                (isEn ? (_badgeEn[badge.id])?.first : null) ?? badge.title,
+                                style: AppTheme.label.copyWith(
+                                    color: AppColors.primaryText,
+                                    fontWeight: FontWeight.w700),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -633,8 +549,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         )
                       : Center(
                           child: Text(
-                            isEn ? '+ Empty Slot' : '+ Boş Yuva',
-                            style: const TextStyle(color: Colors.white30, fontSize: 10, fontStyle: FontStyle.italic),
+                            isEn ? 'Empty slot' : 'Boş yuva',
+                            style: AppTheme.label
+                                .copyWith(color: AppColors.disabledText),
                           ),
                         ),
                 ),
@@ -646,9 +563,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  // ==========================================
-  // 📊 KARİYER İSTATİSTİKLERİ ŞERİDİ
-  // ==========================================
   Widget _buildCareerStatsBar(PlayerStateModel player, GameState state) {
     int totalClaimed = 0;
     for (final b in _allBadges) {
@@ -656,87 +570,84 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
     final isEn = player.languageCode == 'en';
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFF121236),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF252558)),
-      ),
+    return GlassPanel(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildMiniStat(isEn ? 'BLOCKS DUG' : 'KAZILAN KUTU', '${player.tilesBrokenTotal}', Icons.grid_view, const Color(0xFF4FC3F7)),
+          _buildMiniStat(isEn ? 'BLOCKS DUG' : 'KAZILAN KUTU',
+              '${player.tilesBrokenTotal}', Icons.grid_view_rounded, AppColors.cyanText),
           _buildStatDivider(),
-          _buildMiniStat(isEn ? 'STAGE' : 'BÖLÜM', '${player.unlockedStage}/500', Icons.terrain, AppColors.neonGreen),
+          _buildMiniStat(isEn ? 'STAGE' : 'BÖLÜM', '${player.unlockedStage}/500',
+              Icons.terrain_rounded, AppColors.neonGreen),
           _buildStatDivider(),
-          _buildMiniStat(isEn ? 'BOSS WINS' : 'BOSS ZAFERİ', '${player.bossesDefeatedTotal}', Icons.military_tech, AppColors.badgeRed),
+          _buildMiniStat(isEn ? 'BOSS WINS' : 'BOSS ZAFERİ',
+              '${player.bossesDefeatedTotal}', Icons.military_tech_rounded, AppColors.badgeRed),
           _buildStatDivider(),
-          _buildMiniStat(isEn ? 'BADGES' : 'ROZETLER', '$totalClaimed/${_allBadges.length}', Icons.emoji_events, AppColors.goldText),
+          _buildMiniStat(isEn ? 'BADGES' : 'ROZETLER',
+              '$totalClaimed/${_allBadges.length}', Icons.emoji_events_rounded, AppColors.goldText),
         ],
       ),
     );
   }
 
   Widget _buildMiniStat(String label, String value, IconData icon, Color color) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 13),
-            const SizedBox(width: 4),
-            Text(value, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold)),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 8.5, fontWeight: FontWeight.w600)),
-      ],
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: color, size: 14),
+              const SizedBox(width: 4),
+              Text(value,
+                  style: AppTheme.cardTitle.copyWith(fontSize: 16, color: color)),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(label,
+              style: AppTheme.label
+                  .copyWith(color: AppColors.secondaryText, fontSize: 9.5)),
+        ],
+      ),
     );
   }
 
-  Widget _buildStatDivider() {
-    return Container(width: 1, height: 24, color: const Color(0xFF252558));
-  }
+  Widget _buildStatDivider() =>
+      Container(width: 1, height: 26, color: AppColors.outline);
 
-  // ==========================================
-  // 🏷️ KATEGORİ SEÇİCİ
-  // ==========================================
-  Widget _buildCategoryFilter() {
+  Widget _buildCategoryFilter(bool en) {
     final categories = ['TÜMÜ', 'KAZI', 'BOSS', 'SERVET', 'EKİP'];
-
     return SizedBox(
-      height: 32,
+      height: 34,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: categories.length,
         itemBuilder: (context, index) {
           final cat = categories[index];
-          final bool isSelected = _selectedCategory == cat;
-
+          final bool sel = _selectedCategory == cat;
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: InkWell(
               onTap: () => setState(() => _selectedCategory = cat),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(20),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.goldText : AppColors.shopPanel,
-                  borderRadius: BorderRadius.circular(8),
+                  color: sel
+                      ? AppColors.goldText.withValues(alpha: 0.18)
+                      : AppColors.panelBox,
+                  borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected ? AppColors.goldText : const Color(0xFF2C2C64),
-                  ),
+                      color: sel ? AppColors.goldText : AppColors.outline),
                 ),
-                child: Center(
-                  child: Text(
-                    cat,
-                    style: TextStyle(
-                      color: isSelected ? Colors.black : Colors.white70,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11,
-                    ),
+                child: Text(
+                  en ? (_catEn[cat] ?? cat) : cat,
+                  style: AppTheme.label.copyWith(
+                    color: sel ? AppColors.goldText : AppColors.secondaryText,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
                   ),
                 ),
               ),
@@ -747,156 +658,130 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  // ==========================================
-  // 🏅 ROZET KARTI BİLEŞENİ
-  // ==========================================
-  Widget _buildBadgeCard(BadgeItem badge, GameState gameState, List<String> showcaseIds) {
+  Widget _buildBadgeCard(
+      BadgeItem badge, GameState gameState, List<String> showcaseIds) {
+    final bool en = gameState.player.languageCode == 'en';
+    final List<String>? be = en ? _badgeEn[badge.id] : null;
     final bool isClaimed = gameState.player.achievementIds.contains(badge.id);
-    final bool isReadyToClaim = !isClaimed && badge.isUnlocked(gameState);
-    final bool isInShowcase = showcaseIds.contains(badge.id);
-
+    final bool isReady = !isClaimed && badge.isUnlocked(gameState);
+    final bool inShowcase = showcaseIds.contains(badge.id);
     final int currentVal = badge.getCurrentValue(gameState);
     final double progress = (currentVal / badge.targetValue).clamp(0.0, 1.0);
+    final bool active = isClaimed || isReady;
+    final Color accent = isReady
+        ? AppColors.neonGreen
+        : (inShowcase ? AppColors.goldText : AppColors.outlineStrong);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.shopPanel,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isClaimed
-              ? (isInShowcase ? AppColors.goldText : const Color(0xFF2E2E66))
-              : (isReadyToClaim ? AppColors.neonGreen : const Color(0xFF1E1E46)),
-          width: isReadyToClaim || isInShowcase ? 1.8 : 1.0,
-        ),
-      ),
-      child: Row(
-        children: [
-          // Rozet İkonu & Çerçevesi
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: const Color(0xFF0C0C22),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: isClaimed || isReadyToClaim ? AppColors.goldText : Colors.white24,
-                width: 1.5,
-              ),
-            ),
-            child: Center(
-              child: Text(
-                badge.icon,
-                style: TextStyle(fontSize: 22, color: isClaimed || isReadyToClaim ? null : Colors.white24),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-
-          // Başlık, Açıklama ve İlerleme Barı
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      badge.title,
-                      style: TextStyle(
-                        color: isClaimed || isReadyToClaim ? Colors.white : Colors.white60,
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '+${badge.rewardGems} 💎',
-                      style: const TextStyle(color: Color(0xFF4FC3F7), fontSize: 10.5, fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  badge.desc,
-                  style: const TextStyle(color: Colors.white54, fontSize: 10),
-                ),
-                const SizedBox(height: 6),
-
-                // İlerleme Barı
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 5,
-                    backgroundColor: const Color(0xFF0A0A1C),
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      isClaimed ? AppColors.neonGreen : (isReadyToClaim ? AppColors.neonGreen : AppColors.goldText),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    '$currentVal / ${badge.targetValue}',
-                    style: const TextStyle(color: Colors.white38, fontSize: 9, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          // Aksiyon Butonları
-          if (isReadyToClaim)
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.neonGreen,
-                foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              onPressed: () {
-                ref.read(gameNotifierProvider.notifier).claimAchievement(badge.id, badge.rewardGems);
-              },
-              child: const Text('💎 AL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
-            )
-          else if (isClaimed)
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: isInShowcase ? AppColors.goldText : Colors.white70,
-                side: BorderSide(color: isInShowcase ? AppColors.goldText : const Color(0xFF383870)),
-                backgroundColor: isInShowcase ? AppColors.goldText.withValues(alpha: 0.15) : null,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              onPressed: () {
-                ref.read(gameNotifierProvider.notifier).toggleShowcaseBadge(badge.id);
-              },
-              child: Text(
-                isInShowcase ? '⭐ VİTRİNDE' : '+ VİTRİNE TAK',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 9.5),
-              ),
-            )
-          else
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GlassPanel(
+        accent: accent,
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              width: 46,
+              height: 46,
               decoration: BoxDecoration(
-                color: const Color(0xFF0E0E26),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: Colors.white12),
+                color: (active ? AppColors.goldText : AppColors.outline)
+                    .withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                    color: active ? AppColors.goldText : AppColors.outline),
               ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
+              child: Icon(badge.icon,
+                  size: 24,
+                  color: active ? AppColors.goldText : AppColors.disabledText),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.lock, size: 11, color: Colors.white30),
-                  SizedBox(width: 4),
-                  Text('KİLİTLİ', style: TextStyle(color: Colors.white30, fontSize: 9, fontWeight: FontWeight.bold)),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          be?[0] ?? badge.title,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.label.copyWith(
+                            color: active
+                                ? AppColors.primaryText
+                                : AppColors.secondaryText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      CostLabel(badge.rewardGems, Resource.gems, size: 12),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(be?[1] ?? badge.desc,
+                      style: AppTheme.label
+                          .copyWith(color: AppColors.secondaryText, fontSize: 10.5)),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 5,
+                      backgroundColor: AppColors.background,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                          active ? AppColors.neonGreen : AppColors.goldText),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text('$currentVal / ${badge.targetValue}',
+                        style: AppTheme.label.copyWith(
+                            color: AppColors.disabledText, fontSize: 9.5)),
+                  ),
                 ],
               ),
             ),
-        ],
+            const SizedBox(width: 10),
+            if (isReady)
+              GlowButton(
+                label: tx(en, 'AL', 'CLAIM'),
+                icon: Icons.diamond_rounded,
+                color: AppColors.neonGreen,
+                minHeight: 38,
+                onPressed: () => ref
+                    .read(gameNotifierProvider.notifier)
+                    .claimAchievement(badge.id, badge.rewardGems),
+              )
+            else if (isClaimed)
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor:
+                      inShowcase ? AppColors.goldText : AppColors.secondaryText,
+                  side: BorderSide(
+                      color: inShowcase ? AppColors.goldText : AppColors.outlineStrong),
+                  backgroundColor:
+                      inShowcase ? AppColors.goldText.withValues(alpha: 0.15) : null,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                ),
+                onPressed: () => ref
+                    .read(gameNotifierProvider.notifier)
+                    .toggleShowcaseBadge(badge.id),
+                icon: Icon(
+                    inShowcase ? Icons.star_rounded : Icons.add_rounded,
+                    size: 14),
+                label: Text(inShowcase ? tx(en, 'VİTRİNDE', 'SHOWN') : tx(en, 'VİTRİNE TAK', 'SHOWCASE'),
+                    style: AppTheme.label
+                        .copyWith(fontWeight: FontWeight.w800, fontSize: 10)),
+              )
+            else
+              const Icon(Icons.lock_rounded,
+                  size: 18, color: AppColors.disabledText),
+          ],
+        ),
       ),
     );
   }

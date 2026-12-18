@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/network/cpanel_api_service.dart';
+import '../../../core/network/session_service.dart';
 import '../../mining/domain/models/grid_model.dart';
 import '../domain/models/remote_player_model.dart';
 
@@ -100,19 +101,28 @@ class MatchmakingNotifier extends StateNotifier<MatchmakingState> {
   Timer? _pollTimer;
   int _localPlayerId = 0;
 
-  static const int _hybridTimeoutSeconds = 15;
+  // Boş koltuklar için bekleme süresi: her aramada farklı (12-17 sn),
+  // botlar tek tek ve düzensiz aralıklarla odaya "katılır".
+  int _fillDeadlineSeconds = 15;
+  List<int> _botArrivalSeconds = [];
 
-  static const List<(String, String)> _globalBotPool = [
-    ('KayaKıran', 'TR'),
-    ('IronForge', 'US'),
-    ('SakuraDig', 'JP'),
-    ('Volkano', 'BR'),
-    ('NordMiner', 'DE'),
-    ('SandsOfGold', 'EG'),
-    ('ElMatador', 'ES'),
-    ('SeoulPick', 'KR'),
-    ('FrostBite', 'CA'),
-    ('LavaKing', 'TR'),
+  // Ülke koduna göre doğal görünen takma ad kökleri.
+  static const Map<String, List<String>> _nameStems = {
+    'TR': ['Kaya', 'Demir', 'Bora', 'Tuna', 'Mert', 'Yigit', 'Deniz', 'Efe', 'Arda', 'Cem', 'Ece', 'Selin'],
+    'US': ['Iron', 'Dusty', 'Jake', 'Maverick', 'Rocky', 'Tyler', 'Ashley', 'Chase', 'Hunter', 'Blake'],
+    'JP': ['Sakura', 'Kenji', 'Haru', 'Ryu', 'Yuki', 'Taro', 'Akira', 'Hiro'],
+    'BR': ['Lucas', 'Gabriel', 'Vulcao', 'Pedro', 'Bruna', 'Thiago', 'Rafa', 'Caio'],
+    'DE': ['Nord', 'Jonas', 'Felix', 'Lukas', 'Hanna', 'Stein', 'Bergmann', 'Leon'],
+    'EG': ['Omar', 'Karim', 'Sand', 'Youssef', 'Nour', 'Hassan'],
+    'ES': ['Matador', 'Diego', 'Carlos', 'Alvaro', 'Pablo', 'Lola'],
+    'KR': ['Seoul', 'Minjun', 'Jiho', 'Hana', 'Doyun', 'Seojun'],
+    'CA': ['Frost', 'Liam', 'Noah', 'Maple', 'Ethan', 'Claire'],
+    'FR': ['Louis', 'Hugo', 'Camille', 'Jules', 'Lea', 'Mathis'],
+    'PL': ['Kuba', 'Marek', 'Ola', 'Piotr', 'Kasia', 'Bartek'],
+    'GL': ['Miner', 'Digger', 'Stone', 'Gold', 'Pickaxe', 'Deep'],
+  };
+  static const List<String> _nameTails = [
+    'Dig', 'Miner', 'Pick', 'X', 'Pro', 'Gold', 'Rock', 'Deep', 'Kazici', 'Forge', 'Core',
   ];
 
   MatchmakingNotifier({CPanelApiService? api})
@@ -127,6 +137,7 @@ class MatchmakingNotifier extends StateNotifier<MatchmakingState> {
     _stopTimers();
     _localPlayerId = 100000 + _rnd.nextInt(899999);
     final int fallbackSeed = _rnd.nextInt(999999);
+    _planBotArrivals(maxPlayers - 1);
 
     final me = MatchmakingPlayer(
       uid: 'player_$_localPlayerId',
@@ -143,20 +154,35 @@ class MatchmakingNotifier extends StateNotifier<MatchmakingState> {
       elapsedSeconds: 0,
       players: [me],
       isOnlineServer: false,
-      statusMessage: 'Dünyanın her yerinden madenciler aranıyor...',
+      statusMessage: 'Rakip madenciler aranıyor...',
     );
 
-    // 1. Sunucuya küresel kuyruk isteği at
-    final res = await _api.enqueueGlobalMatch(
-      playerId: _localPlayerId,
-      username: me.name,
-      countryCode: countryCode,
-      maxPlayers: maxPlayers,
-    );
+    // 1. Oturum aç (token güvenli depoda tutulur), sonra küresel kuyruğa katıl.
+    // Sunucuya ulaşılamazsa çevrimdışı akış (bot tamamlama) devam eder.
+    final session = SessionService();
+    final loggedIn = await session.ensureSession(_api, username: me.name);
+    if (!mounted) return;
+    if (loggedIn) {
+      _localPlayerId = await session.readPlayerId() ?? _localPlayerId;
+    }
 
-    if (res.success && res.data != null) {
+    final res = loggedIn
+        ? await _api.enqueueGlobalMatch(
+            playerId: _localPlayerId,
+            username: me.name,
+            countryCode: countryCode,
+            maxPlayers: maxPlayers,
+          )
+        : const ApiResponse<Map<String, dynamic>>(success: false, message: 'offline');
+    if (!mounted) return;
+
+    final int? serverRoomId =
+        res.success && res.data != null ? int.tryParse('${res.data!['room_id']}') : null;
+
+    // Yalnızca sunucu gerçekten bir oda döndürdüyse çevrimiçi sayılır.
+    if (serverRoomId != null) {
       final data = res.data!;
-      final int? roomId = int.tryParse('${data['room_id']}');
+      final roomId = serverRoomId;
       final int seed = int.tryParse('${data['grid_seed']}') ?? fallbackSeed;
       final String? code = data['room_code']?.toString();
       final parsedPlayers = _parsePlayers(data['players'], me);
@@ -184,11 +210,11 @@ class MatchmakingNotifier extends StateNotifier<MatchmakingState> {
       if (state.status != MatchmakingStatus.searching) return;
       final nextSec = state.elapsedSeconds + 1;
 
-      // Sunucu erişilemezse 3., 6., 9. saniyelerde doğal şekilde küresel botlar eklenir
+      // Sunucu erişilemezse planlanan (rastgele) saniyelerde oyuncular odaya katılır
       List<MatchmakingPlayer> updatedPlayers = List.of(state.players);
       if (!state.isOnlineServer &&
           updatedPlayers.length < state.maxPlayers &&
-          (nextSec == 3 || nextSec == 6 || nextSec == 9)) {
+          _botArrivalSeconds.contains(nextSec)) {
         updatedPlayers.add(_createNextGlobalBot(updatedPlayers));
       }
 
@@ -199,8 +225,8 @@ class MatchmakingNotifier extends StateNotifier<MatchmakingState> {
 
       if (updatedPlayers.length >= state.maxPlayers) {
         _beginMatch();
-      } else if (nextSec >= _hybridTimeoutSeconds) {
-        // 15 sn doldu: kalan boş koltukları küresel botlarla tamamla ve başlat
+      } else if (nextSec >= _fillDeadlineSeconds) {
+        // Süre doldu: kalan boş koltukları küresel botlarla tamamla ve başlat
         while (updatedPlayers.length < state.maxPlayers) {
           updatedPlayers.add(_createNextGlobalBot(updatedPlayers));
         }
@@ -248,19 +274,55 @@ class MatchmakingNotifier extends StateNotifier<MatchmakingState> {
     return list.isEmpty ? [me] : list;
   }
 
+  /// Botların odaya katılacağı saniyeleri rastgele ve birbirinden ayrık seçer.
+  void _planBotArrivals(int count) {
+    _fillDeadlineSeconds = 12 + _rnd.nextInt(6); // 12-17 sn
+    final seconds = <int>{};
+    final latest = max(3, _fillDeadlineSeconds - 2);
+    var guard = 0;
+    while (seconds.length < count && guard++ < 50) {
+      seconds.add(2 + _rnd.nextInt(latest - 1));
+    }
+    _botArrivalSeconds = seconds.toList()..sort();
+  }
+
+  String _generateName(String country) {
+    final stems = _nameStems[country] ?? _nameStems['GL']!;
+    final stem = stems[_rnd.nextInt(stems.length)];
+    switch (_rnd.nextInt(5)) {
+      case 0:
+        return '$stem${_rnd.nextInt(99) + 1}';
+      case 1:
+        return '${stem}_${_nameTails[_rnd.nextInt(_nameTails.length)]}';
+      case 2:
+        return '$stem${_nameTails[_rnd.nextInt(_nameTails.length)]}';
+      case 3:
+        return '${stem.toLowerCase()}${1980 + _rnd.nextInt(30)}';
+      default:
+        return '${stem}_${_rnd.nextInt(999)}';
+    }
+  }
+
   MatchmakingPlayer _createNextGlobalBot(List<MatchmakingPlayer> current) {
     final usedNames = current.map((e) => e.name).toSet();
-    final available =
-        _globalBotPool.where((b) => !usedNames.contains(b.$1)).toList();
-    final pick = available.isNotEmpty
-        ? available[_rnd.nextInt(available.length)]
-        : ('Miner${_rnd.nextInt(99)}', 'GL');
+    // Ülke dağılımı: oyuncunun kendi ülkesi daha olası, diğerleri karışık.
+    final countries = _nameStems.keys.where((c) => c != 'GL').toList();
+    final myCountry = current.isNotEmpty ? current.first.countryCode : 'TR';
+    final country = _rnd.nextDouble() < 0.4 && _nameStems.containsKey(myCountry)
+        ? myCountry
+        : countries[_rnd.nextInt(countries.length)];
+
+    var name = _generateName(country);
+    var tries = 0;
+    while (usedNames.contains(name) && tries++ < 10) {
+      name = _generateName(country);
+    }
 
     return MatchmakingPlayer(
       uid: 'global_bot_${current.length}_${_rnd.nextInt(999)}',
-      name: pick.$1,
-      countryCode: pick.$2,
-      isBot: true,
+      name: name,
+      countryCode: country,
+      isBot: true, // yalnızca dahili işaret; arayüzde gösterilmez
       colorIndex: current.length % 10,
     );
   }

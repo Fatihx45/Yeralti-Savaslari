@@ -462,10 +462,10 @@ class GameNotifier extends StateNotifier<GameState> {
         }
 
         final String gemText = targetEnemy.rewardGems > 0 ? ' +${targetEnemy.rewardGems} 💎' : '';
-        attackMsg = '💀 ${targetEnemy.emoji} ${targetEnemy.name} YENİLDİ! (+${targetEnemy.rewardGold} 🟡$gemText)';
+        attackMsg = '${targetEnemy.emoji} ${targetEnemy.name} YENİLDİ! (+${targetEnemy.rewardGold} 🟡$gemText)';
         _triggerHaptic('heavy');
       } else {
-        attackMsg = '⚔️ ${targetEnemy.emoji} ${targetEnemy.name}\'a $attackDmg Hasar! (Kalan Canı: $newEnemyHp ❤️)';
+        attackMsg = '${targetEnemy.emoji} ${targetEnemy.name}\'a $attackDmg Hasar! (Kalan Canı: $newEnemyHp ❤️)';
         _triggerHaptic('selection');
       }
 
@@ -494,7 +494,7 @@ class GameNotifier extends StateNotifier<GameState> {
       if (allDead) {
         state = state.copyWith(
           showStageCompleteDialog: true,
-          lastMessage: '🏆 Bölümdeki tüm canavarlar yenildi! Sonraki bölüme geçilsin mi?',
+          lastMessage: 'Bölümdeki tüm canavarlar yenildi! Sonraki bölüme geçilsin mi?',
         );
       }
       return;
@@ -512,7 +512,7 @@ class GameNotifier extends StateNotifier<GameState> {
     if (targetPlayer != null) {
       // Rakip Oyuncuya Saldırı!
       if (state.player.energy < 4) {
-        state = state.copyWith(lastMessage: 'Vurmak için en az 4 Enerji gerekli! ⚡');
+        state = state.copyWith(lastMessage: 'Vurmak için en az 4 Enerji gerekli!');
         return;
       }
 
@@ -533,8 +533,8 @@ class GameNotifier extends StateNotifier<GameState> {
 
       final newEnergy = max(0, state.player.energy - 4);
       final String attackMsg = isTargetDead
-          ? '💀 ${targetPlayer.displayName} ELENDİ! (+$attackDmg Hasar)'
-          : '⚔️ ${targetPlayer.displayName}\'e $attackDmg Hasar vurdunuz! (Kalan Canı: $newTargetHp ❤️)';
+          ? '${targetPlayer.displayName} ELENDİ! (+$attackDmg Hasar)'
+          : '${targetPlayer.displayName}\'e $attackDmg Hasar vurdunuz! (Kalan Canı: $newTargetHp ❤️)';
 
       state = state.copyWith(
         player: state.player.copyWith(energy: newEnergy),
@@ -622,7 +622,7 @@ class GameNotifier extends StateNotifier<GameState> {
       List<ToolType> currentTools = List<ToolType>.from(state.player.inventoryTools);
       int activeToolIdx = state.player.activeToolIndex;
 
-      // 🛠️ Yeni Alet Bulunduysa Envantere Ekle (Max 5 Yuva)
+      // Yeni Alet Bulunduysa Envantere Ekle (Max 5 Yuva)
       if (toolReward != null) {
         if (!currentTools.contains(toolReward)) {
           if (currentTools.length < 5) {
@@ -632,23 +632,23 @@ class GameNotifier extends StateNotifier<GameState> {
           } else {
             // Envanter doluysa aktif olanın yerine koy
             currentTools[activeToolIdx] = toolReward;
-            rewardMsg = '🛠️ ${toolReward.displayName} ile değiştirildi!';
+            rewardMsg = '${toolReward.displayName} ile değiştirildi!';
           }
         }
       }
 
-      // ❤️ Can İksiri Bulunduysa
+      // Can İksiri Bulunduysa
       if (hpReward > 0) {
         newHpVal = (newHpVal + hpReward).clamp(0, state.player.maxHp);
         rewardMsg = rewardMsg.isNotEmpty
             ? '$rewardMsg | +$hpReward Can ❤️'
-            : (hpReward >= 10 ? '💛 BÜYÜK CAN BULUNDU! +$hpReward Can ❤️' : '❤️ +$hpReward Can Bulundu! (Can: $newHpVal)');
+            : (hpReward >= 10 ? 'BÜYÜK CAN BULUNDU! +$hpReward Can ❤️' : '+$hpReward Can Bulundu! (Can: $newHpVal)');
       }
 
       // Tile Tiplerine Göre Özel Efektler ve Bildirimler
       if (targetTile.type == TileType.tnt) {
-        // 🧨 TNT Patlaması: 3x3 Alan Temizleme & Dinamit Ödülü
-        rewardMsg = '💥 TNT PATLADI! 3x3 Alan Temizlendi! (+1 Dinamit 💣)';
+        // TNT Patlaması: 3x3 Alan Temizleme & Dinamit Ödülü
+        rewardMsg = 'TNT PATLADI! 3x3 Alan Temizlendi! (+1 Dinamit 💣)';
         for (int dr = -1; dr <= 1; dr++) {
           for (int dc = -1; dc <= 1; dc++) {
             final nr = targetRow + dr;
@@ -675,13 +675,13 @@ class GameNotifier extends StateNotifier<GameState> {
           }
         }
       } else if (targetTile.type == TileType.hiddenMine) {
-        // 💣 Gizli Bomba Patlaması: Net -30 Can Hasarı & 3x3 Alan Patlaması
+        // Gizli Bomba Patlaması: Net -30 Can Hasarı & 3x3 Alan Patlaması
         newHpVal = max(0, state.player.hp - 30);
         if (newHpVal <= 0) {
           newHpVal = 0;
-          rewardMsg = '💀 GİZLİ BOMBA! Canınız tükendi ve elendiniz! 💀';
+          rewardMsg = 'GİZLİ BOMBA! Canınız tükendi ve elendiniz!';
         } else {
-          rewardMsg = '💥 GİZLİ BOMBA PATLADI! -30 CAN GİTTİ! (Kalan Can: $newHpVal ❤️)';
+          rewardMsg = 'GİZLİ BOMBA PATLADI! -30 CAN GİTTİ! (Kalan Can: $newHpVal ❤️)';
         }
 
         for (int dr = -1; dr <= 1; dr++) {
@@ -706,21 +706,21 @@ class GameNotifier extends StateNotifier<GameState> {
           }
         }
       } else if (targetTile.type == TileType.chest) {
-        rewardMsg = '📦 Hazine Sandığı Bulundu! +$goldReward 🟡 +$gemReward 💎';
+        rewardMsg = 'Hazine Sandığı Bulundu! +$goldReward 🟡 +$gemReward 💎';
       } else if (targetTile.type == TileType.emeraldOre) {
-        rewardMsg = '🟢 Zümrüt Damarı Bulundu! +1 Zümrüt +$gemReward 💎';
+        rewardMsg = 'Zümrüt Damarı Bulundu! +1 Zümrüt +$gemReward 💎';
       } else if (targetTile.type == TileType.bossCore) {
-        rewardMsg = '👑 TİTAN ÇEKİRDEĞİ KIRILDI! +$goldReward 🟡 +$gemReward 💎';
+        rewardMsg = 'TİTAN ÇEKİRDEĞİ KIRILDI! +$goldReward 🟡 +$gemReward 💎';
       } else if (targetTile.type == TileType.potion) {
         newHpVal = (newHpVal + 30).clamp(0, state.player.maxHp);
-        rewardMsg = '🧪 İksir Bulundu! +30 Can ❤️ +$energyReward Enerji ⚡';
+        rewardMsg = 'İksir Bulundu! +30 Can ❤️ +$energyReward Enerji ⚡';
       } else if (rewardMsg.isEmpty) {
         if (energyReward > 0) {
-          rewardMsg = '⚡ Enerji Bulundu! +$energyReward Enerji';
+          rewardMsg = 'Enerji Bulundu! +$energyReward Enerji';
         } else if (copperReward > 0 || ironReward > 0) {
-          rewardMsg = copperReward > 0 ? '🟤 Bakır Madeni (+1 Bakır)' : '⚪ Demir Madeni (+1 Demir)';
+          rewardMsg = copperReward > 0 ? 'Bakır Madeni (+1 Bakır)' : 'Demir Madeni (+1 Demir)';
         } else if (goldReward > 0) {
-          rewardMsg = '🟡 +$goldReward Altın Bulundu!';
+          rewardMsg = '+$goldReward Altın Bulundu!';
         }
       }
 
@@ -764,7 +764,7 @@ class GameNotifier extends StateNotifier<GameState> {
         comboCount: currentCombo,
         lastDigTimestamp: nowMs,
         lastMessage: currentCombo >= 3
-            ? '🔥 COMBO x$currentCombo! (+$goldReward 🟡)'
+            ? 'COMBO x$currentCombo! (+$goldReward 🟡)'
             : (rewardMsg.isNotEmpty ? rewardMsg : state.lastMessage),
       );
 
@@ -1026,7 +1026,7 @@ class GameNotifier extends StateNotifier<GameState> {
         tiles: newTiles,
         tilesClearedInStage: newClearedCount,
       ),
-      lastMessage: '💣 DİNAMİT PATLATILDI! +$goldReward 🟡 toplanıldı!',
+      lastMessage: 'DİNAMİT PATLATILDI! +$goldReward 🟡 toplanıldı!',
     );
 
     _trackQuestProgress(tnt: 1, gold: goldReward);
@@ -1082,6 +1082,61 @@ class GameNotifier extends StateNotifier<GameState> {
     startBattleRoyaleMatch();
   }
 
+  /// Bot yön seçimi: çoğunlukla yakındaki değerli madene doğru ilerler,
+  /// bazen rastgele dolaşır; patlayıcı/mayın kutularından çoğunlukla kaçınır.
+  Position _pickBotDirection(
+      Position from, List<List<TileModel>> tiles, Random rnd) {
+    const dirs = [
+      Position(-1, 0),
+      Position(1, 0),
+      Position(0, -1),
+      Position(0, 1),
+    ];
+    bool valuable(TileType t) =>
+        t == TileType.goldOre ||
+        t == TileType.emeraldOre ||
+        t == TileType.chest ||
+        t == TileType.potion ||
+        t == TileType.specialItem;
+    bool risky(TileType t) => t == TileType.tnt || t == TileType.hiddenMine;
+
+    Position? best;
+    int bestDist = 9;
+    if (rnd.nextDouble() < 0.8) {
+      final rows = tiles.length;
+      final cols = rows > 0 ? tiles[0].length : 0;
+      for (int r = max(0, from.row - 8); r < min(rows, from.row + 9); r++) {
+        for (int c = max(0, from.col - 8); c < min(cols, from.col + 9); c++) {
+          final t = tiles[r][c];
+          if (t.isCleared || !valuable(t.type)) continue;
+          final d = (r - from.row).abs() + (c - from.col).abs();
+          if (d > 0 && d < bestDist) {
+            bestDist = d;
+            best = Position(r, c);
+          }
+        }
+      }
+    }
+
+    final candidates = <Position>[];
+    if (best != null) {
+      final dr = best.row - from.row;
+      final dc = best.col - from.col;
+      final rowFirst = dr.abs() > dc.abs() ? rnd.nextDouble() < 0.8 : rnd.nextDouble() < 0.3;
+      if (dr != 0 && (rowFirst || dc == 0)) candidates.add(Position(dr.sign, 0));
+      if (dc != 0 && (!rowFirst || dr == 0)) candidates.add(Position(0, dc.sign));
+    }
+    if (candidates.isEmpty) candidates.add(dirs[rnd.nextInt(dirs.length)]);
+
+    var pick = candidates[rnd.nextInt(candidates.length)];
+    final tr = (from.row + pick.row).clamp(0, tiles.length - 1);
+    final tc = (from.col + pick.col).clamp(0, tiles[0].length - 1);
+    if (risky(tiles[tr][tc].type) && rnd.nextDouble() < 0.7) {
+      pick = dirs[rnd.nextInt(dirs.length)];
+    }
+    return pick;
+  }
+
   void simulateTeammatesAction() {
     if (state.grid.otherPlayers.isEmpty) return;
 
@@ -1093,15 +1148,16 @@ class GameNotifier extends StateNotifier<GameState> {
     int extraCleared = 0;
     int sharedGold = 0;
 
+    final rnd = Random();
+
     for (final teammate in state.grid.otherPlayers) {
-      // Rastgele bir komşu yöne hamle yap
-      final directions = [
-        const Position(-1, 0),
-        const Position(1, 0),
-        const Position(0, -1),
-        const Position(0, 1),
-      ];
-      final dir = directions[Random().nextInt(directions.length)];
+      // İnsan gibi: ara sıra duraksar (bakınır / karar verir)
+      if (rnd.nextDouble() < 0.15) {
+        updatedOthers.add(teammate);
+        continue;
+      }
+
+      final dir = _pickBotDirection(teammate.position, currentTiles, rnd);
       final targetRow = (teammate.position.row + dir.row).clamp(0, state.grid.rows - 1);
       final targetCol = (teammate.position.col + dir.col).clamp(0, state.grid.columns - 1);
 
@@ -1114,7 +1170,7 @@ class GameNotifier extends StateNotifier<GameState> {
         ));
       } else if (!targetTile.isUnbreakable) {
         // Taşa vur
-        final int dmg = 6;
+        final int dmg = 4 + rnd.nextInt(5); // 4-8, ortalama 6
         final int newHp = targetTile.currentHp - dmg;
         if (newHp <= 0) {
           currentTiles[targetRow][targetCol] = targetTile.copyWith(
@@ -1172,12 +1228,12 @@ class GameNotifier extends StateNotifier<GameState> {
       if (dist == 1) {
         // Düşman oyuncunun bitişiğinde, yakın dövüş saldırısı!
         damageTaken += enemy.attackDamage;
-        attackInfo = '⚠️ ${enemy.emoji} ${enemy.name} size saldırdı! (-${enemy.attackDamage} Can ❤️)';
+        attackInfo = '${enemy.emoji} ${enemy.name} size saldırdı! (-${enemy.attackDamage} Can ❤️)';
         updatedEnemies.add(enemy);
       } else if (enemy.canShoot && dist <= 4 && random.nextInt(100) < enemy.shootChance) {
-        // 💥 Düşman Uzaktan Ateş Ediyor!
+        // Düşman Uzaktan Ateş Ediyor!
         damageTaken += enemy.bulletDamage;
-        attackInfo = '💥 ${enemy.emoji} ${enemy.name} size ATEŞ ETTİ! (-${enemy.bulletDamage} Can ❤️)';
+        attackInfo = '${enemy.emoji} ${enemy.name} size ATEŞ ETTİ! (-${enemy.bulletDamage} Can ❤️)';
         updatedEnemies.add(enemy);
       } else {
         // Oyuncuya doğru 1 adım yaklaşmayı dene
@@ -1343,7 +1399,7 @@ class GameNotifier extends StateNotifier<GameState> {
         gems: state.player.gems + quest.rewardGems,
       ),
       quests: updatedQuests,
-      lastMessage: '🏆 Görev Tamamlandı! +${quest.rewardGold} 🟡 +${quest.rewardGems} 💎',
+      lastMessage: 'Görev Tamamlandı! +${quest.rewardGold} 🟡 +${quest.rewardGems} 💎',
     );
     _saveState();
   }
@@ -1440,6 +1496,13 @@ class GameNotifier extends StateNotifier<GameState> {
         lastQuestResetTimestamp: lastReset,
       );
       _checkAndResetWeeklyQuests();
+
+      // Varsayılan etiket herkeste aynı olduğu için ilk açılışta benzersiz bir etiket üret.
+      if (state.player.playerTag == '#5839') {
+        final int n = 1000 + Random().nextInt(9000);
+        state = state.copyWith(player: state.player.copyWith(playerTag: '#$n'));
+        _saveState();
+      }
     } catch (_) {}
   }
 
@@ -1554,7 +1617,7 @@ class GameNotifier extends StateNotifier<GameState> {
         phase: BattlePhase.scavenge,
         phaseSecondsRemaining: 180, // 3 Dakika
       ),
-      lastMessage: '⚔️ OYUN BAŞLADI! Kutuları kır, alet ve can topla!',
+      lastMessage: 'OYUN BAŞLADI! Kutuları kır, alet ve can topla!',
     );
 
     int remaining = 180;
@@ -1597,7 +1660,7 @@ class GameNotifier extends StateNotifier<GameState> {
         phase: BattlePhase.deathmatch,
         phaseSecondsRemaining: 60, // 1 Dakika Serbest Dövüş
       ),
-      lastMessage: '⚔️ 3 DAKİKA DOLDU! Bütün kutular kalktı! SERBEST DÖVÜŞ BAŞLADI! ⚔️',
+      lastMessage: '3 DAKİKA DOLDU! Bütün kutular kalktı! SERBEST DÖVÜŞ BAŞLADI!',
     );
 
     int deathmatchRemaining = 60;
@@ -1635,7 +1698,7 @@ class GameNotifier extends StateNotifier<GameState> {
           winnerName: winner,
           isDraw: false,
         ),
-        lastMessage: '🏆 $winner KAZANDI! TEK HAYATTA KALAN!',
+        lastMessage: '$winner KAZANDI! TEK HAYATTA KALAN!',
       );
     } else if (alivePlayerNames.isEmpty) {
       _battleTimer?.cancel();
@@ -1644,7 +1707,7 @@ class GameNotifier extends StateNotifier<GameState> {
           phase: BattlePhase.finished,
           isDraw: true,
         ),
-        lastMessage: '🤝 Oyun Berabere Bitti!',
+        lastMessage: 'Oyun Berabere Bitti!',
       );
     } else if (forceEnd) {
       _battleTimer?.cancel();
@@ -1653,7 +1716,7 @@ class GameNotifier extends StateNotifier<GameState> {
           phase: BattlePhase.finished,
           isDraw: true,
         ),
-        lastMessage: '🤝 Süre Bitti! Oyun Berabere Kaldı!',
+        lastMessage: 'Süre Bitti! Oyun Berabere Kaldı!',
       );
     }
   }
@@ -1752,7 +1815,7 @@ class GameNotifier extends StateNotifier<GameState> {
         adsPersonalized: true,
         analyticsEnabled: true,
       ),
-      lastMessage: '⚡ Tüm ayarlar, sesler ve bildirimler %100 aktif edildi!',
+      lastMessage: 'Tüm ayarlar, sesler ve bildirimler %100 aktif edildi!',
     );
     _saveState();
   }
@@ -1779,7 +1842,7 @@ class GameNotifier extends StateNotifier<GameState> {
         achievementIds: updated,
         gems: state.player.gems + rewardGems,
       ),
-      lastMessage: '🏆 Başarım Kazanıldı! +$rewardGems 💎',
+      lastMessage: 'Başarım Kazanıldı! +$rewardGems 💎',
     );
     _saveState();
   }
@@ -1814,7 +1877,7 @@ class GameNotifier extends StateNotifier<GameState> {
   }
 
   // ==========================================
-  // 👥 ARKADAŞLIK & SOSYAL MERKEZ METOTLARI
+  // ARKADAŞLIK & SOSYAL MERKEZ METOTLARI
   // ==========================================
   bool sendFriendRequest(String tagOrName) {
     final input = tagOrName.trim();
@@ -1822,7 +1885,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
     // Kendisi olamaz
     if (input == state.player.playerName || input == state.player.playerTag) {
-      state = state.copyWith(lastMessage: '❌ Kendinize arkadaşlık isteği gönderemezsiniz!');
+      state = state.copyWith(lastMessage: 'Kendinize arkadaşlık isteği gönderemezsiniz!');
       return false;
     }
 
@@ -1834,7 +1897,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
     _triggerHaptic('light');
     AudioService().playClick();
-    state = state.copyWith(lastMessage: '📨 $input oyuncusuna arkadaşlık isteği gönderildi!');
+    state = state.copyWith(lastMessage: '$input oyuncusuna arkadaşlık isteği gönderildi!');
     return true;
   }
 
@@ -1868,7 +1931,7 @@ class GameNotifier extends StateNotifier<GameState> {
         friends: updatedFriends,
         friendRequests: updatedRequests,
       ),
-      lastMessage: '🤝 $name arkadaş olarak eklendi!',
+      lastMessage: '$name arkadaş olarak eklendi!',
     );
     _saveState();
   }
@@ -1911,7 +1974,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
     state = state.copyWith(
       player: state.player.copyWith(friends: updatedList),
-      lastMessage: '🎁 ${friend.name}\'a ⚡ +15 Enerji Hediyesi Gönderildi!',
+      lastMessage: '${friend.name}\'a ⚡ +15 Enerji Hediyesi Gönderildi!',
     );
     _saveState();
     return true;
@@ -1939,19 +2002,19 @@ class GameNotifier extends StateNotifier<GameState> {
         energy: newEnergy,
         gold: newGold,
       ),
-      lastMessage: '🎁 ${friend.name}\'ın hediyesi alındı: +15 ⚡ Enerji, +50 🟡 Altın!',
+      lastMessage: '${friend.name}\'ın hediyesi alındı: +15 ⚡ Enerji, +50 🟡 Altın!',
     );
     _saveState();
     return true;
   }
 
   // ==========================================
-  // 🔫 SİLAH & MERMİ SİSTEMİ
+  // SİLAH & MERMİ SİSTEMİ
   // ==========================================
   void fireWeapon() {
     if (state.player.currentAmmo <= 0) {
       _triggerHaptic('selection');
-      state = state.copyWith(lastMessage: '❌ Merminiz bitti! Kutulardan bulun veya Mağazadan mermi alın! 🔫');
+      state = state.copyWith(lastMessage: 'Merminiz bitti! Kutulardan bulun veya Mağazadan mermi alın!');
       return;
     }
 
@@ -2131,7 +2194,7 @@ class GameNotifier extends StateNotifier<GameState> {
               lootMsg = 'Nadir bir silah (${lootWeapon.displayName}) bulundu! Teçhizata alalım mı?';
             } else {
               lootAmmo = 10;
-              lootName = 'Mermi Pakesi (+10 🔫)';
+              lootName = 'Mermi Paketi (+10 🔫)';
               lootMsg = 'Kutunun altından 10 adet mermi çıktı! Alalım mı?';
             }
           }
@@ -2168,7 +2231,7 @@ class GameNotifier extends StateNotifier<GameState> {
   }
 
   // ==========================================
-  // 🏆 BÖLÜM GEÇİŞ VE LOOT DİYALOGLARI
+  // BÖLÜM GEÇİŞ VE LOOT DİYALOGLARI
   // ==========================================
   void advanceStageConfirmed() {
     _advanceStage();
@@ -2177,7 +2240,7 @@ class GameNotifier extends StateNotifier<GameState> {
     state = state.copyWith(
       showStageCompleteDialog: false,
       player: state.player.copyWith(currentAmmo: refreshedAmmo),
-      lastMessage: '🎉 Yeni bölüme geçildi! +6 Mermi eklendi! 🔫',
+      lastMessage: 'Yeni bölüme geçildi! +6 Mermi eklendi!',
     );
     _saveState();
   }
@@ -2226,7 +2289,7 @@ class GameNotifier extends StateNotifier<GameState> {
       pendingLootWeapon: null,
       pendingLootTool: null,
       pendingLootAmmo: 0,
-      lastMessage: '✅ Eşya envantere eklendi!',
+      lastMessage: 'Eşya envantere eklendi!',
     );
     _saveState();
   }
@@ -2243,7 +2306,7 @@ class GameNotifier extends StateNotifier<GameState> {
   }
 
   // ==========================================
-  // 🛒 MAĞAZA VE EKİPMAN YÖNETİMİ
+  // MAĞAZA VE EKİPMAN YÖNETİMİ
   // ==========================================
   bool buyWeapon(WeaponType weapon) {
     if (state.player.ownedWeapons.contains(weapon)) {
@@ -2256,7 +2319,7 @@ class GameNotifier extends StateNotifier<GameState> {
     final int gemCost = weapon.gemPrice;
 
     if (state.player.gold < gCost || state.player.gems < gemCost) {
-      state = state.copyWith(lastMessage: '❌ Yetersiz Bakiye! (Gereken: $gCost 🟡 $gemCost 💎)');
+      state = state.copyWith(lastMessage: 'Yetersiz Bakiye! (Gereken: $gCost 🟡 $gemCost 💎)');
       return false;
     }
 
@@ -2274,7 +2337,7 @@ class GameNotifier extends StateNotifier<GameState> {
         equippedWeapon: weapon,
         currentAmmo: updatedAmmo,
       ),
-      lastMessage: '🎉 ${weapon.displayName} satın alındı ve kuşandı! (+${weapon.maxAmmo} Mermi 🔫)',
+      lastMessage: '${weapon.displayName} satın alındı ve kuşandı! (+${weapon.maxAmmo} Mermi 🔫)',
     );
     _saveState();
     return true;
@@ -2292,7 +2355,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
   bool buyAmmopack(int amount, int goldCost) {
     if (state.player.gold < goldCost) {
-      state = state.copyWith(lastMessage: '❌ Yetersiz Altın! ($goldCost 🟡 gerekli)');
+      state = state.copyWith(lastMessage: 'Yetersiz Altın! ($goldCost 🟡 gerekli)');
       return false;
     }
 
@@ -2302,7 +2365,7 @@ class GameNotifier extends StateNotifier<GameState> {
         gold: state.player.gold - goldCost,
         currentAmmo: state.player.currentAmmo + amount,
       ),
-      lastMessage: '🔫 +$amount Mermi satın alındı! (Toplam: ${state.player.currentAmmo + amount})',
+      lastMessage: '+$amount Mermi satın alındı! (Toplam: ${state.player.currentAmmo + amount})',
     );
     _saveState();
     return true;
@@ -2315,7 +2378,7 @@ class GameNotifier extends StateNotifier<GameState> {
       return false;
     }
     if (state.player.gold < cost) {
-      state = state.copyWith(lastMessage: '❌ Yetersiz Altın! ($cost 🟡 gerekli)');
+      state = state.copyWith(lastMessage: 'Yetersiz Altın! ($cost 🟡 gerekli)');
       return false;
     }
 
@@ -2326,7 +2389,7 @@ class GameNotifier extends StateNotifier<GameState> {
         gold: state.player.gold - cost,
         maxInventorySlots: newSlots,
       ),
-      lastMessage: '🎒 Envanter genişletildi! Yeni Kapasite: $newSlots Yuva!',
+      lastMessage: 'Envanter genişletildi! Yeni Kapasite: $newSlots Yuva!',
     );
     _saveState();
     return true;
@@ -2334,7 +2397,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
   bool buyTool(ToolType tool, int goldCost) {
     if (state.player.gold < goldCost) {
-      state = state.copyWith(lastMessage: '❌ Yetersiz Altın! ($goldCost 🟡 gerekli)');
+      state = state.copyWith(lastMessage: 'Yetersiz Altın! ($goldCost 🟡 gerekli)');
       return false;
     }
 
@@ -2353,7 +2416,7 @@ class GameNotifier extends StateNotifier<GameState> {
         gold: state.player.gold - goldCost,
         inventoryTools: tools,
       ),
-      lastMessage: '🛠️ ${tool.displayName} satın alındı ve envantere eklendi!',
+      lastMessage: '${tool.displayName} satın alındı ve envantere eklendi!',
     );
     _saveState();
     return true;
@@ -2362,7 +2425,7 @@ class GameNotifier extends StateNotifier<GameState> {
   bool buyShieldUpgrade() {
     const int cost = 600;
     if (state.player.gold < cost) {
-      state = state.copyWith(lastMessage: '❌ Yetersiz Altın! ($cost 🟡 gerekli)');
+      state = state.copyWith(lastMessage: 'Yetersiz Altın! ($cost 🟡 gerekli)');
       return false;
     }
 
@@ -2376,19 +2439,19 @@ class GameNotifier extends StateNotifier<GameState> {
         maxHp: newMaxHp,
         hp: newHp,
       ),
-      lastMessage: '🛡️ Çelik Zırh satın alındı! (+30 Max Can ❤️)',
+      lastMessage: 'Çelik Zırh satın alındı! (+30 Max Can ❤️)',
     );
     _saveState();
     return true;
   }
 
   // ==========================================
-  // 🔨 DEMİRCİ / FORGE GÜÇLENDİRME SİSTEMİ
+  // DEMİRCİ / FORGE GÜÇLENDİRME SİSTEMİ
   // ==========================================
   bool upgradeWeapon(WeaponType weapon) {
     final currentLvl = state.player.getWeaponLevel(weapon);
     if (currentLvl >= 5) {
-      state = state.copyWith(lastMessage: 'Bu silah maksimum seviyede (Seviye 5)! ⭐');
+      state = state.copyWith(lastMessage: 'Bu silah maksimum seviyede (Seviye 5)!');
       return false;
     }
 
@@ -2430,7 +2493,7 @@ class GameNotifier extends StateNotifier<GameState> {
         p.emeralds < emeraldCost ||
         p.fossils < fossilCost ||
         p.gems < gemCost) {
-      state = state.copyWith(lastMessage: '❌ Yetersiz Maden veya Altın! Demircide gereksinimleri kontrol edin.');
+      state = state.copyWith(lastMessage: 'Yetersiz Maden veya Altın! Demircide gereksinimleri kontrol edin.');
       return false;
     }
 
@@ -2450,7 +2513,7 @@ class GameNotifier extends StateNotifier<GameState> {
         gems: p.gems - gemCost,
         weaponLevels: updatedWeaponLevels,
       ),
-      lastMessage: '🔨 ${weapon.displayName} Seviye $nextLvl\'e Yükseltildi! Hasar ve blok kırma gücü arttı! 🔥',
+      lastMessage: '${weapon.displayName} Seviye $nextLvl\'e Yükseltildi! Hasar ve blok kırma gücü arttı!',
     );
     _saveState();
     return true;
@@ -2459,7 +2522,7 @@ class GameNotifier extends StateNotifier<GameState> {
   bool upgradeTool(ToolType tool) {
     final currentLvl = state.player.getToolLevel(tool);
     if (currentLvl >= 5) {
-      state = state.copyWith(lastMessage: 'Bu alet maksimum seviyede (Seviye 5)! ⭐');
+      state = state.copyWith(lastMessage: 'Bu alet maksimum seviyede (Seviye 5)!');
       return false;
     }
 
@@ -2498,7 +2561,7 @@ class GameNotifier extends StateNotifier<GameState> {
         p.iron < ironCost ||
         p.emeralds < emeraldCost ||
         p.gems < gemCost) {
-      state = state.copyWith(lastMessage: '❌ Yetersiz Maden veya Altın! Demircide gereksinimleri kontrol edin.');
+      state = state.copyWith(lastMessage: 'Yetersiz Maden veya Altın! Demircide gereksinimleri kontrol edin.');
       return false;
     }
 
@@ -2517,7 +2580,7 @@ class GameNotifier extends StateNotifier<GameState> {
         gems: p.gems - gemCost,
         toolLevels: updatedToolLevels,
       ),
-      lastMessage: '🔨 ${tool.displayName} Seviye $nextLvl\'e Dövüldü! Kazma gücü arttı! 🔥',
+      lastMessage: '${tool.displayName} Seviye $nextLvl\'e Dövüldü! Kazma gücü arttı!',
     );
     _saveState();
     return true;

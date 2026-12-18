@@ -1,3 +1,5 @@
+import '../../../../core/widgets/game_icons.dart';
+import '../../../../core/localization/game_messages.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,7 +7,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/forge_components.dart';
 import '../../../../core/localization/app_strings.dart';
-import '../../domain/models/weapon_model.dart';
 import '../../application/game_notifier.dart';
 import '../widgets/hud_bar.dart';
 import '../widgets/inventory_dialog.dart';
@@ -206,7 +207,11 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
                                     const ReactionBar(),
                                     const SizedBox(height: 4),
                                   ],
-                                  MiningToastBadge(message: gameState.lastMessage),
+                                  MiningToastBadge(
+                                    message: gameState.lastMessage == null
+                                        ? null
+                                        : localizeGameMessage(gameState.lastMessage!, gameState.player.languageCode == 'en'),
+                                  ),
                                 ],
                               ),
 
@@ -357,84 +362,44 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
     final isEn = lang == 'en';
 
     return Container(
-      color: Colors.black87,
+      color: Colors.black.withValues(alpha: 0.72),
       child: Center(
-        child: Container(
-          width: 320,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: const Color(0xFF141432),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.neonGreen, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.neonGreen.withValues(alpha: 0.3),
-                blurRadius: 20,
-                spreadRadius: 2,
-              ),
-            ],
+        child: ForgeDialog(
+          accentColor: AppColors.neonGreen,
+          title: AppStrings.tr('stage_completed', lang: lang),
+          icon: Icons.emoji_events_rounded,
+          content: Text(
+            isEn
+                ? 'All monsters defeated!\nProceed to Stage ${state.grid.stage + 1}?'
+                : 'Tüm düşmanlar ve canavarlar alt edildi!\nBölüm ${state.grid.stage + 1}\'e geçmek istiyor musunuz?',
+            style: AppTheme.body.copyWith(
+              color: AppColors.secondaryText,
+              height: 1.4,
+            ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('🏆', style: TextStyle(fontSize: 48)),
-              const SizedBox(height: 8),
-              Text(
-                AppStrings.tr('stage_completed', lang: lang),
-                style: const TextStyle(
-                  color: AppColors.neonGreen,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                isEn
-                    ? 'All monsters defeated!\nProceed to Stage ${state.grid.stage + 1}?'
-                    : 'Tüm düşmanlar ve canavarlar alt edildi!\nBölüm ${state.grid.stage + 1}\'e geçmek istiyor musunuz?',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.3),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.white38),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      onPressed: () {
-                        ref.read(gameNotifierProvider.notifier).declineStageAdvance();
-                      },
-                      child: Text(isEn ? 'STAY HERE' : 'BURADA KAL', style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.neonGreen,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      onPressed: () {
-                        AdService.instance.showInterstitialAd(
-                          onDismissed: () {
-                            ref.read(gameNotifierProvider.notifier).advanceStageConfirmed();
-                          },
-                        );
-                      },
-                      child: Text(isEn ? 'PROCEED 🚀' : 'DEVAM ET 🚀', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          actions: [
+            ForgeSecondaryButton(
+              label: isEn ? 'Stay Here' : 'Burada Kal',
+              icon: Icons.close_rounded,
+              minHeight: 42,
+              onPressed: () {
+                ref.read(gameNotifierProvider.notifier).declineStageAdvance();
+              },
+            ),
+            ForgePrimaryButton(
+              label: isEn ? 'Proceed' : 'Devam Et',
+              icon: Icons.arrow_forward_rounded,
+              expand: false,
+              minHeight: 42,
+              onPressed: () {
+                AdService.instance.showInterstitialAd(
+                  onDismissed: () {
+                    ref.read(gameNotifierProvider.notifier).advanceStageConfirmed();
+                  },
+                );
+              },
+            ),
+          ],
         ),
       ),
     );
@@ -442,84 +407,49 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
 
   Widget _buildLootFoundOverlay(BuildContext context, WidgetRef ref, GameState state) {
     final lang = state.player.languageCode;
+    final isEn = lang == 'en';
 
     return Container(
-      color: Colors.black87,
+      color: Colors.black.withValues(alpha: 0.72),
       child: Center(
-        child: Container(
-          width: 320,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1A1435),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.rarePurple, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.rarePurple.withValues(alpha: 0.3),
-                blurRadius: 20,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('🎁', style: TextStyle(fontSize: 44)),
-              const SizedBox(height: 6),
-              Text(
-                state.pendingLootName ?? AppStrings.tr('item_found', lang: lang),
-                style: const TextStyle(
-                  color: AppColors.rarePurple,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
+        child: ForgeDialog(
+          accentColor: AppColors.rarePurple,
+          title: localizeGameMessage(
+              state.pendingLootName ?? AppStrings.tr('item_found', lang: lang), isEn),
+          icon: Icons.inventory_2_rounded,
+          content: Text(
+            localizeGameMessage(
                 state.pendingLootMessage ?? AppStrings.tr('item_found_sub', lang: lang),
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.3),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.white38),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      onPressed: () {
-                        ref.read(gameNotifierProvider.notifier).declineLoot();
-                      },
-                      child: Text(AppStrings.tr('leave', lang: lang), style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.rarePurple,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      onPressed: () {
-                        ref.read(gameNotifierProvider.notifier).acceptLoot();
-                      },
-                      child: Text(AppStrings.tr('take_it', lang: lang), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                isEn),
+            style: AppTheme.body.copyWith(
+              color: AppColors.secondaryText,
+              height: 1.4,
+            ),
           ),
+          actions: [
+            ForgeSecondaryButton(
+              label: AppStrings.tr('leave', lang: lang),
+              icon: Icons.close_rounded,
+              minHeight: 42,
+              onPressed: () {
+                ref.read(gameNotifierProvider.notifier).declineLoot();
+              },
+            ),
+            ForgePrimaryButton(
+              label: AppStrings.tr('take_it', lang: lang),
+              icon: Icons.check_rounded,
+              expand: false,
+              minHeight: 42,
+              onPressed: () {
+                ref.read(gameNotifierProvider.notifier).acceptLoot();
+              },
+            ),
+          ],
         ),
       ),
     );
   }
+
 }
 
 class _TurboDigButton extends ConsumerStatefulWidget {
@@ -681,9 +611,10 @@ class _TurboShootButtonState extends ConsumerState<_TurboShootButton> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              player.equippedWeapon.iconEmoji,
-              style: const TextStyle(fontSize: 22),
+            Icon(
+              weaponIcon(player.equippedWeapon),
+              size: 24,
+              color: Colors.white,
             ),
             const SizedBox(height: 1),
             Text(
@@ -703,7 +634,7 @@ class _TurboShootButtonState extends ConsumerState<_TurboShootButton> {
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
-                '${player.currentAmmo} 🔫',
+                '${player.currentAmmo}',
                 style: TextStyle(
                   fontSize: 8.5,
                   fontWeight: FontWeight.bold,

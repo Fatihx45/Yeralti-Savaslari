@@ -1,6 +1,11 @@
+import '../../../../core/localization/game_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/cave_scaffold.dart';
+import '../../../../core/widgets/forge_components.dart';
+import '../../../../core/widgets/game_icons.dart';
 import '../../application/game_notifier.dart';
 
 class InventoryDialog extends ConsumerWidget {
@@ -17,209 +22,110 @@ class InventoryDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final gameState = ref.watch(gameNotifierProvider);
     final player = gameState.player;
+    final bool en = player.languageCode == 'en';
 
     final int totalSaleValue = (player.copper * 15) + (player.iron * 35) + (player.emeralds * 100);
 
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 480, maxHeight: 600),
-        decoration: BoxDecoration(
-          color: AppColors.hudPanel,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.lavaOrange, width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.lavaOrange.withValues(alpha: 0.3),
-              blurRadius: 20,
-              spreadRadius: 2,
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Başlık Çubuğu
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: const BoxDecoration(
-                color: AppColors.hudPanel,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(14),
-                  topRight: Radius.circular(14),
-                ),
-                border: Border(bottom: BorderSide(color: AppColors.outline, width: 1.5)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.backpack, color: AppColors.goldText, size: 22),
-                      SizedBox(width: 8),
-                      Text(
-                        'MADENCİ ÇANTASI & ENVANTER',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white70, size: 20),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-            ),
-
-            // İçerik Listesi
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(14),
+    return ForgeDialog(
+      accentColor: AppColors.lavaOrange,
+      title: tx(en, 'MADENCİ ÇANTASI', 'MINER\'S BACKPACK'),
+      icon: Icons.backpack_rounded,
+      maxWidth: 480,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildItemCard(
+            icon: Icons.circle,
+            iconColor: resourceColor(Resource.copper),
+            name: tx(en, 'Bakır Cevheri', 'Copper Ore'),
+            count: player.copper,
+            unitPrice: tx(en, '15 altın / adet', '15 gold each'),
+            desc: tx(en, 'Kaya bloklarından çıkan temel maden.', 'Basic ore from rock blocks.'),
+          ),
+          const SizedBox(height: 8),
+          _buildItemCard(
+            icon: Icons.square_rounded,
+            iconColor: resourceColor(Resource.iron),
+            name: tx(en, 'Demir & Gümüş Külçesi', 'Iron & Silver Ingot'),
+            count: player.iron,
+            unitPrice: tx(en, '35 altın / adet', '35 gold each'),
+            desc: tx(en, 'Sert katmanlardan elde edilen dayanıklı metal.', 'Durable metal from hard layers.'),
+          ),
+          const SizedBox(height: 8),
+          _buildItemCard(
+            icon: Icons.diamond_rounded,
+            iconColor: AppColors.neonGreen,
+            name: tx(en, 'Ham Zümrüt & Yakut', 'Raw Emerald & Ruby'),
+            count: player.emeralds,
+            unitPrice: tx(en, '100 altın + 1 elmas / adet', '100 gold + 1 gem each'),
+            desc: tx(en, 'Mücevher damarlarından çıkan nadir taşlar.', 'Rare stones from gem veins.'),
+          ),
+          const SizedBox(height: 8),
+          _buildItemCard(
+            icon: Icons.whatshot_rounded,
+            iconColor: AppColors.badgeRed,
+            name: tx(en, 'Dinamit', 'Dynamite'),
+            count: player.dynamites,
+            unitPrice: tx(en, '3x3 patlayıcı', '3x3 explosive'),
+            desc: tx(en, 'Hedeflenen 3x3 alanı anında temizler.', 'Instantly clears the targeted 3x3 area.'),
+            actionWidget: player.dynamites > 0
+                ? GlowButton(
+                    label: tx(en, 'PATLAT', 'DETONATE'),
+                    icon: Icons.flash_on_rounded,
+                    color: AppColors.badgeRed,
+                    minHeight: 36,
+                    onPressed: () {
+                      ref.read(gameNotifierProvider.notifier).useDynamite();
+                      Navigator.of(context).pop();
+                    },
+                  )
+                : null,
+          ),
+          const SizedBox(height: 8),
+          _buildItemCard(
+            icon: Icons.account_balance_rounded,
+            iconColor: AppColors.goldText,
+            name: tx(en, 'Antik Fosil & Eser', 'Ancient Fossil & Relic'),
+            count: player.fossils,
+            unitPrice: tx(en, 'Koleksiyon', 'Collection'),
+            desc: tx(en, 'Derin kazılarda bulunan tarihi eserler.', 'Historic relics found in deep digs.'),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Madenler Tablosu
-                    _buildItemCard(
-                      icon: Icons.circle,
-                      iconColor: const Color(0xFFFFB74D),
-                      name: 'Bakır Cevheri (Cu)',
-                      count: player.copper,
-                      unitPrice: '15 🟡 / adet',
-                      desc: 'Kaya bloklarından çıkarılan temel maden.',
-                    ),
-                    const SizedBox(height: 8),
-
-                    _buildItemCard(
-                      icon: Icons.square,
-                      iconColor: const Color(0xFFCFD8DC),
-                      name: 'Demir & Gümüş Külçesi (Fe)',
-                      count: player.iron,
-                      unitPrice: '35 🟡 / adet',
-                      desc: 'Sert katmanlardan elde edilen dayanıklı metal.',
-                    ),
-                    const SizedBox(height: 8),
-
-                    _buildItemCard(
-                      icon: Icons.diamond,
-                      iconColor: AppColors.neonGreen,
-                      name: 'Ham Zümrüt & Yakut',
-                      count: player.emeralds,
-                      unitPrice: '100 🟡 + 1 💎 / adet',
-                      desc: 'Mücevher damarlarından çıkan nadir taşlar.',
-                    ),
-                    const SizedBox(height: 8),
-
-                    _buildItemCard(
-                      icon: Icons.whatshot,
-                      iconColor: AppColors.badgeRed,
-                      name: 'Dinamit (Bomba)',
-                      count: player.dynamites,
-                      unitPrice: '3x3 Patlayıcı',
-                      desc: 'Kullanıldığında hedeflenen 3x3 alanı anında temizler.',
-                      actionWidget: player.dynamites > 0
-                          ? ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFD32F2F),
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                minimumSize: Size.zero,
-                              ),
-                              onPressed: () {
-                                ref.read(gameNotifierProvider.notifier).useDynamite();
-                                Navigator.of(context).pop();
-                              },
-                              icon: const Icon(Icons.flash_on, size: 14),
-                              label: const Text('PATLAT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                            )
-                          : null,
-                    ),
-                    const SizedBox(height: 8),
-
-                    _buildItemCard(
-                      icon: Icons.auto_awesome,
-                      iconColor: AppColors.goldText,
-                      name: 'Antik Fosil & Eser',
-                      count: player.fossils,
-                      unitPrice: 'Koleksiyon',
-                      desc: 'Derin kazılarda bulunan tarihi eserler.',
-                    ),
+                    Text(tx(en, 'Madenlerin toplam değeri', 'Total ore value'),
+                        style: AppTheme.label
+                            .copyWith(color: AppColors.secondaryText)),
+                    const SizedBox(height: 2),
+                    CostLabel(totalSaleValue, Resource.gold,
+                        textColor: AppColors.goldText, size: 18),
                   ],
                 ),
               ),
-            ),
-
-            // Alt Satış / Pazar Butonu
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: const BoxDecoration(
-                color: AppColors.shopPanel,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(14),
-                  bottomRight: Radius.circular(14),
-                ),
-                border: Border(top: BorderSide(color: AppColors.outline, width: 1)),
+              GlowButton(
+                label: tx(en, 'HEPSİNİ SAT', 'SELL ALL'),
+                icon: Icons.sell_rounded,
+                color: AppColors.neonGreen,
+                minHeight: 44,
+                onPressed: totalSaleValue > 0
+                    ? () => ref.read(gameNotifierProvider.notifier).sellAllOres()
+                    : null,
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'Madenlerin Toplam Değeri:',
-                          style: TextStyle(color: AppColors.secondaryText, fontSize: 11),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '$totalSaleValue 🟡 Altın',
-                          style: const TextStyle(
-                            color: AppColors.goldText,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: totalSaleValue > 0 ? const Color(0xFF2E7D32) : const Color(0xFF1C3820),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      elevation: totalSaleValue > 0 ? 6 : 0,
-                    ),
-                    onPressed: totalSaleValue > 0
-                        ? () {
-                            ref.read(gameNotifierProvider.notifier).sellAllOres();
-                          }
-                        : null,
-                    icon: const Icon(Icons.monetization_on, size: 18),
-                    label: const Text(
-                      'HEPSİNİ SAT',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
+      actions: [
+        ForgeSecondaryButton(
+          label: tx(en, 'Kapat', 'Close'),
+          minHeight: 40,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
     );
   }
 
@@ -235,10 +141,10 @@ class InventoryDialog extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFF141434),
+        color: AppColors.panelBox,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: count > 0 ? const Color(0xFF3E3E7A) : const Color(0xFF22224A),
+          color: count > 0 ? AppColors.outlineStrong : AppColors.outline,
           width: 1,
         ),
       ),
@@ -273,7 +179,7 @@ class InventoryDialog extends ConsumerWidget {
                     Text(
                       'x$count',
                       style: TextStyle(
-                        color: count > 0 ? AppColors.neonGreen : const Color(0xFF6E6E8E),
+                        color: count > 0 ? AppColors.neonGreen : AppColors.disabledText,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),

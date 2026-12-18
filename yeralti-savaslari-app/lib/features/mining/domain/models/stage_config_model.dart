@@ -187,15 +187,15 @@ class StageConfigService {
     if (stage == 500) {
       bossType = BossType.finalBoss;
       bossHp = 1120; // 350 * 3.20 ≈ 1120 HP
-      specialNote = '👑 BÜYÜK TİTAN (FINAL BOSS)';
+      specialNote = 'BÜYÜK TİTAN (FINAL BOSS)';
     } else if (stage % 50 == 0) {
       bossType = BossType.biomeBoss;
       bossHp = (500 * hpMultiplier).round();
-      specialNote = '🏆 $biomeName Biyom Boss';
+      specialNote = '$biomeName Biyom Boss';
     } else if (stage % 10 == 0) {
       bossType = BossType.miniBoss;
       bossHp = (350 * hpMultiplier).round();
-      specialNote = '⚔️ Mini-Boss Çekirdeği';
+      specialNote = 'Mini-Boss Çekirdeği';
     }
 
     return StageConfig(

@@ -271,16 +271,16 @@ class AiTeamNotifier extends StateNotifier<AiTeamState> {
   String _getRandomReaction(TileType type) {
     switch (type) {
       case TileType.bossCore:
-        return '🔥 BOSS\'A VURUN!';
+        return 'BOSS\'A VURUN!';
       case TileType.emeraldOre:
       case TileType.chest:
-        return '💎 ZÜMRÜT BULUNDU!';
+        return 'ZÜMRÜT BULUNDU!';
       case TileType.tnt:
-        return '💣 DİKKAT TNT!';
+        return 'DİKKAT TNT!';
       case TileType.goldOre:
-        return '🟡 ALTIN DAMARI!';
+        return 'ALTIN DAMARI!';
       default:
-        return '⛏️ KAZMAYA DEVAM!';
+        return 'KAZMAYA DEVAM!';
     }
   }
 }

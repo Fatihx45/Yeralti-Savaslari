@@ -69,7 +69,7 @@ class GridGenerator {
         }
 
         if (activeBossStage && r == rows ~/ 2 && c == cols ~/ 2) {
-          // 🟣 Titan / Biyom / Mini Boss Çekirdeği (Merkezde)
+          // Titan / Biyom / Mini Boss Çekirdeği (Merkezde)
           totalMineableTiles++;
           final int calculatedBossHp = config.bossHp > 0 ? config.bossHp : (350 * hpMultiplier).round();
           final int rewardGold = ((stage == 500 ? 10000 : 1000) * rewardMultiplier).round();
@@ -98,7 +98,7 @@ class GridGenerator {
           final double roll = random.nextDouble();
 
           if (roll < config.solidGoldProbability) {
-            // 🟡 Sabit / Kırılmaz Sarı Blok (Kırılamaz Engel)
+            // Sabit / Kırılmaz Sarı Blok (Kırılamaz Engel)
             rowTiles.add(TileModel(
               id: tileId,
               type: TileType.solidGold,
@@ -106,7 +106,7 @@ class GridGenerator {
               currentHp: 999999,
             ));
           } else if (roll < (config.solidGoldProbability + config.mineProbability)) {
-            // 💣 Gizli Bomba (Dışarıdan Toprak Görünür - Patlayıcı)
+            // Gizli Bomba (Dışarıdan Toprak Görünür - Patlayıcı)
             totalMineableTiles++;
             final int baseHp = ((6 + (stage * 0.15)) * hpMultiplier).round();
             rowTiles.add(TileModel(
@@ -117,7 +117,7 @@ class GridGenerator {
               rewardGold: (15 * rewardMultiplier).round(),
             ));
           } else if (roll < 0.40) {
-            // 📦 Hazine Sandığı (Büyük Altın, Elmas ve Fosil)
+            // Hazine Sandığı (Büyük Altın, Elmas ve Fosil)
             totalMineableTiles++;
             rowTiles.add(TileModel(
               id: tileId,
@@ -130,7 +130,7 @@ class GridGenerator {
               rewardHp: 5,
             ));
           } else if (roll < 0.48) {
-            // 🧨 TNT Bloğu (3x3 Patlama ve Dinamit Ödülü)
+            // TNT Bloğu (3x3 Patlama ve Dinamit Ödülü)
             totalMineableTiles++;
             rowTiles.add(TileModel(
               id: tileId,
@@ -141,7 +141,7 @@ class GridGenerator {
               rewardDynamite: 1,
             ));
           } else if (roll < 0.58) {
-            // 🟢 Zümrüt & Değerli Kristal Damarı
+            // Zümrüt & Değerli Kristal Damarı
             totalMineableTiles++;
             rowTiles.add(TileModel(
               id: tileId,
@@ -154,7 +154,7 @@ class GridGenerator {
               rewardHp: random.nextDouble() < 0.2 ? 10 : 0,
             ));
           } else if (roll < 0.65) {
-            // 🧪 İksir Kapsülü (+35 Enerji)
+            // İksir Kapsülü (+35 Enerji)
             totalMineableTiles++;
             rowTiles.add(TileModel(
               id: tileId,
@@ -165,7 +165,7 @@ class GridGenerator {
               rewardHp: 5,
             ));
           } else if (roll < 0.70) {
-            // 🎯 Özel Eşya (Nadir Taş ve Bol Elmas)
+            // Özel Eşya (Nadir Taş ve Bol Elmas)
             totalMineableTiles++;
             rowTiles.add(TileModel(
               id: tileId,
@@ -177,7 +177,7 @@ class GridGenerator {
               rewardTool: ToolType.values[random.nextInt(ToolType.values.length)],
             ));
           } else if (roll < 0.85) {
-            // 🧱 Kaya Bloğu (Bakır ve Demir Madenleri)
+            // Kaya Bloğu (Bakır ve Demir Madenleri)
             totalMineableTiles++;
             final int baseHp = ((12 + (stage * 0.25)) * hpMultiplier).round();
             final bool getsIron = random.nextDouble() < 0.40;
@@ -195,7 +195,7 @@ class GridGenerator {
               rewardEnergy: random.nextDouble() < 0.25 ? 20 : 0,
             ));
           } else {
-            // 🟫 Kazılabilir Toprak (Küçük Altın, Fosil, Can & Enerji)
+            // Kazılabilir Toprak (Küçük Altın, Fosil, Can & Enerji)
             totalMineableTiles++;
             final int baseHp = ((5 + (stage * 0.15)) * hpMultiplier).round();
             final bool getsFossil = random.nextDouble() < 0.10;

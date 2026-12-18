@@ -1,6 +1,8 @@
 <?php
 // ==========================================================
 // Yeraltı Savaşları - Canlı Maç Senkronizasyonu & Olay Kuyruğu API'si
+// Tüm işlemler Bearer token ile doğrulanır ve yalnızca oda
+// üyelerine açıktır; gönderen kimliği token'dan alınır.
 // ==========================================================
 
 require_once __DIR__ . '/../config/database.php';
@@ -8,16 +10,24 @@ require_once __DIR__ . '/../config/database.php';
 $db = (new Database())->getConnection();
 $input = Database::getJsonInput();
 $action = $_GET['action'] ?? $input['action'] ?? 'sync';
+$player = Database::requireAuth($db);
+$playerId = (int)$player['id'];
 
 // 1. Yeni Olay Gönder (Kutu Kırma, Mermi Ateşleme, Can Hasarı, Emoji)
 if ($action === 'push_event') {
     $roomId = (int)($input['room_id'] ?? 0);
-    $senderId = (int)($input['player_id'] ?? 0);
-    $eventType = trim($input['event_type'] ?? '');
-    $payload = is_array($input['payload'] ?? null) ? json_encode($input['payload']) : trim($input['payload'] ?? '{}');
+    $eventType = trim((string)($input['event_type'] ?? ''));
+    Database::requireRoomMember($db, $roomId, $playerId);
 
-    if ($roomId <= 0 || $senderId <= 0 || empty($eventType)) {
-        Database::sendResponse(false, "Eksik olay verisi.", null, 400);
+    if ($eventType === '' || !preg_match('/^[a-z0-9_]{1,40}$/i', $eventType)) {
+        Database::sendResponse(false, "Geçersiz olay türü.", null, 400);
+    }
+
+    $payload = is_array($input['payload'] ?? null)
+        ? json_encode($input['payload'], JSON_UNESCAPED_UNICODE)
+        : '{}';
+    if ($payload === false || strlen($payload) > 2000) {
+        Database::sendResponse(false, "Olay verisi geçersiz veya çok büyük.", null, 413);
     }
 
     $insert = $db->prepare("
@@ -26,7 +36,7 @@ if ($action === 'push_event') {
     ");
     $insert->execute([
         ':r' => $roomId,
-        ':p' => $senderId,
+        ':p' => $playerId,
         ':type' => $eventType,
         ':payload' => $payload,
     ]);
@@ -38,10 +48,7 @@ if ($action === 'push_event') {
 if ($action === 'fetch_events') {
     $roomId = (int)($_GET['room_id'] ?? $input['room_id'] ?? 0);
     $lastEventId = (int)($_GET['last_event_id'] ?? $input['last_event_id'] ?? 0);
-
-    if ($roomId <= 0) {
-        Database::sendResponse(false, "Geçersiz Oda ID.", null, 400);
-    }
+    Database::requireRoomMember($db, $roomId, $playerId);
 
     $stmt = $db->prepare("
         SELECT id, sender_player_id, event_type, payload_json, created_at
@@ -51,10 +58,9 @@ if ($action === 'fetch_events') {
         LIMIT 50
     ");
     $stmt->execute([':r' => $roomId, ':last_id' => $lastEventId]);
-    $rawEvents = $stmt->fetchAll();
 
     $events = [];
-    foreach ($rawEvents as $row) {
+    foreach ($stmt->fetchAll() as $row) {
         $events[] = [
             "id" => (int)$row['id'],
             "sender_player_id" => (int)$row['sender_player_id'],
@@ -67,13 +73,14 @@ if ($action === 'fetch_events') {
     Database::sendResponse(true, "Olaylar getirildi.", $events);
 }
 
-// 3. Canlı Oyuncu Can & Skor Güncelleme
+// 3. Canlı Oyuncu Can & Skor Güncelleme (yalnızca kendi kaydı)
 if ($action === 'update_player_stats') {
     $roomId = (int)($input['room_id'] ?? 0);
-    $playerId = (int)($input['player_id'] ?? 0);
-    $currentHp = (int)($input['current_hp'] ?? 100);
-    $score = (int)($input['score'] ?? 0);
-    $isAlive = (int)($input['is_alive'] ?? 1);
+    Database::requireRoomMember($db, $roomId, $playerId);
+
+    $currentHp = max(0, min(1000, (int)($input['current_hp'] ?? 100)));
+    $score = max(0, min(1000000, (int)($input['score'] ?? 0)));
+    $isAlive = !empty($input['is_alive']) ? 1 : 0;
 
     $stmt = $db->prepare("
         UPDATE room_players

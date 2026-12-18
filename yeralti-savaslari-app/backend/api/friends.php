@@ -1,6 +1,8 @@
 <?php
 // ==========================================================
 // Yeraltı Savaşları - Arkadaşlık & Sosyal Sistem API'si
+// Tüm işlemler Bearer token ile doğrulanır; oyuncu kimliği
+// istekten değil token'dan alınır.
 // ==========================================================
 
 require_once __DIR__ . '/../config/database.php';
@@ -8,17 +10,14 @@ require_once __DIR__ . '/../config/database.php';
 $db = (new Database())->getConnection();
 $input = Database::getJsonInput();
 $action = $_GET['action'] ?? $input['action'] ?? 'list_friends';
+$player = Database::requireAuth($db);
+$playerId = (int)$player['id'];
 
-// 1. Arkadaş Listesini Getir
+// 1. Arkadaş Listesini Getir (yalnızca kendi listesi)
 if ($action === 'list_friends') {
-    $playerId = (int)($_GET['player_id'] ?? $input['player_id'] ?? 0);
-    if ($playerId <= 0) {
-        Database::sendResponse(false, "Geçersiz Oyuncu ID.", null, 400);
-    }
-
     $stmt = $db->prepare("
-        SELECT 
-            p.id, p.player_tag, p.username, p.trophies, p.unlocked_stage, 
+        SELECT
+            p.id, p.player_tag, p.username, p.trophies, p.unlocked_stage,
             p.equipped_skin_id, p.status, f.gift_available, f.status as friendship_status
         FROM friends f
         JOIN players p ON f.friend_id = p.id
@@ -26,44 +25,45 @@ if ($action === 'list_friends') {
         ORDER BY p.status ASC, p.trophies DESC
     ");
     $stmt->execute([':player_id' => $playerId]);
-    $friends = $stmt->fetchAll();
-
-    Database::sendResponse(true, "Arkadaşlar listelendi.", $friends);
+    Database::sendResponse(true, "Arkadaşlar listelendi.", $stmt->fetchAll());
 }
 
 // 2. #TAG ile Oyuncu Ara
 if ($action === 'search_tag') {
-    $query = trim($_GET['tag'] ?? $input['tag'] ?? '');
-    if (empty($query)) {
+    $query = trim((string)($_GET['tag'] ?? $input['tag'] ?? ''));
+    if ($query === '') {
         Database::sendResponse(false, "Arama etiketi boş bırakılamaz.", null, 400);
     }
+    if (mb_strlen($query, 'UTF-8') > 40) {
+        Database::sendResponse(false, "Arama metni çok uzun.", null, 400);
+    }
 
-    // Eğer başında # yoksa ekle
-    if (!str_starts_with($query, '#') && is_numeric($query)) {
+    if (!str_starts_with($query, '#') && ctype_digit($query)) {
         $query = '#' . $query;
     }
 
-    $stmt = $db->prepare("
-        SELECT id, player_tag, username, trophies, unlocked_stage, equipped_skin_id, status 
-        FROM players 
-        WHERE player_tag = :tag OR username LIKE :name
-        LIMIT 10
-    ");
-    $stmt->execute([
-        ':tag' => $query,
-        ':name' => "%$query%"
-    ]);
-    $results = $stmt->fetchAll();
+    // Kullanıcı adı araması: en az 3 karakter, LIKE joker karakterleri kaçırılır
+    $like = '%' . addcslashes($query, '%_\\') . '%';
+    $nameSearch = mb_strlen($query, 'UTF-8') >= 3;
 
-    Database::sendResponse(true, "Arama tamamlandı.", $results);
+    $sql = "SELECT id, player_tag, username, trophies, unlocked_stage, equipped_skin_id, status
+            FROM players
+            WHERE player_tag = :tag" . ($nameSearch ? " OR username LIKE :name" : "") . "
+            LIMIT 10";
+    $stmt = $db->prepare($sql);
+    $params = [':tag' => $query];
+    if ($nameSearch) {
+        $params[':name'] = $like;
+    }
+    $stmt->execute($params);
+
+    Database::sendResponse(true, "Arama tamamlandı.", $stmt->fetchAll());
 }
 
-// 3. Arkadaş Ekle (#TAG veya ID ile)
+// 3. Arkadaş Ekle (#TAG ile)
 if ($action === 'add_friend') {
-    $playerId = (int)($input['player_id'] ?? 0);
-    $friendTag = trim($input['friend_tag'] ?? '');
-
-    if ($playerId <= 0 || empty($friendTag)) {
+    $friendTag = trim((string)($input['friend_tag'] ?? ''));
+    if ($friendTag === '') {
         Database::sendResponse(false, "Eksik parametreler.", null, 400);
     }
 
@@ -80,23 +80,29 @@ if ($action === 'add_friend') {
         Database::sendResponse(false, "Kendinizi arkadaş olarak ekleyemezsiniz.", null, 400);
     }
 
-    // Çift taraflı arkadaşlık kaydı oluştur
-    $insert1 = $db->prepare("INSERT IGNORE INTO friends (player_id, friend_id, status) VALUES (:p, :f, 'accepted')");
-    $insert1->execute([':p' => $playerId, ':f' => $targetId]);
-
-    $insert2 = $db->prepare("INSERT IGNORE INTO friends (player_id, friend_id, status) VALUES (:p, :f, 'accepted')");
-    $insert2->execute([':p' => $targetId, ':f' => $playerId]);
+    $insert = $db->prepare("INSERT IGNORE INTO friends (player_id, friend_id, status) VALUES (:p, :f, 'accepted')");
+    $insert->execute([':p' => $playerId, ':f' => $targetId]);
+    $insert->execute([':p' => $targetId, ':f' => $playerId]);
 
     Database::sendResponse(true, "Madenci arkadaş listenize eklendi! 👥");
 }
 
-// 4. Hediye Gönder / Al
+// 4. Hediye Al (her arkadaşlık için yalnızca bir kez)
 if ($action === 'claim_gift') {
-    $playerId = (int)($input['player_id'] ?? 0);
     $friendId = (int)($input['friend_id'] ?? 0);
+    if ($friendId <= 0) {
+        Database::sendResponse(false, "Geçersiz arkadaş.", null, 400);
+    }
 
-    $stmt = $db->prepare("UPDATE friends SET gift_available = 0 WHERE player_id = :p AND friend_id = :f");
+    $stmt = $db->prepare("
+        UPDATE friends SET gift_available = 0
+        WHERE player_id = :p AND friend_id = :f AND gift_available = 1 AND status = 'accepted'
+    ");
     $stmt->execute([':p' => $playerId, ':f' => $friendId]);
+
+    if ($stmt->rowCount() < 1) {
+        Database::sendResponse(false, "Alınacak hediye yok.", null, 409);
+    }
 
     Database::sendResponse(true, "Hediye altın toplandı! (+50 Altın)", ["reward_gold" => 50]);
 }

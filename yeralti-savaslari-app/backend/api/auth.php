@@ -21,17 +21,19 @@ if ($action === 'login_or_register') {
 
     // Mevcut oturum token'ı ile giriş
     if (!empty($existingToken)) {
-        $stmt = $db->prepare("SELECT * FROM players WHERE auth_token = :token LIMIT 1");
-        $stmt->execute([':token' => $existingToken]);
-        $player = $stmt->fetch();
+        $player = Database::findPlayerByToken($db, $existingToken);
 
         if ($player) {
             $update = $db->prepare("UPDATE players SET username = :username, status = 'online', last_seen = NOW() WHERE id = :id");
             $update->execute([':username' => $username, ':id' => $player['id']]);
             $player['username'] = $username;
+            unset($player['auth_token']); // istemcide zaten var, tekrar dönmeyiz
             Database::sendResponse(true, "Giriş başarılı.", $player);
         }
     }
+
+    // Yeni hesap açma: IP başına saatte en fazla 5
+    Database::rateLimit($db, 'register', 5, 3600);
 
     // Yeni Oyuncu Kaydı, Benzersiz #TAG ve Güvenli Token Üretimi
     $generatedTag = '';
@@ -52,13 +54,14 @@ if ($action === 'login_or_register') {
     $insert->execute([
         ':tag'      => $generatedTag,
         ':username' => $username,
-        ':token'    => $authToken,
+        ':token'    => Database::hashToken($authToken), // veritabanında yalnızca hash
     ]);
 
     $newId = (int)$db->lastInsertId();
     $stmt = $db->prepare("SELECT * FROM players WHERE id = :id LIMIT 1");
     $stmt->execute([':id' => $newId]);
     $newPlayer = $stmt->fetch();
+    $newPlayer['auth_token'] = $authToken; // düz token yalnızca bu yanıtta, bir kez döner
 
     Database::sendResponse(true, "Yeni madenci kaydı oluşturuldu.", $newPlayer, 201);
 }
@@ -67,10 +70,17 @@ if ($action === 'login_or_register') {
 if ($action === 'update_profile') {
     $player = Database::requireAuth($db);
 
-    $trophies = max(0, (int)($input['trophies'] ?? $player['trophies']));
-    $stage    = max(1, (int)($input['unlocked_stage'] ?? $player['unlocked_stage']));
-    $gold     = max(0, (int)($input['gold'] ?? $player['gold']));
-    $gems     = max(0, (int)($input['gems'] ?? $player['gems']));
+    // Sunucu oyun mantığını bilmediği için istemci değerlerine tam güvenmeyiz:
+    // tek istekte olabilecek en yüksek artışa sınır koyarız, azalışa izin veririz.
+    $clamp = function (string $key, int $max, int $maxIncrease) use ($input, $player): int {
+        $current = (int)$player[$key];
+        $wanted  = (int)($input[$key] ?? $current);
+        return max(0, min($wanted, $current + $maxIncrease, $max));
+    };
+    $trophies = $clamp('trophies', 100000, 60);
+    $stage    = max(1, $clamp('unlocked_stage', 500, 2));
+    $gold     = $clamp('gold', 10000000, 5000);
+    $gems     = $clamp('gems', 100000, 25);
     $skin     = Database::sanitizeText($input['equipped_skin_id'] ?? $player['equipped_skin_id'], 50, 'skin_miner_default');
 
     $stmt = $db->prepare("

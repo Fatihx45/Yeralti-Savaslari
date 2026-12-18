@@ -127,7 +127,7 @@ class PlayerScoreboardPanel extends ConsumerWidget {
             ),
             const SizedBox(width: 4),
             Text(
-              isAlive ? '$hp' : '💀',
+              isAlive ? '$hp' : 'X',
               style: TextStyle(
                 color: isAlive ? AppColors.badgeRed : Colors.grey,
                 fontSize: 8,

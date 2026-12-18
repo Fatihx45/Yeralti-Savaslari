@@ -1,3 +1,4 @@
+import '../../../../core/widgets/game_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -54,9 +55,10 @@ class InventorySlotBar extends ConsumerWidget {
                       ? Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              tool!.iconEmoji,
-                              style: const TextStyle(fontSize: 13),
+                            Icon(
+                              toolIcon(tool!),
+                              size: 14,
+                              color: Colors.white,
                             ),
                             Text(
                               '+${tool.pvpDamage}',

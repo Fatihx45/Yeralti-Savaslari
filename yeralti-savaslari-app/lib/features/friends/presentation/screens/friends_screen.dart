@@ -104,11 +104,11 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
             // İstatistik Kartları
             Row(
               children: [
-                _buildModalStat('🏆 Kupa', '${friend.trophies}', AppColors.goldText),
+                _buildModalStat('Kupa', '${friend.trophies}', AppColors.goldText),
                 const SizedBox(width: 8),
-                _buildModalStat('⛏️ Bölüm', '${friend.stage}', AppColors.neonGreen),
+                _buildModalStat('Bölüm', '${friend.stage}', AppColors.neonGreen),
                 const SizedBox(width: 8),
-                _buildModalStat('👹 Canavar', '${friend.enemiesKilled}', AppColors.badgeRed),
+                _buildModalStat('Canavar', '${friend.enemiesKilled}', AppColors.badgeRed),
               ],
             ),
             const SizedBox(height: 20),
@@ -253,7 +253,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 labelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                 tabs: [
                   Tab(text: 'ARKADAŞLAR (${player.friends.length})'),
-                  const Tab(text: '🔍 ARA / EKLE'),
+                  const Tab(text: 'ARA / EKLE'),
                   Tab(text: 'İSTEKLER (${player.friendRequests.length})'),
                 ],
               ),
@@ -282,7 +282,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
   }
 
   // ==========================================
-  // 👥 SEKME 1: ARKADAŞ LİSTESİ
+  // SEKME 1: ARKADAŞ LİSTESİ
   // ==========================================
   Widget _buildFriendsListTab(List<FriendModel> friends, GameNotifier notifier) {
     if (friends.isEmpty) {
@@ -395,7 +395,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                   onPressed: () {
                     notifier.claimFriendGift(friend.uid);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('🎁 ${friend.name}\'ın hediyesi alındı!')),
+                      SnackBar(content: Text('${friend.name}\'ın hediyesi alındı!')),
                     );
                   },
                 )
@@ -407,7 +407,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                   onPressed: () {
                     notifier.sendFriendGift(friend.uid);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('🎁 ${friend.name}\'a hediye gönderildi!')),
+                      SnackBar(content: Text('${friend.name}\'a hediye gönderildi!')),
                     );
                   },
                 ),
@@ -437,15 +437,9 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
   }
 
   // ==========================================
-  // 🔍 SEKME 2: ARKADAŞ ARA & EKLE
+  // SEKME 2: ARKADAŞ ARA & EKLE
   // ==========================================
   Widget _buildAddFriendTab(GameNotifier notifier) {
-    final suggestedPlayers = [
-      {'name': 'LavKorsanı', 'tag': '#3312', 'trophies': 740, 'skin': '🌋'},
-      {'name': 'ZümrütGözlü', 'tag': '#4490', 'trophies': 1200, 'skin': '🟢'},
-      {'name': 'TitanSavaşçısı', 'tag': '#9981', 'trophies': 2100, 'skin': '👑'},
-    ];
-
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -486,7 +480,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                     if (success) {
                       _searchController.clear();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('📨 $text oyuncusuna istek gönderildi!')),
+                        SnackBar(content: Text('$text oyuncusuna istek gönderildi!')),
                       );
                     }
                   }
@@ -496,79 +490,12 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
             ],
           ),
         ),
-        const SizedBox(height: 22),
-
-        // Önerilen Madenciler Başlığı
-        const Text(
-          '🔥 ÖNERİLEN POPÜLER MADENCİLER',
-          style: TextStyle(color: AppColors.goldText, fontSize: 11.5, fontWeight: FontWeight.bold, letterSpacing: 1.1),
-        ),
-        const SizedBox(height: 12),
-
-        for (final p in suggestedPlayers)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.shopPanel,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF242456)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0C0C24),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Center(
-                    child: Text(p['skin'] as String, style: const TextStyle(fontSize: 20)),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(p['name'] as String, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-                          const SizedBox(width: 6),
-                          Text(p['tag'] as String, style: const TextStyle(color: AppColors.goldText, fontSize: 10.5, fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text('🏆 ${p['trophies']} Kupa', style: const TextStyle(color: Colors.white54, fontSize: 10.5)),
-                    ],
-                  ),
-                ),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.neonGreen,
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                  onPressed: () {
-                    notifier.sendFriendRequest('${p['name']} ${p['tag']}');
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('📨 ${p['name']} oyuncusuna istek gönderildi!')),
-                    );
-                  },
-                  icon: const Icon(Icons.person_add, size: 14),
-                  label: const Text('İSTEK AT', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10)),
-                ),
-              ],
-            ),
-          ),
       ],
     );
   }
 
   // ==========================================
-  // 📬 SEKME 3: GELEN İSTEKLER
+  // SEKME 3: GELEN İSTEKLER
   // ==========================================
   Widget _buildRequestsTab(List<String> requests, GameNotifier notifier) {
     if (requests.isEmpty) {
@@ -622,7 +549,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 onPressed: () {
                   notifier.acceptFriendRequest(req);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('🤝 $req arkadaş olarak eklendi!')),
+                    SnackBar(content: Text('$req arkadaş olarak eklendi!')),
                   );
                 },
               ),

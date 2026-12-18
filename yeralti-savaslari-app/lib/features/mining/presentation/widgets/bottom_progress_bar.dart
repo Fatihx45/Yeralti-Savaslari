@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../application/game_notifier.dart';
 
 class BottomProgressBar extends ConsumerWidget {
@@ -9,6 +10,7 @@ class BottomProgressBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final gameState = ref.watch(gameNotifierProvider);
+    final bool isEn = gameState.player.languageCode == 'en';
     final energy = gameState.player.energy;
     final maxEnergy = gameState.player.maxEnergy;
     final double energyRatio = maxEnergy > 0 ? (energy / maxEnergy).clamp(0.0, 1.0) : 0.0;
@@ -17,140 +19,104 @@ class BottomProgressBar extends ConsumerWidget {
     final maxHp = gameState.player.maxHp;
     final double hpRatio = maxHp > 0 ? (hp / maxHp).clamp(0.0, 1.0) : 0.0;
 
-    return Container(
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Row(
         children: [
-          // 1. CAN (HP) BARI
           Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.favorite, color: AppColors.badgeRed, size: 14),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              'Can: $hp / $maxHp',
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.badgeRed,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Container(
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: AppColors.hudPanel,
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: AppColors.badgeRed.withValues(alpha: 0.7),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.badgeRed.withValues(alpha: 0.2),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: hpRatio,
-                      backgroundColor: Colors.transparent,
-                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.badgeRed),
-                    ),
-                  ),
-                ),
-              ],
+            child: _statBar(
+              icon: Icons.favorite_rounded,
+              label: isEn ? 'HEALTH' : 'CAN',
+              value: '$hp / $maxHp',
+              ratio: hpRatio,
+              color: AppColors.badgeRed,
             ),
           ),
           const SizedBox(width: 16),
-
-          // 2. ENERJİ BARI
           Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.bolt, color: AppColors.neonGreen, size: 14),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              'Enerji: $energy / $maxEnergy',
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.neonGreen,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Text(
-                      '25s / +1 ⚡',
-                      style: TextStyle(
-                        color: Color(0xFF7FDBFF),
-                        fontSize: 9,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Container(
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: AppColors.hudPanel,
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: AppColors.neonGreen.withValues(alpha: 0.7),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.neonGreen.withValues(alpha: 0.2),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: energyRatio,
-                      backgroundColor: Colors.transparent,
-                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.progressFill),
-                    ),
-                  ),
-                ),
-              ],
+            child: _statBar(
+              icon: Icons.bolt_rounded,
+              label: isEn ? 'ENERGY' : 'ENERJİ',
+              value: '$energy / $maxEnergy',
+              ratio: energyRatio,
+              color: AppColors.neonGreen,
+              hint: isEn ? '+1 / 25s' : '+1 / 25sn',
             ),
           ),
         ],
       ),
     );
   }
-}
 
+  Widget _statBar({
+    required IconData icon,
+    required String label,
+    required String value,
+    required double ratio,
+    required Color color,
+    String? hint,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 13, color: color),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: AppTheme.label.copyWith(
+                color: AppColors.secondaryText,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
+              ),
+            ),
+            const Spacer(),
+            if (hint != null) ...[
+              Text(
+                hint,
+                style: AppTheme.label.copyWith(
+                  color: AppColors.disabledText,
+                  fontSize: 9,
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              value,
+              style: AppTheme.label.copyWith(
+                color: AppColors.primaryText,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(5),
+          child: Container(
+            height: 9,
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.45),
+              border: Border.all(color: color.withValues(alpha: 0.45)),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: ratio,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [color.withValues(alpha: 0.75), color],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

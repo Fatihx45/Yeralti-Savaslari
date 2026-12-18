@@ -25,17 +25,24 @@ class ApiResponse<T> {
 class CPanelApiService {
   final http.Client _client;
   final String baseUrl;
-  String? authToken;
+
+  // Oturum token'ı tüm örnekler arasında paylaşılır: matchmaking ve oda
+  // servisleri ayrı örnekler oluştursa da aynı oturumu kullanır.
+  static String? _sharedToken;
 
   CPanelApiService({
     http.Client? client,
     String? baseUrl,
-    this.authToken,
+    String? authToken,
   })  : _client = client ?? http.Client(),
-        baseUrl = baseUrl ?? AppConfig.cpanelBaseUrl;
+        baseUrl = baseUrl ?? AppConfig.cpanelBaseUrl {
+    if (authToken != null) _sharedToken = authToken;
+  }
+
+  String? get authToken => _sharedToken;
 
   void setAuthToken(String? token) {
-    authToken = token;
+    _sharedToken = token;
   }
 
   Map<String, String> _headers({bool isJson = false}) {

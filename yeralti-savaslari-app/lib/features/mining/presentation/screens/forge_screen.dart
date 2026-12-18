@@ -1,6 +1,11 @@
+import '../../../../core/localization/game_text.dart';
+import '../../../../core/localization/game_messages.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/game_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/cave_scaffold.dart';
 import '../../application/game_notifier.dart';
 import '../../domain/models/weapon_model.dart';
 import '../../domain/models/tool_model.dart';
@@ -14,6 +19,8 @@ class ForgeScreen extends ConsumerStatefulWidget {
 
 class _ForgeScreenState extends ConsumerState<ForgeScreen>
     with SingleTickerProviderStateMixin {
+  bool get en => ref.watch(gameNotifierProvider).player.languageCode == 'en';
+
   late TabController _tabController;
 
   @override
@@ -33,84 +40,80 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
     final gameState = ref.watch(gameNotifierProvider);
     final player = gameState.player;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.hudPanel,
-        elevation: 0,
-        toolbarHeight: 44,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Row(
-          children: [
-            Text('⚡', style: TextStyle(fontSize: 18)),
-            SizedBox(width: 6),
-            Text(
-              'MADENCİ ATÖLYESİ & GÜÇLENDİRME',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 13.5,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ],
-        ),
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: AppColors.lavaOrange,
-          indicatorWeight: 2.5,
-          labelColor: AppColors.lavaOrange,
-          unselectedLabelColor: Colors.white60,
-          labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5),
-          tabs: const [
-            Tab(height: 38, icon: Text('🔫', style: TextStyle(fontSize: 13)), text: 'SİLAH GÜÇLENDİRME'),
-            Tab(height: 38, icon: Text('⛏️', style: TextStyle(fontSize: 13)), text: 'ALET DÖVME'),
-          ],
-        ),
-      ),
+    return CaveScaffold(
+      title: tx(en, 'ATÖLYE & GÜÇLENDİRME', 'FORGE & UPGRADES'),
+      subtitle: tx(en, 'Silahlarını ve aletlerini dövüp güçlendir', 'Forge and upgrade your weapons and tools'),
+      icon: Icons.hardware_rounded,
+      accent: AppColors.lavaGlow,
       body: Column(
         children: [
-          // Üst Maden Stoğu Paneli
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            color: AppColors.hudPanel,
-            child: SingleChildScrollView(
+          // Maden stoğu
+          SizedBox(
+            height: 46,
+            child: ListView(
               scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildOreChip('🟡', '${player.gold}', 'Altın', Colors.amber),
-                  const SizedBox(width: 5),
-                  _buildOreChip('💎', '${player.gems}', 'Elmas', Colors.cyanAccent),
-                  const SizedBox(width: 5),
-                  _buildOreChip('🟤', '${player.copper}', 'Bakır', Colors.orangeAccent),
-                  const SizedBox(width: 5),
-                  _buildOreChip('⚪', '${player.iron}', 'Demir', Colors.blueGrey.shade100),
-                  const SizedBox(width: 5),
-                  _buildOreChip('🟢', '${player.emeralds}', 'Zümrüt', Colors.greenAccent),
-                  const SizedBox(width: 5),
-                  _buildOreChip('🦴', '${player.fossils}', 'Fosil', Colors.purpleAccent),
-                ],
-              ),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 2),
+              children: [
+                _buildOreChip(Icons.monetization_on_rounded, '${player.gold}', tx(en, 'Altın', 'Gold'), AppColors.goldText),
+                _buildOreChip(Icons.diamond_rounded, '${player.gems}', tx(en, 'Elmas', 'Gems'), AppColors.cyanText),
+                _buildOreChip(Icons.circle, '${player.copper}', tx(en, 'Bakır', 'Copper'), const Color(0xFFD08A4E)),
+                _buildOreChip(Icons.circle, '${player.iron}', tx(en, 'Demir', 'Iron'), AppColors.steelLight),
+                _buildOreChip(Icons.hexagon_rounded, '${player.emeralds}', tx(en, 'Zümrüt', 'Emerald'), AppColors.neonGreen),
+                _buildOreChip(Icons.pest_control_rounded, '${player.fossils}', tx(en, 'Fosil', 'Fossil'), AppColors.rarePurple),
+              ],
             ),
           ),
 
-          // Son mesaj / bildirim
           if (gameState.lastMessage != null && gameState.lastMessage!.isNotEmpty)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              color: AppColors.goldText.withValues(alpha: 0.15),
+              margin: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.goldText.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                    color: AppColors.goldText.withValues(alpha: 0.5)),
+              ),
               child: Text(
-                gameState.lastMessage!,
-                style: const TextStyle(color: AppColors.goldText, fontSize: 11, fontWeight: FontWeight.w600),
+                localizeGameMessage(gameState.lastMessage!, gameState.player.languageCode == 'en'),
+                style: AppTheme.label.copyWith(
+                  color: AppColors.goldText,
+                  fontWeight: FontWeight.w700,
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
 
-          // Sekmeler
+          Container(
+            margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.outline),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              dividerColor: Colors.transparent,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicator: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                gradient: const LinearGradient(
+                  colors: [AppColors.lavaOrange, AppColors.lavaDeep],
+                ),
+              ),
+              labelColor: AppColors.onLava,
+              unselectedLabelColor: AppColors.secondaryText,
+              labelStyle: AppTheme.label
+                  .copyWith(fontWeight: FontWeight.w900, letterSpacing: 0.6),
+              tabs: [
+                Tab(height: 36, text: tx(en, 'SİLAH GÜÇLENDİRME', 'WEAPON UPGRADES')),
+                Tab(height: 36, text: tx(en, 'ALET DÖVME', 'TOOL FORGING')),
+              ],
+            ),
+          ),
+
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -125,22 +128,31 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
     );
   }
 
-  Widget _buildOreChip(String emoji, String count, String label, Color color) {
+  Widget _buildOreChip(IconData icon, String count, String label, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+      margin: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1738),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
+        color: Colors.black.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 11)),
-          const SizedBox(width: 3),
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 6),
           Text(
-            '$count $label',
-            style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 10),
+            count,
+            style: AppTheme.label.copyWith(
+              color: AppColors.primaryText,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: AppTheme.label.copyWith(color: AppColors.secondaryText),
           ),
         ],
       ),
@@ -151,8 +163,9 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
   Widget _buildWeaponForgeTab(dynamic player) {
     final weapons = WeaponType.values;
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemCount: weapons.length,
       itemBuilder: (context, index) {
         final weapon = weapons[index];
@@ -207,19 +220,10 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
             player.fossils >= reqFossil &&
             player.gems >= reqGem;
 
-        return Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFF181432),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isMax
-                  ? AppColors.goldText
-                  : (isOwned ? const Color(0xFF3E3668) : Colors.white12),
-              width: isMax ? 1.5 : 1,
-            ),
-          ),
+        return GlassPanel(
+          accent: isMax ? AppColors.goldText : AppColors.lavaGlow,
+          glow: isMax,
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -227,14 +231,16 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
               Row(
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 46,
+                    height: 46,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF261F48),
-                      borderRadius: BorderRadius.circular(8),
+                      color: AppColors.lavaGlow.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                          color: AppColors.lavaGlow.withValues(alpha: 0.5)),
                     ),
                     child: Center(
-                      child: Text(weapon.iconEmoji, style: const TextStyle(fontSize: 18)),
+                      child: Icon(weaponIcon(weapon), size: 26, color: AppColors.lavaGlow),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -245,22 +251,18 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
                         Row(
                           children: [
                             Text(
-                              weapon.displayName,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
+                              weaponName(weapon, en),
+                              style: AppTheme.cardTitle.copyWith(fontSize: 17),
                             ),
                             const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                               decoration: BoxDecoration(
-                                color: isMax ? AppColors.goldText : const Color(0xFF2E2458),
+                                color: isMax ? AppColors.goldText : AppColors.panelBox,
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: Text(
-                                isMax ? '⭐ LV.5' : 'SEVİYE $currentLvl/5',
+                                isMax ? 'MAX LV.5' : tx(en, 'SEVİYE $currentLvl/5', 'LEVEL $currentLvl/5'),
                                 style: TextStyle(
                                   color: isMax ? Colors.black : AppColors.goldText,
                                   fontSize: 8,
@@ -293,26 +295,26 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF100D24),
+                  color: const Color(0xFF0D0F12),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     _buildStatUpgrade(
-                      'Hasar',
+                      tx(en, 'Hasar', 'Damage'),
                       '$curDmg',
                       isMax ? null : '$nextDmg',
                       Colors.redAccent,
                     ),
                     _buildStatUpgrade(
-                      'Blok Delme',
+                      tx(en, 'Blok Delme', 'Block Dmg'),
                       '$curTileDmg',
                       isMax ? null : '$nextTileDmg',
                       Colors.amberAccent,
                     ),
                     _buildStatUpgrade(
-                      'Şarjör',
+                      tx(en, 'Şarjör', 'Ammo'),
                       '$curAmmo',
                       isMax ? null : '$nextAmmo',
                       Colors.lightBlueAccent,
@@ -328,54 +330,39 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
                   spacing: 4,
                   runSpacing: 3,
                   children: [
-                    _buildReqBadge('🟡', '$reqGold', player.gold >= reqGold),
+                    _buildReqBadge(Resource.gold, reqGold, player.gold >= reqGold, null),
                     if (reqCopper > 0)
-                      _buildReqBadge('🟤 $reqCopper Bakır', '', player.copper >= reqCopper),
+                      _buildReqBadge(Resource.copper, reqCopper, player.copper >= reqCopper, tx(en, 'Bakır', 'Copper')),
                     if (reqIron > 0)
-                      _buildReqBadge('⚪ $reqIron Demir', '', player.iron >= reqIron),
+                      _buildReqBadge(Resource.iron, reqIron, player.iron >= reqIron, tx(en, 'Demir', 'Iron')),
                     if (reqEmerald > 0)
-                      _buildReqBadge('🟢 $reqEmerald Zümrüt', '', player.emeralds >= reqEmerald),
+                      _buildReqBadge(Resource.emerald, reqEmerald, player.emeralds >= reqEmerald, tx(en, 'Zümrüt', 'Emerald')),
                     if (reqFossil > 0)
-                      _buildReqBadge('🦴 $reqFossil Fosil', '', player.fossils >= reqFossil),
+                      _buildReqBadge(Resource.fossil, reqFossil, player.fossils >= reqFossil, tx(en, 'Fosil', 'Fossil')),
                     if (reqGem > 0)
-                      _buildReqBadge('💎 $reqGem Elmas', '', player.gems >= reqGem),
+                      _buildReqBadge(Resource.gems, reqGem, player.gems >= reqGem, tx(en, 'Elmas', 'Gems')),
                   ],
                 ),
                 const SizedBox(height: 6),
               ],
 
               // Eylem Butonu
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: (!isOwned || isMax || !canAfford)
-                      ? null
-                      : () {
-                          ref.read(gameNotifierProvider.notifier).upgradeWeapon(weapon);
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isMax
-                        ? Colors.grey.shade800
-                        : (canAfford ? AppColors.lavaGlow : Colors.grey.shade800),
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    minimumSize: const Size(double.infinity, 30),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child: Text(
-                    !isOwned
-                        ? 'ÖNCE MAĞAZADAN SATIN ALIN'
-                        : (isMax
-                            ? 'MAKSİMUM GÜÇTE ⭐'
-                            : (canAfford ? '🔨 GÜÇLENDİR (SEVİYE ${currentLvl + 1})' : 'YETERSİZ MADEN')),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 10.5,
-                      color: (!isOwned || isMax || !canAfford) ? Colors.white54 : Colors.black,
-                    ),
-                  ),
-                ),
+              GlowButton(
+                minHeight: 44,
+                color: AppColors.lavaOrange,
+                icon: Icons.hardware_rounded,
+                label: !isOwned
+                    ? tx(en, 'ÖNCE MAĞAZADAN SATIN ALIN', 'BUY IT IN THE SHOP FIRST')
+                    : (isMax
+                        ? tx(en, 'MAKSİMUM GÜÇTE', 'MAX POWER')
+                        : (canAfford
+                            ? tx(en, 'GÜÇLENDİR (SEVİYE ${currentLvl + 1})', 'UPGRADE (LEVEL ${currentLvl + 1})')
+                            : tx(en, 'YETERSİZ MADEN', 'NOT ENOUGH ORE'))),
+                onPressed: (!isOwned || isMax || !canAfford)
+                    ? null
+                    : () => ref
+                        .read(gameNotifierProvider.notifier)
+                        .upgradeWeapon(weapon),
               ),
             ],
           ),
@@ -394,8 +381,9 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
       ToolType.diamondPick,
     ];
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemCount: tools.length,
       itemBuilder: (context, index) {
         final tool = tools[index];
@@ -445,19 +433,10 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
             player.emeralds >= reqEmerald &&
             player.gems >= reqGem;
 
-        return Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFF181432),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isMax
-                  ? AppColors.neonGreen
-                  : (isOwned ? const Color(0xFF3E3668) : Colors.white12),
-              width: isMax ? 1.5 : 1,
-            ),
-          ),
+        return GlassPanel(
+          accent: isMax ? AppColors.neonGreen : AppColors.lavaGlow,
+          glow: isMax,
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -465,14 +444,16 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
               Row(
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 46,
+                    height: 46,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF261F48),
-                      borderRadius: BorderRadius.circular(8),
+                      color: AppColors.lavaGlow.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                          color: AppColors.lavaGlow.withValues(alpha: 0.5)),
                     ),
                     child: Center(
-                      child: Text(tool.iconEmoji, style: const TextStyle(fontSize: 18)),
+                      child: Icon(toolIcon(tool), size: 26, color: AppColors.lavaGlow),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -483,22 +464,18 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
                         Row(
                           children: [
                             Text(
-                              tool.displayName,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
+                              toolName(tool, en),
+                              style: AppTheme.cardTitle.copyWith(fontSize: 17),
                             ),
                             const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                               decoration: BoxDecoration(
-                                color: isMax ? AppColors.neonGreen : const Color(0xFF2E2458),
+                                color: isMax ? AppColors.neonGreen : AppColors.panelBox,
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: Text(
-                                isMax ? '⭐ LV.5' : 'SEVİYE $currentLvl/5',
+                                isMax ? 'MAX LV.5' : tx(en, 'SEVİYE $currentLvl/5', 'LEVEL $currentLvl/5'),
                                 style: TextStyle(
                                   color: isMax ? Colors.black : AppColors.neonGreen,
                                   fontSize: 8,
@@ -530,20 +507,20 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF100D24),
+                  color: const Color(0xFF0D0F12),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     _buildStatUpgrade(
-                      'Kazma Gücü',
+                      tx(en, 'Kazma Gücü', 'Dig Power'),
                       '+$curDmg',
                       isMax ? null : '+$nextDmg',
                       Colors.orangeAccent,
                     ),
                     _buildStatUpgrade(
-                      'Saldırı Gücü',
+                      tx(en, 'Saldırı Gücü', 'Attack Power'),
                       '+$curPvp',
                       isMax ? null : '+$nextPvp',
                       Colors.redAccent,
@@ -559,52 +536,37 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
                   spacing: 4,
                   runSpacing: 3,
                   children: [
-                    _buildReqBadge('🟡', '$reqGold', player.gold >= reqGold),
+                    _buildReqBadge(Resource.gold, reqGold, player.gold >= reqGold, null),
                     if (reqCopper > 0)
-                      _buildReqBadge('🟤 $reqCopper Bakır', '', player.copper >= reqCopper),
+                      _buildReqBadge(Resource.copper, reqCopper, player.copper >= reqCopper, tx(en, 'Bakır', 'Copper')),
                     if (reqIron > 0)
-                      _buildReqBadge('⚪ $reqIron Demir', '', player.iron >= reqIron),
+                      _buildReqBadge(Resource.iron, reqIron, player.iron >= reqIron, tx(en, 'Demir', 'Iron')),
                     if (reqEmerald > 0)
-                      _buildReqBadge('🟢 $reqEmerald Zümrüt', '', player.emeralds >= reqEmerald),
+                      _buildReqBadge(Resource.emerald, reqEmerald, player.emeralds >= reqEmerald, tx(en, 'Zümrüt', 'Emerald')),
                     if (reqGem > 0)
-                      _buildReqBadge('💎 $reqGem Elmas', '', player.gems >= reqGem),
+                      _buildReqBadge(Resource.gems, reqGem, player.gems >= reqGem, tx(en, 'Elmas', 'Gems')),
                   ],
                 ),
                 const SizedBox(height: 6),
               ],
 
               // Buton
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: (!isOwned || isMax || !canAfford)
-                      ? null
-                      : () {
-                          ref.read(gameNotifierProvider.notifier).upgradeTool(tool);
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isMax
-                        ? Colors.grey.shade800
-                        : (canAfford ? AppColors.neonGreen : Colors.grey.shade800),
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    minimumSize: const Size(double.infinity, 30),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child: Text(
-                    !isOwned
-                        ? 'ÖNCE MAĞAZADAN ALIN'
-                        : (isMax
-                            ? 'MAKSİMUM SEVİYE ⭐'
-                            : (canAfford ? '🔨 DÖV (SEVİYE ${currentLvl + 1})' : 'YETERSİZ MADEN')),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 10.5,
-                      color: (!isOwned || isMax || !canAfford) ? Colors.white54 : Colors.black,
-                    ),
-                  ),
-                ),
+              GlowButton(
+                minHeight: 44,
+                color: AppColors.neonGreen,
+                icon: Icons.hardware_rounded,
+                label: !isOwned
+                    ? tx(en, 'ÖNCE MAĞAZADAN ALIN', 'BUY IT IN THE SHOP FIRST')
+                    : (isMax
+                        ? tx(en, 'MAKSİMUM SEVİYE', 'MAX LEVEL')
+                        : (canAfford
+                            ? tx(en, 'DÖV (SEVİYE ${currentLvl + 1})', 'FORGE (LEVEL ${currentLvl + 1})')
+                            : tx(en, 'YETERSİZ MADEN', 'NOT ENOUGH ORE'))),
+                onPressed: (!isOwned || isMax || !canAfford)
+                    ? null
+                    : () => ref
+                        .read(gameNotifierProvider.notifier)
+                        .upgradeTool(tool),
               ),
             ],
           ),
@@ -633,33 +595,33 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
     );
   }
 
-  Widget _buildReqBadge(String iconText, String countText, bool isEnough) {
+  Widget _buildReqBadge(Resource res, int count, bool isEnough, String? label) {
+    final Color tone = isEnough ? AppColors.neonGreen : AppColors.badgeRed;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: isEnough ? const Color(0xFF132E18) : const Color(0xFF381212),
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(
-          color: isEnough ? AppColors.neonGreen.withValues(alpha: 0.6) : Colors.redAccent.withValues(alpha: 0.6),
-          width: 0.8,
-        ),
+        color: tone.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: tone.withValues(alpha: 0.6), width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Icon(resourceIcon(res), size: 11, color: resourceColor(res)),
+          const SizedBox(width: 3),
           Text(
-            '$iconText $countText',
-            style: TextStyle(
-              color: isEnough ? Colors.white : Colors.white70,
-              fontSize: 9,
-              fontWeight: FontWeight.bold,
+            label == null ? '$count' : '$count $label',
+            style: AppTheme.label.copyWith(
+              color: AppColors.primaryText,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(width: 2),
+          const SizedBox(width: 3),
           Icon(
-            isEnough ? Icons.check_circle : Icons.cancel,
-            size: 9.5,
-            color: isEnough ? AppColors.neonGreen : Colors.redAccent,
+            isEnough ? Icons.check_circle_rounded : Icons.cancel_rounded,
+            size: 11,
+            color: tone,
           ),
         ],
       ),
