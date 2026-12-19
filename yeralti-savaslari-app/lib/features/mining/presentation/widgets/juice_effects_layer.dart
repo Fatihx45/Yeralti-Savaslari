@@ -117,7 +117,7 @@ class JuiceEffectsLayer extends StatelessWidget {
                               style: TextStyle(
                                 color: p.color,
                                 fontSize: p.isCritical ? 15 : 12,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 shadows: const [
                                   Shadow(color: Colors.black, blurRadius: 4),
                                 ],

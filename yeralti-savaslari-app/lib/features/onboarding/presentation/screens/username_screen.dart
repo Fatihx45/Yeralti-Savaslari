@@ -6,7 +6,6 @@ import '../../../../core/localization/game_text.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/cave_scaffold.dart';
-import '../../../splash/presentation/widgets/cave_backdrop_painter.dart';
 import '../../../../core/persistence/save_service.dart';
 import '../../../mining/application/game_notifier.dart';
 import '../../../multiplayer/presentation/screens/main_menu_screen.dart';
@@ -21,27 +20,24 @@ class UsernameScreen extends ConsumerStatefulWidget {
 class _UsernameScreenState extends ConsumerState<UsernameScreen>
     with SingleTickerProviderStateMixin {
   final TextEditingController _controller = TextEditingController();
-  late final AnimationController _ring;
   String? _errorMessage;
 
   final List<String> _randomNames = const [
-    'TitanyumUsta',
-    'AteşKazması',
-    'KayaKıran',
-    'DerinAvcı',
-    'VolkanMuhafız',
-    'LavYutan',
-    'GökGürültüsü',
-    'ObsidyenKral',
-    'MadenGözcüsü',
-    'KızılYumruk',
+    'mert.k',
+    'madenci_61',
+    'kaya47',
+    'Deniz_D',
+    'ferhat1907',
+    'koray.maden',
+    'ElifK',
+    'tunc_34',
+    'Burak.T',
+    'selim_ozt',
   ];
 
   @override
   void initState() {
     super.initState();
-    _ring = AnimationController(vsync: this, duration: const Duration(seconds: 7))
-      ..repeat();
     _controller.addListener(() {
       if (mounted) setState(() {});
     });
@@ -57,7 +53,6 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen>
 
   @override
   void dispose() {
-    _ring.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -103,7 +98,7 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen>
   Widget build(BuildContext context) {
     return CaveScaffold(
       showHeader: false,
-      title: tx(deviceIsEn, 'MADENCİ KİMLİĞİ', 'MINER ID'),
+      title: tx(deviceIsEn, 'Madenci kimliği', 'Miner ID'),
       icon: Icons.badge_rounded,
       body: Center(
         child: LayoutBuilder(
@@ -157,19 +152,7 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen>
                 height: size * 0.98,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppColors.lavaOrange.withValues(alpha: 0.35),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-              AnimatedBuilder(
-                animation: _ring,
-                builder: (context, _) => CustomPaint(
-                  size: Size.square(size * 0.96),
-                  painter: GlowRingPainter(rotation: _ring.value),
+                  color: AppColors.panelBox,
                 ),
               ),
               Container(
@@ -178,18 +161,8 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen>
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [AppColors.lavaGlow, AppColors.lavaDeep],
-                  ),
+                  color: AppColors.lavaOrange,
                   border: Border.all(color: AppColors.steelLight, width: 3),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.lavaOrange.withValues(alpha: 0.6),
-                      blurRadius: 24,
-                    ),
-                  ],
                 ),
                 child: Text(
                   initial,
@@ -243,7 +216,7 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tx(deviceIsEn, 'MADENCİ KİMLİĞİNİ OLUŞTUR', 'CREATE YOUR MINER ID'),
+            tx(deviceIsEn, 'Madenci kimliğini oluştur', 'Create your miner ID'),
             style: AppTheme.screenTitle.copyWith(fontSize: 26, letterSpacing: 1.2),
           ),
           const SizedBox(height: AppTheme.spaceXS),
@@ -253,12 +226,6 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen>
             decoration: BoxDecoration(
               color: AppColors.lavaOrange,
               borderRadius: BorderRadius.circular(2),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.lavaOrange.withValues(alpha: 0.7),
-                  blurRadius: 8,
-                ),
-              ],
             ),
           ),
           const SizedBox(height: AppTheme.spaceSM),
@@ -341,11 +308,11 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen>
                       height: 56,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
-                        color: AppColors.cyanText.withValues(alpha: 0.12),
-                        border: Border.all(color: AppColors.cyanText.withValues(alpha: 0.7)),
+                        color: AppColors.panelBox,
+                        border: Border.all(color: AppColors.outline),
                       ),
                       child: const Icon(Icons.casino_rounded,
-                          color: AppColors.cyanText, size: 26),
+                          color: AppColors.lavaOrange, size: 26),
                     ),
                   ),
                 ),
@@ -365,11 +332,10 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen>
 
           // Öneriler
           Text(
-            tx(deviceIsEn, 'ÖNERİLEN İSİMLER', 'SUGGESTED NAMES'),
+            tx(deviceIsEn, 'Önerilen isimler', 'Suggested names'),
             style: AppTheme.label.copyWith(
               color: AppColors.secondaryText,
-              letterSpacing: 1.4,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: AppTheme.spaceSM),
@@ -392,7 +358,7 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen>
                     borderRadius: BorderRadius.circular(20),
                     color: sel
                         ? AppColors.lavaOrange.withValues(alpha: 0.2)
-                        : Colors.white.withValues(alpha: 0.04),
+                        : AppColors.panelBox,
                     border: Border.all(
                       color: sel ? AppColors.lavaOrange : AppColors.outline,
                     ),
@@ -414,7 +380,7 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen>
             width: double.infinity,
             child: GlowButton(
               icon: Icons.play_arrow_rounded,
-              label: tx(deviceIsEn, 'OYUNA BAŞLA', 'START GAME'),
+              label: tx(deviceIsEn, 'Oyuna başla', 'Start game'),
               onPressed: _submit,
             ),
           ),

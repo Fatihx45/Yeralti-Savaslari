@@ -99,7 +99,7 @@ class CostLabel extends StatelessWidget {
           '$amount',
           style: AppTheme.label.copyWith(
             color: textColor ?? AppColors.primaryText,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -120,9 +120,8 @@ class IconStatBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(7),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
+        color: AppColors.panelBox,
+        borderRadius: BorderRadius.circular(AppTheme.radiusChip),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -134,7 +133,7 @@ class IconStatBadge extends StatelessWidget {
             style: AppTheme.label.copyWith(
               color: color,
               fontSize: 10.5,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

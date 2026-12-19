@@ -30,10 +30,10 @@ class _JoinRoomScreenState extends ConsumerState<JoinRoomScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: AppColors.primaryText),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('ODAYA KATIL', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+        title: const Text('Odaya katıl', style: TextStyle(color: AppColors.primaryText, fontSize: 16, fontWeight: FontWeight.bold)),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -49,11 +49,11 @@ class _JoinRoomScreenState extends ConsumerState<JoinRoomScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.vpn_key, color: AppColors.rarePurple, size: 40),
+                const Icon(Icons.vpn_key, color: AppColors.lavaOrange, size: 40),
                 const SizedBox(height: 12),
                 const Text(
                   '6 Haneli Oda Kodunu Girin',
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: AppColors.primaryText, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 const Text(
@@ -73,7 +73,6 @@ class _JoinRoomScreenState extends ConsumerState<JoinRoomScreen> {
                     color: AppColors.goldText,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    letterSpacing: 8,
                   ),
                   decoration: InputDecoration(
                     counterText: '',
@@ -87,7 +86,7 @@ class _JoinRoomScreenState extends ConsumerState<JoinRoomScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.rarePurple, width: 2),
+                      borderSide: const BorderSide(color: AppColors.lavaOrange, width: 2),
                     ),
                   ),
                 ),
@@ -106,8 +105,8 @@ class _JoinRoomScreenState extends ConsumerState<JoinRoomScreen> {
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.shopPanel,
-                      foregroundColor: AppColors.rarePurple,
-                      side: const BorderSide(color: AppColors.rarePurple, width: 1.5),
+                      foregroundColor: AppColors.lavaOrange,
+                      side: const BorderSide(color: AppColors.lavaOrange, width: 1.5),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       elevation: 6,
                     ),
@@ -122,7 +121,7 @@ class _JoinRoomScreenState extends ConsumerState<JoinRoomScreen> {
                     },
                     icon: const Icon(Icons.login, size: 20),
                     label: const Text(
-                      'LOBİYE KATIL',
+                      'Lobiye katıl',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1),
                     ),
                   ),

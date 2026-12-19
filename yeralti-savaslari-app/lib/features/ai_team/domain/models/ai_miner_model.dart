@@ -96,7 +96,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_3',
         name: 'Dinamitçi Zeynep',
-        color: const Color(0xFFFF3D00), // Kızıl Lav
+        color: const Color(0xFFC73E0A), // Kızıl Lav
         avatarEmoji: '🧨',
         specialty: AiMinerSpecialty.dynamiteExpert,
         digPower: 4,
@@ -123,7 +123,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_6',
         name: 'Kaya Delici Selin',
-        color: const Color(0xFFFF4081), // Pembe Zırh
+        color: const Color(0xFFE5484D), // Pembe Zırh
         avatarEmoji: '⚡',
         specialty: AiMinerSpecialty.bossBreaker,
         digPower: 3,
@@ -132,7 +132,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_7',
         name: 'Kristal Muhafızı Efe',
-        color: const Color(0xFF7C4DFF), // Mor Muhafız
+        color: const Color(0xFFA875E8), // Mor Muhafız
         avatarEmoji: '🛡️',
         specialty: AiMinerSpecialty.speedDigger,
         digPower: 2,
@@ -141,7 +141,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_8',
         name: 'Lav Ustası Kerem',
-        color: const Color(0xFFFF6D00), // Turuncu Lav
+        color: const Color(0xFFFFA24D), // Turuncu Lav
         avatarEmoji: '🔥',
         specialty: AiMinerSpecialty.dynamiteExpert,
         digPower: 3,
@@ -150,7 +150,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_9',
         name: 'Zümrüt Gözlü Derya',
-        color: const Color(0xFF1DE9B6), // Turkuaz
+        color: const Color(0xFF4FD8E8), // Turkuaz
         avatarEmoji: '🟢',
         specialty: AiMinerSpecialty.goldHunter,
         digPower: 3,

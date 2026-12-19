@@ -21,7 +21,7 @@ const Map<String, List<String>> _badgeEn = {
   'ach_stage_50': ['Red Earth Conqueror', 'Defeat the Red Earth Valley boss at stage 50'],
   'ach_stage_100': ['Copper Master', 'Reach stage 100, Copper Slopes'],
   'ach_stage_250': ['Emerald King', 'Defeat the Emerald Caves boss at stage 250'],
-  'ach_stage_500': ['GREAT TITAN CONQUEROR', 'Reach stage 500 and destroy the legendary Titan Core'],
+  'ach_stage_500': ['Great Titan conqueror', 'Reach stage 500 and destroy the legendary Titan Core'],
   'ach_gold_1000': ['Gold Hunter', 'Collect at least 1,000 gold in total'],
   'ach_gold_10000': ['Millionaire Miner', 'Earn 10,000 gold in total'],
   'ach_gems_50': ['Gem Collector', 'Hold at least 25 gems in your vault'],
@@ -162,7 +162,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     ),
     BadgeItem(
       id: 'ach_stage_500',
-      title: 'BÜYÜK TİTAN FATİHİ',
+      title: 'Büyük Titan fatihi',
       desc: '500. Bölüme ulaş ve efsanevi Titan Çekirdeğini yok et',
       icon: Icons.workspace_premium_rounded,
       rewardGems: 100,
@@ -272,7 +272,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       context: context,
       builder: (ctx) => ForgeDialog(
         accentColor: AppColors.goldText,
-        title: tx(en, 'MADENCİ ADINI DEĞİŞTİR', 'CHANGE MINER NAME'),
+        title: tx(en, 'Madenci adını değiştir', 'Change miner name'),
         icon: Icons.badge_rounded,
         maxWidth: 420,
         content: Column(
@@ -320,7 +320,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             onPressed: () => Navigator.pop(ctx),
           ),
           GlowButton(
-            label: tx(en, 'KAYDET', 'SAVE'),
+            label: tx(en, 'Kaydet', 'Save'),
             icon: Icons.check_rounded,
             color: AppColors.goldText,
             minHeight: 44,
@@ -349,7 +349,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         : _allBadges.where((b) => b.category == _selectedCategory).toList();
 
     return CaveScaffold(
-      title: tx(en, 'MADENCİ PROFİLİ', 'MINER PROFILE'),
+      title: tx(en, 'Madenci profili', 'Miner profile'),
       subtitle: tx(en, 'Rozetler ve kariyer', 'Badges and career'),
       icon: Icons.badge_rounded,
       accent: AppColors.goldText,
@@ -400,9 +400,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   height: 60,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [skin.withValues(alpha: 0.55), AppColors.background],
-                    ),
+                    color: AppColors.panelBox,
                     border: Border.all(color: skin, width: 2),
                   ),
                   alignment: Alignment.center,
@@ -432,10 +430,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(5),
                             decoration: BoxDecoration(
-                              color: AppColors.goldText.withValues(alpha: 0.15),
+                              color: AppColors.panelBox,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                  color: AppColors.goldText.withValues(alpha: 0.7)),
+                                  color: AppColors.outline),
                             ),
                             child: const Icon(Icons.edit_rounded,
                                 color: AppColors.goldText, size: 14),
@@ -461,8 +459,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(isEn
-                                    ? 'Player tag copied!'
-                                    : 'Oyuncu etiketi kopyalandı!'),
+                                    ? 'Player tag copied'
+                                    : 'Oyuncu etiketi kopyalandı'),
                               ),
                             );
                           },
@@ -503,7 +501,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             trailing: Text(
               '${showcaseIds.length} / 3 ${isEn ? 'Equipped' : 'Kuşanıldı'}',
               style: AppTheme.label.copyWith(
-                  color: AppColors.goldText, fontWeight: FontWeight.w800),
+                  color: AppColors.goldText, fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(height: 8),
@@ -574,16 +572,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       child: Row(
         children: [
-          _buildMiniStat(isEn ? 'BLOCKS DUG' : 'KAZILAN KUTU',
+          _buildMiniStat(isEn ? 'Blocks dug' : 'Kazılan kutu',
               '${player.tilesBrokenTotal}', Icons.grid_view_rounded, AppColors.cyanText),
           _buildStatDivider(),
-          _buildMiniStat(isEn ? 'STAGE' : 'BÖLÜM', '${player.unlockedStage}/500',
+          _buildMiniStat(isEn ? 'Stage' : 'Bölüm', '${player.unlockedStage}/500',
               Icons.terrain_rounded, AppColors.neonGreen),
           _buildStatDivider(),
-          _buildMiniStat(isEn ? 'BOSS WINS' : 'BOSS ZAFERİ',
+          _buildMiniStat(isEn ? 'Boss wins' : 'Boss zaferi',
               '${player.bossesDefeatedTotal}', Icons.military_tech_rounded, AppColors.badgeRed),
           _buildStatDivider(),
-          _buildMiniStat(isEn ? 'BADGES' : 'ROZETLER',
+          _buildMiniStat(isEn ? 'Badges' : 'Rozetler',
               '$totalClaimed/${_allBadges.length}', Icons.emoji_events_rounded, AppColors.goldText),
         ],
       ),
@@ -646,7 +644,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   en ? (_catEn[cat] ?? cat) : cat,
                   style: AppTheme.label.copyWith(
                     color: sel ? AppColors.goldText : AppColors.secondaryText,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
                   ),
                 ),
@@ -709,7 +707,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 ? AppColors.primaryText
                                 : AppColors.secondaryText,
                             fontSize: 13,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -745,7 +743,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const SizedBox(width: 10),
             if (isReady)
               GlowButton(
-                label: tx(en, 'AL', 'CLAIM'),
+                label: tx(en, 'AL', 'Claim'),
                 icon: Icons.diamond_rounded,
                 color: AppColors.neonGreen,
                 minHeight: 38,
@@ -773,9 +771,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 icon: Icon(
                     inShowcase ? Icons.star_rounded : Icons.add_rounded,
                     size: 14),
-                label: Text(inShowcase ? tx(en, 'VİTRİNDE', 'SHOWN') : tx(en, 'VİTRİNE TAK', 'SHOWCASE'),
+                label: Text(inShowcase ? tx(en, 'Vitrinde', 'Shown') : tx(en, 'Vitrine tak', 'Showcase'),
                     style: AppTheme.label
-                        .copyWith(fontWeight: FontWeight.w800, fontSize: 10)),
+                        .copyWith(fontWeight: FontWeight.w700, fontSize: 10)),
               )
             else
               const Icon(Icons.lock_rounded,

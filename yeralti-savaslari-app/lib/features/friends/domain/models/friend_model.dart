@@ -9,13 +9,13 @@ extension FriendStatusExtension on FriendStatus {
   String get displayName {
     switch (this) {
       case FriendStatus.online:
-        return '🟢 Çevrimiçi / Lobide';
+        return 'Çevrimiçi / Lobide';
       case FriendStatus.inMining:
-        return '⛏️ Kazıda';
+        return 'Kazıda';
       case FriendStatus.inBattleRoyale:
-        return '⚔️ Battle Royale\'de';
+        return 'Battle Royale\'de';
       case FriendStatus.offline:
-        return '⚪ Çevrimdışı';
+        return 'Çevrimdışı';
     }
   }
 }

@@ -25,7 +25,7 @@ class BattleResultDialog extends StatelessWidget {
 
     return ForgeDialog(
       accentColor: accent,
-      title: hasWinner ? 'ŞAMPİYON BELLİ OLDU' : 'OYUN BERABERE BİTTİ',
+      title: hasWinner ? 'Şampiyon belli oldu' : 'Oyun berabere bitti',
       icon: hasWinner ? Icons.emoji_events_rounded : Icons.handshake_rounded,
       maxWidth: 420,
       content: Column(
@@ -36,9 +36,7 @@ class BattleResultDialog extends StatelessWidget {
             height: 84,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [accent.withValues(alpha: 0.4), Colors.transparent],
-              ),
+              color: AppColors.panelBox,
               border: Border.all(color: accent, width: 2),
             ),
             child: Icon(
@@ -69,9 +67,9 @@ class BattleResultDialog extends StatelessWidget {
           onPressed: onMainMenu,
         ),
         GlowButton(
-          label: 'YENİ MAÇ',
+          label: 'Yeni maç',
           icon: Icons.replay_rounded,
-          color: AppColors.neonGreen,
+          color: AppColors.lavaOrange,
           minHeight: 44,
           onPressed: onPlayAgain,
         ),

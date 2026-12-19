@@ -9,6 +9,35 @@ import '../../../mining/presentation/screens/mining_screen.dart';
 import '../../domain/models/daily_quest_model.dart';
 import '../../../multiplayer/presentation/screens/matchmaking_screen.dart';
 
+IconData _questIcon(QuestActionType t) {
+  switch (t) {
+    case QuestActionType.dig:
+      return Icons.hardware_rounded;
+    case QuestActionType.gold:
+      return Icons.monetization_on_rounded;
+    case QuestActionType.potion:
+      return Icons.science_rounded;
+    case QuestActionType.tool:
+      return Icons.build_rounded;
+    case QuestActionType.combo:
+      return Icons.bolt_rounded;
+    case QuestActionType.emerald:
+      return Icons.hexagon_rounded;
+    case QuestActionType.tnt:
+      return Icons.local_fire_department_rounded;
+    case QuestActionType.chest:
+      return Icons.inventory_2_rounded;
+    case QuestActionType.pvp:
+      return Icons.sports_martial_arts_rounded;
+    case QuestActionType.boss:
+      return Icons.workspace_premium_rounded;
+    case QuestActionType.depth:
+      return Icons.south_rounded;
+    case QuestActionType.prestige:
+      return Icons.military_tech_rounded;
+  }
+}
+
 class QuestDialog extends ConsumerStatefulWidget {
   const QuestDialog({super.key});
 
@@ -64,13 +93,13 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
   String _getDifficultyLabel(QuestDifficulty difficulty) {
     switch (difficulty) {
       case QuestDifficulty.easy:
-        return tx(en, 'KOLAY', 'EASY');
+        return tx(en, 'Kolay', 'Easy');
       case QuestDifficulty.medium:
-        return tx(en, 'ORTA', 'MEDIUM');
+        return tx(en, 'Orta', 'Medium');
       case QuestDifficulty.hard:
-        return tx(en, 'ZOR', 'HARD');
+        return tx(en, 'Zor', 'Hard');
       case QuestDifficulty.legendary:
-        return tx(en, 'EFSANEVİ', 'LEGENDARY');
+        return tx(en, 'Efsanevi', 'Legendary');
     }
   }
 
@@ -114,22 +143,11 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
         constraints: const BoxConstraints(maxWidth: 640, maxHeight: 520),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF1F2228), Color(0xFF121418)],
-          ),
+          color: AppColors.shopPanel,
           border: Border.all(
             color: AppColors.goldText.withValues(alpha: 0.6),
             width: 1.4,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.goldText.withValues(alpha: 0.22),
-              blurRadius: 28,
-              spreadRadius: -2,
-            ),
-          ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
@@ -140,12 +158,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.goldText.withValues(alpha: 0.20),
-                      Colors.transparent,
-                    ],
-                  ),
+                  color: Colors.transparent,
                   border: Border(
                     bottom: BorderSide(
                       color: AppColors.goldText.withValues(alpha: 0.3),
@@ -159,8 +172,8 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                       height: 42,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
-                        color: AppColors.goldText.withValues(alpha: 0.16),
-                        border: Border.all(color: AppColors.goldText),
+                        color: AppColors.panelBox,
+                        border: Border.all(color: AppColors.outline),
                       ),
                       child: const Icon(Icons.assignment_turned_in_rounded,
                           color: AppColors.goldText, size: 22),
@@ -171,10 +184,9 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            tx(en, 'HAFTALIK GÖREVLER', 'WEEKLY QUESTS'),
+                            tx(en, 'Haftalık görevler', 'Weekly quests'),
                             style: AppTheme.screenTitle.copyWith(
                               fontSize: 21,
-                              letterSpacing: 1.2,
                             ),
                           ),
                           Row(
@@ -214,7 +226,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                           tx(en, 'Tamamlanan: $completedCount / $totalCount Görev', 'Completed: $completedCount / $totalCount quests'),
                           style: AppTheme.label.copyWith(
                             color: AppColors.primaryText,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const Spacer(),
@@ -225,7 +237,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                           '${gameState.player.gems}',
                           style: AppTheme.label.copyWith(
                             color: AppColors.cyanText,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -245,9 +257,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                           child: Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
-                              gradient: const LinearGradient(
-                                colors: [AppColors.lavaDeep, AppColors.goldText],
-                              ),
+                              color: AppColors.goldText,
                             ),
                           ),
                         ),
@@ -266,12 +276,12 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                     _buildFilterChip('${tx(en, 'TÜMÜ', 'ALL')} (${allQuests.length})', null,
                         AppColors.goldText),
                     _buildFilterChip(
-                        tx(en, 'KOLAY', 'EASY'), QuestDifficulty.easy, AppColors.neonGreen),
+                        tx(en, 'Kolay', 'Easy'), QuestDifficulty.easy, AppColors.neonGreen),
                     _buildFilterChip(
-                        tx(en, 'ORTA', 'MEDIUM'), QuestDifficulty.medium, AppColors.goldText),
+                        tx(en, 'Orta', 'Medium'), QuestDifficulty.medium, AppColors.goldText),
                     _buildFilterChip(
-                        tx(en, 'ZOR', 'HARD'), QuestDifficulty.hard, AppColors.badgeRed),
-                    _buildFilterChip(tx(en, 'EFSANEVİ', 'LEGENDARY'), QuestDifficulty.legendary,
+                        tx(en, 'Zor', 'Hard'), QuestDifficulty.hard, AppColors.badgeRed),
+                    _buildFilterChip(tx(en, 'Efsanevi', 'Legendary'), QuestDifficulty.legendary,
                         AppColors.rarePurple),
                   ],
                 ),
@@ -307,23 +317,8 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.lerp(const Color(0xFF23262D), diffColor, 0.10)!,
-              const Color(0xFF17191E),
-            ],
-          ),
+          color: AppColors.shopPanel,
           border: Border.all(color: border, width: ready ? 1.6 : 1),
-          boxShadow: ready
-              ? [
-                  BoxShadow(
-                    color: AppColors.neonGreen.withValues(alpha: 0.28),
-                    blurRadius: 14,
-                  ),
-                ]
-              : null,
         ),
         child: IntrinsicHeight(
           child: Row(
@@ -351,15 +346,15 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                             width: 42,
                             height: 42,
                             decoration: BoxDecoration(
-                              color: diffColor.withValues(alpha: 0.14),
+                              color: AppColors.panelBox,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: diffColor.withValues(alpha: 0.6),
+                                color: AppColors.outline,
                               ),
                             ),
                             child: Center(
-                              child: Text(quest.iconEmoji,
-                                  style: const TextStyle(fontSize: 21)),
+                              child: Icon(_questIcon(quest.actionType),
+                                  size: 22, color: AppColors.steelLight),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -406,21 +401,16 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                                       horizontal: 12, vertical: 8),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(10),
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        AppColors.lavaOrange,
-                                        AppColors.lavaDeep,
-                                      ],
-                                    ),
+                                    color: AppColors.lavaOrange,
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        tx(en, 'GÖREVİ YAP', 'GO'),
+                                        tx(en, 'Görevi yap', 'GO'),
                                         style: AppTheme.label.copyWith(
                                           color: AppColors.onLava,
-                                          fontWeight: FontWeight.w900,
+                                          fontWeight: FontWeight.w700,
                                           letterSpacing: 0.5,
                                         ),
                                       ),
@@ -455,15 +445,6 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                                       color: quest.isCompleted
                                           ? AppColors.neonGreen
                                           : diffColor,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: (quest.isCompleted
-                                                  ? AppColors.neonGreen
-                                                  : diffColor)
-                                              .withValues(alpha: 0.6),
-                                          blurRadius: 5,
-                                        ),
-                                      ],
                                     ),
                                   ),
                                 ),
@@ -475,7 +456,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                             '${quest.current}/${quest.target}',
                             style: AppTheme.label.copyWith(
                               color: AppColors.secondaryText,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -486,7 +467,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                             '+${quest.rewardGems}',
                             style: AppTheme.label.copyWith(
                               color: AppColors.cyanText,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -497,7 +478,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                             '+${quest.rewardGold}',
                             style: AppTheme.label.copyWith(
                               color: AppColors.goldText,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -512,7 +493,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                           icon: quest.isClaimed
                               ? Icons.check_circle_rounded
                               : Icons.card_giftcard_rounded,
-                          label: quest.isClaimed ? tx(en, 'ÖDÜL ALINDI', 'CLAIMED') : tx(en, 'ÖDÜLÜ AL', 'CLAIM'),
+                          label: quest.isClaimed ? tx(en, 'Ödül alındı', 'Claimed') : tx(en, 'Ödülü al', 'Claim'),
                           onPressed: quest.isClaimed
                               ? null
                               : () => ref
@@ -544,7 +525,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
             borderRadius: BorderRadius.circular(20),
             color: isSelected
                 ? color.withValues(alpha: 0.22)
-                : Colors.white.withValues(alpha: 0.04),
+                : AppColors.panelBox,
             border: Border.all(
               color: isSelected ? color : AppColors.outline,
               width: isSelected ? 1.4 : 1,
@@ -554,7 +535,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
             label,
             style: AppTheme.label.copyWith(
               color: isSelected ? color : AppColors.secondaryText,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: 0.6,
             ),
           ),

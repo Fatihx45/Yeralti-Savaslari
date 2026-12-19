@@ -28,7 +28,7 @@ class InventoryDialog extends ConsumerWidget {
 
     return ForgeDialog(
       accentColor: AppColors.lavaOrange,
-      title: tx(en, 'MADENCİ ÇANTASI', 'MINER\'S BACKPACK'),
+      title: tx(en, 'Madenci çantası', 'Miner\'s backpack'),
       icon: Icons.backpack_rounded,
       maxWidth: 480,
       content: Column(
@@ -54,7 +54,7 @@ class InventoryDialog extends ConsumerWidget {
           const SizedBox(height: 8),
           _buildItemCard(
             icon: Icons.diamond_rounded,
-            iconColor: AppColors.neonGreen,
+            iconColor: AppColors.lavaOrange,
             name: tx(en, 'Ham Zümrüt & Yakut', 'Raw Emerald & Ruby'),
             count: player.emeralds,
             unitPrice: tx(en, '100 altın + 1 elmas / adet', '100 gold + 1 gem each'),
@@ -70,7 +70,7 @@ class InventoryDialog extends ConsumerWidget {
             desc: tx(en, 'Hedeflenen 3x3 alanı anında temizler.', 'Instantly clears the targeted 3x3 area.'),
             actionWidget: player.dynamites > 0
                 ? GlowButton(
-                    label: tx(en, 'PATLAT', 'DETONATE'),
+                    label: tx(en, 'Patlat', 'Detonate'),
                     icon: Icons.flash_on_rounded,
                     color: AppColors.badgeRed,
                     minHeight: 36,
@@ -107,9 +107,9 @@ class InventoryDialog extends ConsumerWidget {
                 ),
               ),
               GlowButton(
-                label: tx(en, 'HEPSİNİ SAT', 'SELL ALL'),
+                label: tx(en, 'Hepsini sat', 'Sell all'),
                 icon: Icons.sell_rounded,
-                color: AppColors.neonGreen,
+                color: AppColors.lavaOrange,
                 minHeight: 44,
                 onPressed: totalSaleValue > 0
                     ? () => ref.read(gameNotifierProvider.notifier).sellAllOres()
@@ -154,9 +154,9 @@ class InventoryDialog extends ConsumerWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.15),
+              color: AppColors.panelBox,
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: iconColor.withValues(alpha: 0.6), width: 1),
+              border: Border.all(color: AppColors.outline, width: 1),
             ),
             child: Icon(icon, color: iconColor, size: 20),
           ),
@@ -171,7 +171,7 @@ class InventoryDialog extends ConsumerWidget {
                     Text(
                       name,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.primaryText,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),

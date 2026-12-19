@@ -75,8 +75,8 @@ class TutorialBanner extends ConsumerWidget {
         ),
       TutorialStep.collectGold => (
           isEn
-              ? '2/4 · Break rocks to uncover and collect your first gold!'
-              : '2/4 · Kayaları kırıp ilk altınını topla!',
+              ? '2/4 · Break rocks to uncover and collect your first gold'
+              : '2/4 · Kayaları kırıp ilk altınını topla',
           Icons.monetization_on_rounded,
         ),
       TutorialStep.defeatFirstEnemy => (
@@ -87,8 +87,8 @@ class TutorialBanner extends ConsumerWidget {
         ),
       TutorialStep.buyFirstUpgrade => (
           isEn
-              ? '4/4 · Open Shop/Forge to buy your first upgrade!'
-              : '4/4 · Mağaza veya Atölye\'den ilk yükseltmeni al!',
+              ? '4/4 · Open Shop/Forge to buy your first upgrade'
+              : '4/4 · Mağaza veya Atölye\'den ilk yükseltmeni al',
           Icons.upgrade_rounded,
         ),
       TutorialStep.completed => ('', Icons.check),

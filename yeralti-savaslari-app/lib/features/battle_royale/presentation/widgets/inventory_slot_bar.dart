@@ -58,7 +58,7 @@ class InventorySlotBar extends ConsumerWidget {
                             Icon(
                               toolIcon(tool!),
                               size: 14,
-                              color: Colors.white,
+                              color: AppColors.primaryText,
                             ),
                             Text(
                               '+${tool.pvpDamage}',

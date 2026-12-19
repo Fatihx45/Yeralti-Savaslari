@@ -31,16 +31,16 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen>
   }
 
   final List<Map<String, Object>> _biomes = const [
-    {'name': 'Kızıl Toprak Vadisi', 'nameEn': 'Red Earth Valley', 'start': 1, 'end': 50, 'color': AppColors.neonGreen, 'icon': Icons.terrain_rounded},
-    {'name': 'Bakır Yamaçları', 'nameEn': 'Copper Slopes', 'start': 51, 'end': 100, 'color': Color(0xFFFFB74D), 'icon': Icons.circle},
-    {'name': 'Kömür Galerileri', 'nameEn': 'Coal Galleries', 'start': 101, 'end': 150, 'color': Color(0xFF90A4AE), 'icon': Icons.hardware_rounded},
-    {'name': 'Demir Kemer', 'nameEn': 'Iron Arch', 'start': 151, 'end': 200, 'color': Color(0xFFB0BEC5), 'icon': Icons.radio_button_unchecked_rounded},
-    {'name': 'Zümrüt Mağaraları', 'nameEn': 'Emerald Caves', 'start': 201, 'end': 250, 'color': AppColors.neonGreenAccent, 'icon': Icons.hexagon_rounded},
-    {'name': 'Obsidyen Yarıkları', 'nameEn': 'Obsidian Rifts', 'start': 251, 'end': 300, 'color': Color(0xFFBA68C8), 'icon': Icons.change_history_rounded},
-    {'name': 'Ejder Damarı', 'nameEn': 'Dragon Vein', 'start': 301, 'end': 350, 'color': AppColors.badgeRed, 'icon': Icons.whatshot_rounded},
-    {'name': 'Buzul Çekirdeği', 'nameEn': 'Glacier Core', 'start': 351, 'end': 400, 'color': Color(0xFF4FC3F7), 'icon': Icons.ac_unit_rounded},
-    {'name': 'Volkanik Uçurum', 'nameEn': 'Volcanic Abyss', 'start': 401, 'end': 450, 'color': AppColors.lavaGlow, 'icon': Icons.local_fire_department_rounded},
-    {'name': "Titan'ın Kalbi", 'nameEn': "Titan's Heart", 'start': 451, 'end': 500, 'color': AppColors.rarePurple, 'icon': Icons.workspace_premium_rounded},
+    {'name': 'Kızıl Toprak Vadisi', 'nameEn': 'Red Earth Valley', 'start': 1, 'end': 50, 'color': AppColors.steelLight, 'icon': Icons.terrain_rounded},
+    {'name': 'Bakır Yamaçları', 'nameEn': 'Copper Slopes', 'start': 51, 'end': 100, 'color': AppColors.steelLight, 'icon': Icons.circle},
+    {'name': 'Kömür Galerileri', 'nameEn': 'Coal Galleries', 'start': 101, 'end': 150, 'color': AppColors.steelLight, 'icon': Icons.hardware_rounded},
+    {'name': 'Demir Kemer', 'nameEn': 'Iron Arch', 'start': 151, 'end': 200, 'color': AppColors.steelLight, 'icon': Icons.radio_button_unchecked_rounded},
+    {'name': 'Zümrüt Mağaraları', 'nameEn': 'Emerald Caves', 'start': 201, 'end': 250, 'color': AppColors.steelLight, 'icon': Icons.hexagon_rounded},
+    {'name': 'Obsidyen Yarıkları', 'nameEn': 'Obsidian Rifts', 'start': 251, 'end': 300, 'color': AppColors.steelLight, 'icon': Icons.change_history_rounded},
+    {'name': 'Ejder Damarı', 'nameEn': 'Dragon Vein', 'start': 301, 'end': 350, 'color': AppColors.steelLight, 'icon': Icons.whatshot_rounded},
+    {'name': 'Buzul Çekirdeği', 'nameEn': 'Glacier Core', 'start': 351, 'end': 400, 'color': AppColors.steelLight, 'icon': Icons.ac_unit_rounded},
+    {'name': 'Volkanik Uçurum', 'nameEn': 'Volcanic Abyss', 'start': 401, 'end': 450, 'color': AppColors.steelLight, 'icon': Icons.local_fire_department_rounded},
+    {'name': "Titan'ın Kalbi", 'nameEn': "Titan's Heart", 'start': 451, 'end': 500, 'color': AppColors.steelLight, 'icon': Icons.workspace_premium_rounded},
   ];
 
   @override
@@ -81,7 +81,7 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen>
     final Color biomeColor = currentBiome['color'] as Color;
 
     return CaveScaffold(
-      title: tx(en, 'BÖLÜM SEÇİMİ', 'STAGE SELECT'),
+      title: tx(en, 'Bölüm seçimi', 'Stage select'),
       subtitle: tx(en, '500 Bölüm • 10 Biyom', '500 Stages • 10 Biomes'),
       icon: Icons.map_rounded,
       accent: biomeColor,
@@ -93,8 +93,8 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen>
       bottom: Padding(
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
         child: GlowButton(
-          label: tx(en, 'DEVAM ET — BÖLÜM $unlockedStage',
-              'CONTINUE — STAGE $unlockedStage'),
+          label: tx(en, 'Devam et: bölüm $unlockedStage',
+              'Continue: stage $unlockedStage'),
           icon: Icons.play_arrow_rounded,
           minHeight: 46,
           onPressed: () => _launchStage(unlockedStage),
@@ -167,23 +167,12 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen>
           width: 168,
           padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
           decoration: BoxDecoration(
-            gradient: sel
-                ? LinearGradient(
-                    colors: [
-                      color.withValues(alpha: 0.28),
-                      color.withValues(alpha: 0.08),
-                    ],
-                  )
-                : null,
-            color: sel ? null : AppColors.panelBox,
+            color: sel ? AppColors.shopPanel : AppColors.panelBox,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: sel ? color : AppColors.outline,
               width: sel ? 1.6 : 1,
             ),
-            boxShadow: sel
-                ? [BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 10)]
-                : null,
           ),
           child: Row(
             children: [
@@ -216,7 +205,7 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen>
                             : (open
                                 ? AppColors.secondaryText
                                 : AppColors.disabledText),
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -225,7 +214,7 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen>
                       child: LinearProgressIndicator(
                         value: progress,
                         minHeight: 4,
-                        backgroundColor: Colors.white.withValues(alpha: 0.08),
+                        backgroundColor: AppColors.panelBox,
                         valueColor: AlwaysStoppedAnimation(fg),
                       ),
                     ),
@@ -329,25 +318,13 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen>
     }
 
     Color border = AppColors.outline;
-    Gradient? gradient;
     Color bg = AppColors.background.withValues(alpha: 0.6);
     if (isCurrent) {
-      gradient = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [AppColors.lavaGlow, AppColors.lavaOrange],
-      );
+      bg = AppColors.lavaOrange;
       border = AppColors.lavaGlow;
     } else if (isCompleted) {
-      gradient = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          biomeColor.withValues(alpha: 0.22),
-          biomeColor.withValues(alpha: 0.06),
-        ],
-      );
-      border = biomeColor.withValues(alpha: 0.55);
+      bg = AppColors.shopPanel;
+      border = AppColors.outlineStrong;
     } else if (isUnlocked) {
       bg = AppColors.panelBox;
     }
@@ -365,25 +342,9 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen>
 
     Widget cell(double glow) => Container(
           decoration: BoxDecoration(
-            color: gradient == null ? bg : null,
-            gradient: gradient,
+            color: bg,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: border, width: isCurrent ? 2 : 1.2),
-            boxShadow: isCurrent
-                ? [
-                    BoxShadow(
-                      color: AppColors.lavaOrange
-                          .withValues(alpha: 0.25 + 0.35 * glow),
-                      blurRadius: 6 + 8 * glow,
-                    ),
-                  ]
-                : (badgeColor != null && isUnlocked)
-                    ? [
-                        BoxShadow(
-                            color: badgeColor.withValues(alpha: 0.25),
-                            blurRadius: 6)
-                      ]
-                    : null,
           ),
           child: Stack(
             alignment: Alignment.center,

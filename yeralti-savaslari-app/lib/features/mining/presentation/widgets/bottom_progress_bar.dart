@@ -88,7 +88,7 @@ class BottomProgressBar extends ConsumerWidget {
               style: AppTheme.label.copyWith(
                 color: AppColors.primaryText,
                 fontSize: 11,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -108,9 +108,7 @@ class BottomProgressBar extends ConsumerWidget {
               widthFactor: ratio,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [color.withValues(alpha: 0.75), color],
-                  ),
+                  color: color,
                 ),
               ),
             ),

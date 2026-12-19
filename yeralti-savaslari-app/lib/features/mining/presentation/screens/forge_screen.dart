@@ -41,7 +41,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
     final player = gameState.player;
 
     return CaveScaffold(
-      title: tx(en, 'ATÖLYE & GÜÇLENDİRME', 'FORGE & UPGRADES'),
+      title: tx(en, 'Atölye & güçlendirme', 'Forge & upgrades'),
       subtitle: tx(en, 'Silahlarını ve aletlerini dövüp güçlendir', 'Forge and upgrade your weapons and tools'),
       icon: Icons.hardware_rounded,
       accent: AppColors.lavaGlow,
@@ -70,10 +70,10 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
               margin: const EdgeInsets.fromLTRB(12, 6, 12, 0),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.goldText.withValues(alpha: 0.14),
+                color: AppColors.panelBox,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                    color: AppColors.goldText.withValues(alpha: 0.5)),
+                    color: AppColors.outline),
               ),
               child: Text(
                 localizeGameMessage(gameState.lastMessage!, gameState.player.languageCode == 'en'),
@@ -99,17 +99,15 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
               indicatorSize: TabBarIndicatorSize.tab,
               indicator: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                gradient: const LinearGradient(
-                  colors: [AppColors.lavaOrange, AppColors.lavaDeep],
-                ),
+                color: AppColors.lavaOrange,
               ),
               labelColor: AppColors.onLava,
               unselectedLabelColor: AppColors.secondaryText,
               labelStyle: AppTheme.label
-                  .copyWith(fontWeight: FontWeight.w900, letterSpacing: 0.6),
+                  .copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.6),
               tabs: [
-                Tab(height: 36, text: tx(en, 'SİLAH GÜÇLENDİRME', 'WEAPON UPGRADES')),
-                Tab(height: 36, text: tx(en, 'ALET DÖVME', 'TOOL FORGING')),
+                Tab(height: 36, text: tx(en, 'Silah güçlendirme', 'Weapon upgrades')),
+                Tab(height: 36, text: tx(en, 'Alet dövme', 'Tool forging')),
               ],
             ),
           ),
@@ -146,7 +144,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
             count,
             style: AppTheme.label.copyWith(
               color: AppColors.primaryText,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(width: 4),
@@ -234,10 +232,10 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: AppColors.lavaGlow.withValues(alpha: 0.14),
+                      color: AppColors.panelBox,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                          color: AppColors.lavaGlow.withValues(alpha: 0.5)),
+                          color: AppColors.outline),
                     ),
                     child: Center(
                       child: Icon(weaponIcon(weapon), size: 26, color: AppColors.lavaGlow),
@@ -262,7 +260,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: Text(
-                                isMax ? 'MAX LV.5' : tx(en, 'SEVİYE $currentLvl/5', 'LEVEL $currentLvl/5'),
+                                isMax ? 'MAX LV.5' : tx(en, 'Seviye $currentLvl/5', 'Level $currentLvl/5'),
                                 style: TextStyle(
                                   color: isMax ? Colors.black : AppColors.goldText,
                                   fontSize: 8,
@@ -352,12 +350,12 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
                 color: AppColors.lavaOrange,
                 icon: Icons.hardware_rounded,
                 label: !isOwned
-                    ? tx(en, 'ÖNCE MAĞAZADAN SATIN ALIN', 'BUY IT IN THE SHOP FIRST')
+                    ? tx(en, 'Önce mağazadan satın alın', 'Buy it in the shop first')
                     : (isMax
-                        ? tx(en, 'MAKSİMUM GÜÇTE', 'MAX POWER')
+                        ? tx(en, 'Maksimum güçte', 'Max power')
                         : (canAfford
-                            ? tx(en, 'GÜÇLENDİR (SEVİYE ${currentLvl + 1})', 'UPGRADE (LEVEL ${currentLvl + 1})')
-                            : tx(en, 'YETERSİZ MADEN', 'NOT ENOUGH ORE'))),
+                            ? tx(en, 'Güçlendir (seviye ${currentLvl + 1})', 'Upgrade (level ${currentLvl + 1})')
+                            : tx(en, 'Yetersiz maden', 'Not enough ore'))),
                 onPressed: (!isOwned || isMax || !canAfford)
                     ? null
                     : () => ref
@@ -447,10 +445,10 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: AppColors.lavaGlow.withValues(alpha: 0.14),
+                      color: AppColors.panelBox,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                          color: AppColors.lavaGlow.withValues(alpha: 0.5)),
+                          color: AppColors.outline),
                     ),
                     child: Center(
                       child: Icon(toolIcon(tool), size: 26, color: AppColors.lavaGlow),
@@ -475,7 +473,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: Text(
-                                isMax ? 'MAX LV.5' : tx(en, 'SEVİYE $currentLvl/5', 'LEVEL $currentLvl/5'),
+                                isMax ? 'MAX LV.5' : tx(en, 'Seviye $currentLvl/5', 'Level $currentLvl/5'),
                                 style: TextStyle(
                                   color: isMax ? Colors.black : AppColors.neonGreen,
                                   fontSize: 8,
@@ -553,15 +551,15 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
               // Buton
               GlowButton(
                 minHeight: 44,
-                color: AppColors.neonGreen,
+                color: AppColors.lavaOrange,
                 icon: Icons.hardware_rounded,
                 label: !isOwned
-                    ? tx(en, 'ÖNCE MAĞAZADAN ALIN', 'BUY IT IN THE SHOP FIRST')
+                    ? tx(en, 'Önce mağazadan alın', 'Buy it in the shop first')
                     : (isMax
-                        ? tx(en, 'MAKSİMUM SEVİYE', 'MAX LEVEL')
+                        ? tx(en, 'Maksimum seviye', 'Max level')
                         : (canAfford
-                            ? tx(en, 'DÖV (SEVİYE ${currentLvl + 1})', 'FORGE (LEVEL ${currentLvl + 1})')
-                            : tx(en, 'YETERSİZ MADEN', 'NOT ENOUGH ORE'))),
+                            ? tx(en, 'Döv (seviye ${currentLvl + 1})', 'Forge (level ${currentLvl + 1})')
+                            : tx(en, 'Yetersiz maden', 'Not enough ore'))),
                 onPressed: (!isOwned || isMax || !canAfford)
                     ? null
                     : () => ref
@@ -587,7 +585,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
             Text(current, style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 11.5)),
             if (next != null) ...[
               const Icon(Icons.arrow_forward, size: 10, color: Colors.white54),
-              Text(next, style: const TextStyle(color: AppColors.neonGreen, fontWeight: FontWeight.w900, fontSize: 11.5)),
+              Text(next, style: const TextStyle(color: AppColors.neonGreen, fontWeight: FontWeight.w700, fontSize: 11.5)),
             ],
           ],
         ),
@@ -600,9 +598,9 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.12),
+        color: AppColors.panelBox,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: tone.withValues(alpha: 0.6), width: 0.8),
+        border: Border.all(color: AppColors.outline, width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -614,7 +612,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
             style: AppTheme.label.copyWith(
               color: AppColors.primaryText,
               fontSize: 10,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(width: 3),

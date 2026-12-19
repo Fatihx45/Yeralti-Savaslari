@@ -81,22 +81,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // 2. Bildirimler
               _buildSectionHeader(AppStrings.tr('notifications', lang: lang)),
               _buildSwitchTile(
-                title: AppStrings.tr('energy_full_notif', lang: lang),
-                subtitle: AppStrings.tr('energy_full_sub', lang: lang),
-                value: player.notificationsEnergyFull,
-                onChanged: (val) => notifier.updateSettings(notificationsEnergyFull: val),
-              ),
-              _buildSwitchTile(
-                title: AppStrings.tr('weekly_quest_notif', lang: lang),
-                subtitle: AppStrings.tr('weekly_quest_sub', lang: lang),
-                value: player.notificationsDailyQuest,
-                onChanged: (val) => notifier.updateSettings(notificationsDailyQuest: val),
-              ),
-              _buildSwitchTile(
-                title: AppStrings.tr('room_invite_notif', lang: lang),
-                subtitle: AppStrings.tr('room_invite_sub', lang: lang),
-                value: player.notificationsInvites,
-                onChanged: (val) => notifier.updateSettings(notificationsInvites: val),
+                title: AppStrings.tr('reminder_notif', lang: lang),
+                subtitle: AppStrings.tr('reminder_notif_sub', lang: lang),
+                value: player.notificationsEnergyFull ||
+                    player.notificationsDailyQuest ||
+                    player.notificationsInvites,
+                onChanged: (val) => notifier.updateSettings(
+                  notificationsEnergyFull: val,
+                  notificationsDailyQuest: val,
+                  notificationsInvites: val,
+                ),
               ),
               const SizedBox(height: 8),
 
@@ -106,7 +100,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title: AppStrings.tr('selected_language', lang: lang),
                 currentValue: player.languageCode,
                 options: const ['tr', 'en'],
-                labels: const ['Türkçe 🇹🇷', 'English 🇬🇧'],
+                labels: const ['Türkçe', 'English'],
                 onSelected: (val) => notifier.setLanguage(val),
               ),
               const SizedBox(height: 8),
@@ -114,7 +108,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // 4. Hakkında
               _buildSectionHeader(AppStrings.tr('about', lang: lang)),
               _buildInfoTile(AppStrings.tr('game_version', lang: lang), 'v1.1.0 (20)'),
-              _buildInfoTile(AppStrings.tr('developer', lang: lang), 'Ölmez Tech — Oyun Tasarım Ekibi'),
+              _buildInfoTile(AppStrings.tr('developer', lang: lang), 'Ölmez Tech'),
             ],
           ),
         ),
@@ -142,7 +136,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _buildSwitchTile({required String title, required String subtitle, required bool value, required ValueChanged<bool> onChanged}) {
     return _tile(
-      accent: value ? AppColors.neonGreen : AppColors.outlineStrong,
+      accent: value ? AppColors.lavaOrange : AppColors.outlineStrong,
       child: Row(
         children: [
           Expanded(
@@ -157,7 +151,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Switch(
             value: value,
             activeThumbColor: Colors.white,
-            activeTrackColor: AppColors.neonGreen,
+            activeTrackColor: AppColors.lavaOrange,
             inactiveTrackColor: AppColors.panelBox,
             onChanged: onChanged,
           ),
@@ -180,7 +174,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               data: SliderTheme.of(context).copyWith(
                 trackHeight: 5,
                 activeTrackColor: AppColors.goldText,
-                inactiveTrackColor: const Color(0xFF2A2418),
+                inactiveTrackColor: AppColors.panelBox,
                 thumbColor: Colors.white,
                 overlayColor: AppColors.goldText.withValues(alpha: 0.2),
               ),
@@ -192,7 +186,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Text(
               '%${(value * 100).round()}',
               textAlign: TextAlign.end,
-              style: AppTheme.label.copyWith(color: AppColors.goldText, fontWeight: FontWeight.w800),
+              style: AppTheme.label.copyWith(color: AppColors.goldText, fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -219,7 +213,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     borderRadius: BorderRadius.circular(20),
                     color: isSel
                         ? AppColors.goldText.withValues(alpha: 0.2)
-                        : Colors.white.withValues(alpha: 0.04),
+                        : AppColors.panelBox,
                     border: Border.all(
                       color: isSel ? AppColors.goldText : AppColors.outline,
                       width: isSel ? 1.4 : 1,
@@ -229,7 +223,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     labels[idx],
                     style: AppTheme.label.copyWith(
                       color: isSel ? AppColors.goldText : AppColors.secondaryText,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

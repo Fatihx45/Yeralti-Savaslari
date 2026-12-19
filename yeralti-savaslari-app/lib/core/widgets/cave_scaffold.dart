@@ -6,7 +6,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
 /// Alt ekranların ortak iskeleti: mağara fonu, kor parçacıkları, cam başlık
-/// çubuğu (geri düğmesi + renkli ikon + başlık) ve isteğe bağlı alt çubuk.
+/// çubuğu (geri düğmesi + ikon + başlık) ve isteğe bağlı alt çubuk.
+/// `accent` geriye dönük uyumluluk için duruyor; görünümü etkilemez.
 class CaveScaffold extends StatefulWidget {
   final String title;
   final String? subtitle;
@@ -61,7 +62,6 @@ class _CaveScaffoldState extends State<CaveScaffold>
 
   @override
   Widget build(BuildContext context) {
-    final accent = widget.accent;
     return Scaffold(
       backgroundColor: const Color(0xFF0A0B0D),
       body: Stack(
@@ -71,20 +71,7 @@ class _CaveScaffoldState extends State<CaveScaffold>
             child: Stack(
               fit: StackFit.expand,
               children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        const Color(0xFF0A0B0D),
-                        const Color(0xFF13100F),
-                        Color.lerp(const Color(0xFF13100F), accent, 0.16)!,
-                      ],
-                      stops: const [0.0, 0.6, 1.0],
-                    ),
-                  ),
-                ),
+                const ColoredBox(color: AppColors.background),
                 Opacity(
                   opacity: 0.5,
                   child: const CustomPaint(
@@ -120,23 +107,22 @@ class _CaveScaffoldState extends State<CaveScaffold>
   }
 
   Widget _header(BuildContext context) {
-    final accent = widget.accent;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppTheme.spaceMD,
         vertical: AppTheme.spaceSM,
       ),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.4),
-        border: Border(
-          bottom: BorderSide(color: accent.withValues(alpha: 0.35), width: 1),
+        color: AppColors.hudPanel.withValues(alpha: 0.92),
+        border: const Border(
+          bottom: BorderSide(color: AppColors.outline, width: 1),
         ),
       ),
       child: Row(
         children: [
           if (widget.showBack) ...[
             Material(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: AppColors.panelBox,
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 onTap: () => Navigator.maybePop(context),
@@ -162,21 +148,10 @@ class _CaveScaffoldState extends State<CaveScaffold>
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  accent.withValues(alpha: 0.30),
-                  accent.withValues(alpha: 0.10),
-                ],
-              ),
-              border: Border.all(color: accent.withValues(alpha: 0.6)),
-              boxShadow: [
-                BoxShadow(color: accent.withValues(alpha: 0.30), blurRadius: 12),
-              ],
+              borderRadius: BorderRadius.circular(AppTheme.radiusChip + 2),
+              color: AppColors.panelBox,
             ),
-            child: Icon(widget.icon, color: accent, size: 22),
+            child: Icon(widget.icon, color: AppColors.steelLight, size: 22),
           ),
           const SizedBox(width: AppTheme.spaceMD),
           Expanded(
@@ -190,7 +165,6 @@ class _CaveScaffoldState extends State<CaveScaffold>
                   overflow: TextOverflow.ellipsis,
                   style: AppTheme.screenTitle.copyWith(
                     fontSize: 21,
-                    letterSpacing: 1.2,
                     height: 1.1,
                   ),
                 ),
@@ -213,7 +187,8 @@ class _CaveScaffoldState extends State<CaveScaffold>
   }
 }
 
-/// Cam görünümlü, vurgu renginde ince kenarlıklı panel.
+/// Düz taş panel. Kenarlık yalnızca `accent` kor turuncusu (seçili/öne çıkan) ise renklenir.
+/// `glow` geriye dönük uyumluluk için duruyor; parlama çizilmez.
 class GlassPanel extends StatelessWidget {
   final Widget child;
   final Color accent;
@@ -237,26 +212,17 @@ class GlassPanel extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: radius,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.lerp(const Color(0xFF23262D), accent, 0.10)!
-                .withValues(alpha: 0.92),
-            const Color(0xFF15171B).withValues(alpha: 0.94),
-          ],
+        color: AppColors.shopPanel,
+        border: Border.all(
+          color: accent == AppColors.lavaOrange
+              ? AppColors.lavaOrange
+              : AppColors.outline,
         ),
-        border: Border.all(color: accent.withValues(alpha: 0.38)),
       ),
       child: child,
     );
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: glow
-            ? [BoxShadow(color: accent.withValues(alpha: 0.22), blurRadius: 18)]
-            : null,
-      ),
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius),
       child: Material(
         color: Colors.transparent,
         borderRadius: radius,
@@ -291,11 +257,8 @@ class SectionLabel extends StatelessWidget {
             width: 3,
             height: 14,
             decoration: BoxDecoration(
-              color: accent,
+              color: AppColors.lavaOrange,
               borderRadius: BorderRadius.circular(2),
-              boxShadow: [
-                BoxShadow(color: accent.withValues(alpha: 0.7), blurRadius: 6),
-              ],
             ),
           ),
           const SizedBox(width: 8),
@@ -304,8 +267,7 @@ class SectionLabel extends StatelessWidget {
               text.toUpperCase(),
               style: AppTheme.label.copyWith(
                 color: AppColors.primaryText,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.4,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -329,9 +291,8 @@ class StatBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.6)),
+        color: AppColors.panelBox,
+        borderRadius: BorderRadius.circular(AppTheme.radiusChip),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -344,7 +305,7 @@ class StatBadge extends StatelessWidget {
             text,
             style: AppTheme.label.copyWith(
               color: color,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               fontSize: 11,
               letterSpacing: 0.6,
             ),
@@ -355,7 +316,7 @@ class StatBadge extends StatelessWidget {
   }
 }
 
-/// Büyük, parlayan ana eylem butonu (alt çubuklar için).
+/// Büyük, düz renkli ana eylem butonu (alt çubuklar için).
 class GlowButton extends StatelessWidget {
   final String label;
   final IconData? icon;
@@ -376,21 +337,9 @@ class GlowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool enabled = onPressed != null;
     final radius = BorderRadius.circular(AppTheme.radiusDialog);
-    final Color top = Color.lerp(color, Colors.white, 0.25)!;
-    final Color bottom = Color.lerp(color, Colors.black, 0.3)!;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: enabled
-            ? [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.45),
-                  blurRadius: 20,
-                  spreadRadius: -3,
-                ),
-              ]
-            : null,
-      ),
+    final Color edge = Color.lerp(color, Colors.black, 0.3)!;
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius),
       child: Material(
         color: Colors.transparent,
         borderRadius: radius,
@@ -400,18 +349,10 @@ class GlowButton extends StatelessWidget {
           child: Ink(
             decoration: BoxDecoration(
               borderRadius: radius,
-              gradient: enabled
-                  ? LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [top, color, bottom],
-                      stops: const [0.0, 0.45, 1.0],
-                    )
-                  : null,
-              color: enabled ? null : AppColors.panelBox,
+              color: enabled ? color : AppColors.panelBox,
               border: Border.all(
-                color: enabled ? top : AppColors.outline,
-                width: 1.2,
+                color: enabled ? edge : AppColors.outline,
+                width: 1,
               ),
             ),
             child: Container(

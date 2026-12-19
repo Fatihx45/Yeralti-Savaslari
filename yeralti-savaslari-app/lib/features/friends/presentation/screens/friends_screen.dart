@@ -39,7 +39,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF101030),
+      backgroundColor: AppColors.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -64,12 +64,12 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                   width: 58,
                   height: 58,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E1E48),
+                    color: AppColors.shopPanel,
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.goldText, width: 2),
                   ),
                   child: Center(
-                    child: Text(skin.iconEmoji, style: const TextStyle(fontSize: 28)),
+                    child: Icon(Icons.person_rounded, size: 28, color: skin.shirtColor),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -81,7 +81,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                         children: [
                           Text(
                             friend.name,
-                            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                            style: const TextStyle(color: AppColors.primaryText, fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -158,7 +158,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFF181840),
+          color: AppColors.hudPanel,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: color.withValues(alpha: 0.3)),
         ),
@@ -194,16 +194,16 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
+                    icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.primaryText, size: 20),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 6),
                   const Icon(Icons.people_alt, color: AppColors.lavaOrange, size: 22),
                   const SizedBox(width: 8),
                   const Text(
-                    'SOSYAL & ARKADAŞLAR',
+                    'Sosyal & arkadaşlar',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.primaryText,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.1,
@@ -229,7 +229,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                           onTap: () {
                             Clipboard.setData(ClipboardData(text: player.playerTag));
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Oyuncu etiketiniz panoya kopyalandı!')),
+                              const SnackBar(content: Text('Oyuncu etiketiniz panoya kopyalandı')),
                             );
                           },
                           child: const Icon(Icons.copy, size: 13, color: Colors.white70),
@@ -252,9 +252,9 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 unselectedLabelColor: Colors.white60,
                 labelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                 tabs: [
-                  Tab(text: 'ARKADAŞLAR (${player.friends.length})'),
-                  const Tab(text: 'ARA / EKLE'),
-                  Tab(text: 'İSTEKLER (${player.friendRequests.length})'),
+                  Tab(text: 'Arkadaşlar (${player.friends.length})'),
+                  const Tab(text: 'Ara / ekle'),
+                  Tab(text: 'İstekler (${player.friendRequests.length})'),
                 ],
               ),
             ),
@@ -298,7 +298,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
             ),
             const SizedBox(height: 6),
             const Text(
-              'Diğer madencileri ekleyerek birlikte kazı yapın!',
+              'Diğer madencileri ekleyerek birlikte kazı yapın',
               style: TextStyle(color: Colors.white38, fontSize: 12),
             ),
             const SizedBox(height: 16),
@@ -332,7 +332,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
             border: Border.all(
               color: friend.status == FriendStatus.online
                   ? AppColors.neonGreen.withValues(alpha: 0.6)
-                  : const Color(0xFF242456),
+                  : AppColors.panelBox,
               width: friend.status == FriendStatus.online ? 1.5 : 1.0,
             ),
           ),
@@ -346,12 +346,12 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0C0C24),
+                    color: AppColors.background,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: AppColors.goldText.withValues(alpha: 0.4)),
                   ),
                   child: Center(
-                    child: Text(skin.iconEmoji, style: const TextStyle(fontSize: 22)),
+                    child: Icon(Icons.person_rounded, size: 22, color: skin.shirtColor),
                   ),
                 ),
               ),
@@ -368,7 +368,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                         children: [
                           Text(
                             friend.name,
-                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                            style: const TextStyle(color: AppColors.primaryText, fontSize: 13, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -395,19 +395,19 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                   onPressed: () {
                     notifier.claimFriendGift(friend.uid);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${friend.name}\'ın hediyesi alındı!')),
+                      SnackBar(content: Text('${friend.name}\'ın hediyesi alındı')),
                     );
                   },
                 )
               // Hediye Gönder Butonu
               else if (!friend.giftSentToday)
                 IconButton(
-                  tooltip: 'Hediye Gönder (⚡ +15 Enerji)',
+                  tooltip: 'Hediye Gönder (+15 Enerji)',
                   icon: const Icon(Icons.send_rounded, color: AppColors.goldText, size: 20),
                   onPressed: () {
                     notifier.sendFriendGift(friend.uid);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${friend.name}\'a hediye gönderildi!')),
+                      SnackBar(content: Text('${friend.name}\'a hediye gönderildi')),
                     );
                   },
                 ),
@@ -415,7 +415,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               // Odaya Çağır Butonu
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E1442),
+                  backgroundColor: AppColors.shopPanel,
                   foregroundColor: AppColors.goldText,
                   side: const BorderSide(color: AppColors.goldText, width: 1),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -427,7 +427,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                     MaterialPageRoute(builder: (c) => const CreateRoomScreen()),
                   );
                 },
-                child: const Text('DAVET ET', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                child: const Text('Davet et', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -447,7 +447,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFF141436),
+            color: AppColors.hudPanel,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.outline),
           ),
@@ -458,7 +458,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               Expanded(
                 child: TextField(
                   controller: _searchController,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: const TextStyle(color: AppColors.primaryText, fontSize: 13),
                   decoration: const InputDecoration(
                     hintText: 'Oyuncu Adı veya #Etiket yazın...',
                     hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
@@ -480,12 +480,12 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                     if (success) {
                       _searchController.clear();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('$text oyuncusuna istek gönderildi!')),
+                        SnackBar(content: Text('$text oyuncusuna istek gönderildi')),
                       );
                     }
                   }
                 },
-                child: const Text('EKLE', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                child: const Text('Ekle', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
               ),
             ],
           ),
@@ -530,17 +530,17 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
           child: Row(
             children: [
               const CircleAvatar(
-                backgroundColor: Color(0xFF1E1E46),
-                child: Text('⛏️', style: TextStyle(fontSize: 18)),
+                backgroundColor: AppColors.shopPanel,
+                child: Icon(Icons.hardware_rounded, size: 18, color: AppColors.steelLight),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(req, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                    Text(req, style: const TextStyle(color: AppColors.primaryText, fontSize: 13, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 2),
-                    const Text('Sana arkadaşlık isteği gönderdi!', style: TextStyle(color: Colors.white54, fontSize: 10.5)),
+                    const Text('Sana arkadaşlık isteği gönderdi', style: TextStyle(color: Colors.white54, fontSize: 10.5)),
                   ],
                 ),
               ),
@@ -549,7 +549,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 onPressed: () {
                   notifier.acceptFriendRequest(req);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('$req arkadaş olarak eklendi!')),
+                    SnackBar(content: Text('$req arkadaş olarak eklendi')),
                   );
                 },
               ),

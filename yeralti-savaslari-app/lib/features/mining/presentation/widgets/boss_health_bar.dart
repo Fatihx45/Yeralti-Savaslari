@@ -35,13 +35,6 @@ class BossHealthBar extends ConsumerWidget {
         color: const Color(0xFF1E0505).withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.badgeRed, width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.badgeRed.withValues(alpha: 0.4),
-            blurRadius: 12,
-            spreadRadius: 1,
-          ),
-        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -54,12 +47,11 @@ class BossHealthBar extends ConsumerWidget {
                   Icon(Icons.whatshot_rounded, color: AppColors.badgeRed, size: 16),
                   SizedBox(width: 6),
                   Text(
-                    'TİTAN BOSS ÇEKİRDEĞİ',
+                    'Titan boss çekirdeği',
                     style: TextStyle(
                       color: AppColors.badgeRed,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
                     ),
                   ),
                 ],
@@ -67,7 +59,7 @@ class BossHealthBar extends ConsumerWidget {
               Text(
                 '${bossTile.currentHp} / ${bossTile.maxHp} HP',
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: AppColors.primaryText,
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                 ),

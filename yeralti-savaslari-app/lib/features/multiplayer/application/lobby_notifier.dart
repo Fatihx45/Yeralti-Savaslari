@@ -69,15 +69,16 @@ class LobbyNotifier extends StateNotifier<LobbyState> {
     final List<RemotePlayerModel> mockTeammates = [];
     final int initialTeammatesCount = maxPlayers - 1;
     final teammateNames = [
-      'KayaKıran',
-      'AltınAvcısı',
-      'ElmasKralı',
-      'DemirYumruk',
-      'TitanUsta',
-      'KazmaUstası',
-      'LavKorsanı',
-      'DerinGezgin',
-      'Yıldırım',
+      'mert.k',
+      'madenci_61',
+      'kaya47',
+      'Deniz_D',
+      'ferhat1907',
+      'koray.maden',
+      'ElifK',
+      'tunc_34',
+      'Burak.T',
+      'selim_ozt',
     ];
 
     for (int i = 0; i < initialTeammatesCount; i++) {

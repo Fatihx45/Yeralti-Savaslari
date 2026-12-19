@@ -88,14 +88,14 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
     });
 
     final bool found = matchState.status == MatchmakingStatus.starting;
-    final Color stateColor = found ? AppColors.neonGreen : AppColors.cyanText;
+    final Color stateColor = found ? AppColors.neonGreen : AppColors.lavaOrange;
 
     return CaveScaffold(
       showBack: false,
-      title: isEn ? 'GLOBAL MATCHMAKING' : 'KÜRESEL EŞLEŞME',
+      title: isEn ? 'Global matchmaking' : 'Küresel eşleşme',
       subtitle: isEn ? 'Battle royale arena' : 'Battle Royale arenası',
       icon: Icons.travel_explore_rounded,
-      accent: AppColors.cyanText,
+      accent: AppColors.lavaOrange,
       actions: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -114,7 +114,7 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
                 _formatElapsed(matchState.elapsedSeconds),
                 style: AppTheme.body.copyWith(
                   color: AppColors.goldText,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -154,9 +154,6 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
                                       : Icons.public_rounded,
                                   size: 40,
                                   color: stateColor,
-                                  shadows: [
-                                    Shadow(color: stateColor, blurRadius: 14),
-                                  ],
                                 ),
                               ),
                             ),
@@ -186,10 +183,9 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
                           ),
                         ),
                         Text(
-                          isEn ? 'PLAYERS' : 'OYUNCU',
+                          isEn ? 'Players' : 'Oyuncu',
                           style: AppTheme.label.copyWith(
                             color: AppColors.secondaryText,
-                            letterSpacing: 1.6,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -233,8 +229,8 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
                                 height: 36,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: c.withValues(alpha: 0.16),
-                                  border: Border.all(color: c),
+                                  color: AppColors.panelBox,
+                                  border: Border.all(color: AppColors.outline),
                                 ),
                                 child: hasPlayer
                                     ? Center(
@@ -275,7 +271,7 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
                               ),
                               if (hasPlayer) ...[
                                 StatBadge(player!.countryCode,
-                                    color: AppColors.cyanText),
+                                    color: AppColors.lavaOrange),
                                 const SizedBox(width: AppTheme.spaceSM),
                                 const Icon(Icons.check_circle_rounded,
                                     size: 20, color: AppColors.neonGreen),

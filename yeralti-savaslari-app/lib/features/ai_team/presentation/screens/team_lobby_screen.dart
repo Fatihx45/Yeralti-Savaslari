@@ -33,37 +33,37 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
     final bool isEn = lang == 'en';
 
     return CaveScaffold(
-      title: isEn ? 'TEAM DIG LOBBY' : 'EKİP KAZISI LOBİSİ',
+      title: isEn ? 'Team dig lobby' : 'Ekip kazısı lobisi',
       subtitle: isEn
           ? '1-10 player team dig'
           : '1-10 kişilik ekip kazısı',
       icon: Icons.groups_rounded,
-      accent: AppColors.neonGreen,
+      accent: AppColors.lavaOrange,
       body: ListView(
         padding: const EdgeInsets.all(AppTheme.spaceLG),
         children: [
           // A. Ekip büyüklüğü
           GlassPanel(
-            accent: AppColors.neonGreen,
+            accent: AppColors.lavaOrange,
             glow: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SectionLabel(
                   AppStrings.tr('team_capacity', lang: lang),
-                  accent: AppColors.neonGreen,
+                  accent: AppColors.lavaOrange,
                   trailing: Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                     decoration: BoxDecoration(
-                      color: AppColors.neonGreen.withValues(alpha: 0.18),
+                      color: AppColors.panelBox,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.neonGreen),
+                      border: Border.all(color: AppColors.outline),
                     ),
                     child: Text(
                       '$_selectedTeamSize',
                       style: AppTheme.screenTitle.copyWith(
-                        color: AppColors.neonGreen,
+                        color: AppColors.lavaOrange,
                         fontSize: 20,
                       ),
                     ),
@@ -72,10 +72,10 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
                 SliderTheme(
                   data: SliderTheme.of(context).copyWith(
                     trackHeight: 6,
-                    activeTrackColor: AppColors.neonGreen,
-                    inactiveTrackColor: const Color(0xFF1C2A20),
+                    activeTrackColor: AppColors.lavaOrange,
+                    inactiveTrackColor: AppColors.panelBox,
                     thumbColor: Colors.white,
-                    overlayColor: AppColors.neonGreen.withValues(alpha: 0.2),
+                    overlayColor: AppColors.lavaOrange.withValues(alpha: 0.2),
                     activeTickMarkColor: Colors.transparent,
                     inactiveTickMarkColor: Colors.transparent,
                   ),
@@ -103,7 +103,7 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
                       Icons.person_rounded,
                       size: 18,
                       color: on
-                          ? (i == 0 ? AppColors.goldText : AppColors.neonGreen)
+                          ? (i == 0 ? AppColors.goldText : AppColors.lavaOrange)
                           : AppColors.outline,
                     );
                   }),
@@ -111,8 +111,8 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
                 const SizedBox(height: 6),
                 Text(
                   isEn
-                      ? '1 Player (You) + ${_selectedTeamSize - 1} AI Miner Bots'
-                      : '1 Oyuncu (Sen) + ${_selectedTeamSize - 1} Sistem Madenci Botu',
+                      ? '1 Player (You) + ${_selectedTeamSize - 1} bot miners'
+                      : '1 Oyuncu (Sen) + ${_selectedTeamSize - 1} bot madenci',
                   style: AppTheme.label.copyWith(color: AppColors.secondaryText),
                 ),
               ],
@@ -130,8 +130,8 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
                   height: 46,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.goldText.withValues(alpha: 0.15),
-                    border: Border.all(color: AppColors.goldText),
+                    color: AppColors.panelBox,
+                    border: Border.all(color: AppColors.outline),
                   ),
                   child: const Icon(Icons.military_tech_rounded,
                       color: AppColors.goldText, size: 26),
@@ -164,7 +164,7 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
           // C. Lobideki madenciler
           SectionLabel(
             AppStrings.tr('lobby_miners_ready', lang: lang),
-            accent: AppColors.cyanText,
+            accent: AppColors.lavaOrange,
             trailing: Material(
               color: Colors.transparent,
               child: InkWell(
@@ -174,21 +174,21 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.cyanText.withValues(alpha: 0.12),
+                    color: AppColors.panelBox,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cyanText),
+                    border: Border.all(color: AppColors.outline),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.person_add_rounded,
-                          size: 15, color: AppColors.cyanText),
+                          size: 15, color: AppColors.lavaOrange),
                       const SizedBox(width: 5),
                       Text(
                         AppStrings.tr('invite_friend_id', lang: lang),
                         style: AppTheme.label.copyWith(
-                          color: AppColors.cyanText,
-                          fontWeight: FontWeight.w800,
+                          color: AppColors.lavaOrange,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
@@ -214,7 +214,7 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
               icon: isFriend
                   ? Icons.person_rounded
                   : _specialtyIcon(bot.specialty),
-              color: isFriend ? AppColors.cyanText : bot.color,
+              color: isFriend ? AppColors.lavaOrange : bot.color,
               specialty: isFriend
                   ? (isEn ? 'Invited Friend' : 'Davet Edilen Arkadaş')
                   : _getSpecialtyTitle(bot.specialty, isEn),
@@ -232,20 +232,20 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
                   color: Colors.black.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: AppColors.cyanText.withValues(alpha: 0.45),
+                    color: AppColors.lavaOrange.withValues(alpha: 0.45),
                   ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Icon(Icons.add_circle_outline_rounded,
-                        color: AppColors.cyanText, size: 18),
+                        color: AppColors.lavaOrange, size: 18),
                     const SizedBox(width: 6),
                     Text(
                       AppStrings.tr('invite_to_slot', lang: lang),
                       style: AppTheme.label.copyWith(
-                        color: AppColors.cyanText,
-                        fontWeight: FontWeight.w800,
+                        color: AppColors.lavaOrange,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -269,8 +269,8 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
           child: GlowButton(
             icon: Icons.play_arrow_rounded,
             label: isEn
-                ? 'START $_selectedTeamSize-PLAYER TEAM DIG'
-                : '$_selectedTeamSize KİŞİLİK EKİP KAZISINI BAŞLAT',
+                ? 'Start $_selectedTeamSize-player team dig'
+                : '$_selectedTeamSize kişilik ekip kazısını başlat',
             onPressed: () {
               ref.read(aiTeamNotifierProvider.notifier).startSimulation();
               ref
@@ -306,12 +306,9 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.18),
+                color: AppColors.panelBox,
                 shape: BoxShape.circle,
-                border: Border.all(color: color, width: 1.6),
-                boxShadow: [
-                  BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 10),
-                ],
+                border: Border.all(color: AppColors.outline, width: 1.6),
               ),
               child: Center(
                 child: Icon(icon, size: 22, color: color),
@@ -328,7 +325,7 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: AppTheme.body.copyWith(
                       color: isUser ? AppColors.goldText : AppColors.primaryText,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
@@ -339,8 +336,8 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
                 ],
               ),
             ),
-            StatBadge(tx(isEn, 'HAZIR', 'READY'),
-                color: AppColors.neonGreen, icon: Icons.check_circle_rounded),
+            StatBadge(tx(isEn, 'Hazır', 'Ready'),
+                color: AppColors.lavaOrange, icon: Icons.check_circle_rounded),
           ],
         ),
       ),

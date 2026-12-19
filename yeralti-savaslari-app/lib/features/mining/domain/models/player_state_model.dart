@@ -3,52 +3,14 @@ import 'tool_model.dart';
 import 'weapon_model.dart';
 import '../../../friends/domain/models/friend_model.dart';
 
-List<FriendModel> defaultFriendsList() => const [
-  FriendModel(
-    uid: 'friend_1',
-    name: 'KayaKıran',
-    playerTag: '#1042',
-    stage: 45,
-    trophies: 420,
-    equippedSkinId: 'skin_cyber_digger',
-    status: FriendStatus.online,
-    hasGiftAvailable: true,
-    enemiesKilled: 14,
-  ),
-  FriendModel(
-    uid: 'friend_2',
-    name: 'AltınAvcısı',
-    playerTag: '#2093',
-    stage: 112,
-    trophies: 890,
-    equippedSkinId: 'skin_lava_lord',
-    status: FriendStatus.inMining,
-    hasGiftAvailable: false,
-    enemiesKilled: 38,
-  ),
-  FriendModel(
-    uid: 'friend_3',
-    name: 'ElmasKralı',
-    playerTag: '#7741',
-    stage: 260,
-    trophies: 1650,
-    equippedSkinId: 'skin_emerald_king',
-    status: FriendStatus.inBattleRoyale,
-    hasGiftAvailable: true,
-    enemiesKilled: 85,
-  ),
-  FriendModel(
-    uid: 'friend_4',
-    name: 'DemirYumruk',
-    playerTag: '#8812',
-    stage: 18,
-    trophies: 180,
-    equippedSkinId: 'skin_miner_default',
-    status: FriendStatus.offline,
-    hasGiftAvailable: false,
-    enemiesKilled: 5,
-  ),
-];
+/// Eski sürümlerin kaydettiği örnek (sahte) arkadaşların kimlikleri.
+/// Yüklenirken listeden atılır.
+const Set<String> _legacySeedFriendUids = {
+  'friend_1',
+  'friend_2',
+  'friend_3',
+  'friend_4',
+};
 
 class PlayerStateModel {
   final String playerName;
@@ -502,7 +464,10 @@ class PlayerStateModel {
     if (json['friends'] != null && json['friends'] is List) {
       for (final item in json['friends']) {
         try {
-          loadedFriendsList.add(FriendModel.fromJson(item as Map<String, dynamic>));
+          final friend = FriendModel.fromJson(item as Map<String, dynamic>);
+          if (!_legacySeedFriendUids.contains(friend.uid)) {
+            loadedFriendsList.add(friend);
+          }
         } catch (_) {}
       }
     }
@@ -510,6 +475,7 @@ class PlayerStateModel {
     final List<String> loadedRequests = [];
     if (json['friendRequests'] != null && json['friendRequests'] is List) {
       for (final item in json['friendRequests']) {
+        if (item.toString() == 'MadenAvcısı #9901') continue; // eski örnek istek
         loadedRequests.add(item.toString());
       }
     }
@@ -518,8 +484,8 @@ class PlayerStateModel {
       playerName: json['playerName'] as String? ?? 'Madenci Usta',
       playerTag: json['playerTag'] as String? ?? '#5839',
       trophies: json['trophies'] as int? ?? 240,
-      friends: loadedFriendsList.isNotEmpty ? loadedFriendsList : defaultFriendsList(),
-      friendRequests: loadedRequests.isNotEmpty ? loadedRequests : const ['MadenAvcısı #9901'],
+      friends: loadedFriendsList,
+      friendRequests: loadedRequests,
       gold: json['gold'] as int? ?? 997,
       gems: json['gems'] as int? ?? 24,
       hp: json['hp'] as int? ?? 100,

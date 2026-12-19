@@ -175,7 +175,7 @@ class DailyRewardDialog extends ConsumerWidget {
 
     return ForgeDialog(
       accentColor: AppColors.goldText,
-      title: isEn ? 'DAILY REWARDS' : 'GÜNLÜK GİRİŞ ÖDÜLÜ',
+      title: isEn ? 'Daily rewards' : 'Günlük giriş ödülü',
       icon: Icons.calendar_month_rounded,
       maxWidth: 520,
       content: Column(
@@ -189,11 +189,10 @@ class DailyRewardDialog extends ConsumerWidget {
                   size: 18, color: AppColors.lavaGlow),
               const SizedBox(width: 6),
               Text(
-                isEn ? 'LOGIN STREAK' : 'GİRİŞ SERİSİ',
+                isEn ? 'Login streak' : 'Giriş serisi',
                 style: AppTheme.label.copyWith(
                   color: AppColors.primaryText,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const Spacer(),
@@ -201,7 +200,7 @@ class DailyRewardDialog extends ConsumerWidget {
                 '${doneDays.clamp(0, 7)} / 7',
                 style: AppTheme.label.copyWith(
                   color: AppColors.goldText,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -217,14 +216,6 @@ class DailyRewardDialog extends ConsumerWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(4),
                     color: on ? AppColors.goldText : AppColors.outline,
-                    boxShadow: on
-                        ? [
-                            BoxShadow(
-                              color: AppColors.goldText.withValues(alpha: 0.6),
-                              blurRadius: 6,
-                            ),
-                          ]
-                        : null,
                   ),
                 ),
               );
@@ -322,7 +313,7 @@ class DailyRewardDialog extends ConsumerWidget {
           ),
         if (rewardState.canClaimToday)
           GlowButton(
-            label: isEn ? 'CLAIM' : 'ÖDÜLÜ AL',
+            label: isEn ? 'Claim' : 'Ödülü al',
             icon: Icons.card_giftcard_rounded,
             minHeight: 44,
             onPressed: () async {
@@ -368,40 +359,23 @@ class DailyRewardDialog extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: today
-                ? [
-                    AppColors.lavaOrange.withValues(alpha: 0.30),
-                    const Color(0xFF1A1512),
-                  ]
-                : [const Color(0xFF23262D), const Color(0xFF16181C)],
-          ),
+          color: today ? AppColors.panelBox : AppColors.shopPanel,
           border: Border.all(
             color: today
                 ? AppColors.lavaOrange
                 : (done ? AppColors.neonGreen.withValues(alpha: 0.5) : AppColors.outline),
             width: today ? 2 : 1,
           ),
-          boxShadow: today
-              ? [
-                  BoxShadow(
-                    color: AppColors.lavaOrange.withValues(alpha: 0.45),
-                    blurRadius: 16,
-                  ),
-                ]
-              : null,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              isEn ? 'DAY ${item.day}' : 'GÜN ${item.day}',
+              isEn ? 'Day ${item.day}' : 'Gün ${item.day}',
               style: AppTheme.label.copyWith(
                 color: today ? AppColors.lavaGlow : AppColors.secondaryText,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: 0.8,
               ),
             ),
@@ -437,7 +411,7 @@ class DailyRewardDialog extends ConsumerWidget {
             ),
             if (today) ...[
               const SizedBox(height: 6),
-              StatBadge(isEn ? 'TODAY' : 'BUGÜN', color: AppColors.lavaGlow),
+              StatBadge(isEn ? 'Today' : 'Bugün', color: AppColors.lavaGlow),
             ],
           ],
         ),
@@ -457,24 +431,11 @@ class DailyRewardDialog extends ConsumerWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              c.withValues(alpha: today ? 0.38 : 0.22),
-              const Color(0xFF16121C),
-            ],
-          ),
+          color: AppColors.shopPanel,
           border: Border.all(
             color: today ? AppColors.lavaOrange : c.withValues(alpha: 0.7),
             width: today ? 2 : 1.2,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: (today ? AppColors.lavaOrange : c).withValues(alpha: 0.35),
-              blurRadius: 18,
-            ),
-          ],
         ),
         child: Row(
           children: [
@@ -483,8 +444,8 @@ class DailyRewardDialog extends ConsumerWidget {
               height: 56,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                color: c.withValues(alpha: 0.2),
-                border: Border.all(color: c),
+                color: AppColors.panelBox,
+                border: Border.all(color: AppColors.outline),
               ),
               child: Icon(
                 done ? Icons.check_rounded : Icons.inventory_2_rounded,
@@ -498,10 +459,10 @@ class DailyRewardDialog extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isEn ? 'DAY 7 · GRAND REWARD' : 'GÜN 7 · BÜYÜK ÖDÜL',
+                    isEn ? 'Day 7 · grand reward' : 'Gün 7 · büyük ödül',
                     style: AppTheme.label.copyWith(
                       color: c,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 0.8,
                     ),
                   ),
@@ -517,7 +478,7 @@ class DailyRewardDialog extends ConsumerWidget {
                       Text('${item.gold}',
                           style: AppTheme.label.copyWith(
                               color: AppColors.goldText,
-                              fontWeight: FontWeight.w800)),
+                              fontWeight: FontWeight.w700)),
                       const SizedBox(width: 10),
                       const Icon(Icons.diamond_rounded,
                           size: 14, color: AppColors.cyanText),
@@ -525,13 +486,13 @@ class DailyRewardDialog extends ConsumerWidget {
                       Text('${item.gems}',
                           style: AppTheme.label.copyWith(
                               color: AppColors.cyanText,
-                              fontWeight: FontWeight.w800)),
+                              fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ],
               ),
             ),
-            if (today) StatBadge(isEn ? 'TODAY' : 'BUGÜN', color: AppColors.lavaGlow),
+            if (today) StatBadge(isEn ? 'Today' : 'Bugün', color: AppColors.lavaGlow),
           ],
         ),
       ),

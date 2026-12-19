@@ -22,9 +22,9 @@ class LobbyScreen extends ConsumerWidget {
 
     if (room == null) {
       return CaveScaffold(
-        title: tx(en, 'BEKLEME ODASI', 'WAITING ROOM'),
+        title: tx(en, 'Bekleme odası', 'Waiting room'),
         icon: Icons.meeting_room_rounded,
-        accent: AppColors.cyanText,
+        accent: AppColors.lavaOrange,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -33,9 +33,9 @@ class LobbyScreen extends ConsumerWidget {
                   style: AppTheme.body.copyWith(color: AppColors.primaryText)),
               const SizedBox(height: 16),
               GlowButton(
-                label: tx(en, 'GERİ DÖN', 'GO BACK'),
+                label: tx(en, 'Geri dön', 'Go back'),
                 icon: Icons.arrow_back_rounded,
-                color: AppColors.cyanText,
+                color: AppColors.lavaOrange,
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -51,10 +51,10 @@ class LobbyScreen extends ConsumerWidget {
     );
 
     return CaveScaffold(
-      title: tx(en, 'BEKLEME ODASI', 'WAITING ROOM'),
+      title: tx(en, 'Bekleme odası', 'Waiting room'),
       subtitle: '${room.players.length} / ${room.maxPlayers} ${tx(en, 'oyuncu', 'players')}',
       icon: Icons.meeting_room_rounded,
-      accent: AppColors.cyanText,
+      accent: AppColors.lavaOrange,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -72,10 +72,9 @@ class LobbyScreen extends ConsumerWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(tx(en, 'ODA KODU', 'ROOM CODE'),
+                          Text(tx(en, 'Oda kodu', 'Room code'),
                               style: AppTheme.label.copyWith(
                                   color: AppColors.secondaryText,
-                                  letterSpacing: 1.2,
                                   fontWeight: FontWeight.w700)),
                           Text(
                             room.roomId,
@@ -102,7 +101,7 @@ class LobbyScreen extends ConsumerWidget {
                           );
                         },
                         icon: const Icon(Icons.copy_rounded, size: 16),
-                        label: Text(tx(en, 'KOPYALA', 'COPY')),
+                        label: Text(tx(en, 'Kopyala', 'Copy')),
                       ),
                     ],
                   ),
@@ -110,20 +109,20 @@ class LobbyScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.cyanText,
-                    side: const BorderSide(color: AppColors.cyanText),
+                    foregroundColor: AppColors.lavaOrange,
+                    side: const BorderSide(color: AppColors.lavaOrange),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => FriendInviteDialog.show(context),
                   icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                  label: Text(tx(en, 'ARKADAŞ ÇAĞIR / ID İLE EKLE', 'INVITE FRIEND / ADD BY ID')),
+                  label: Text(tx(en, 'Arkadaş çağır / ID ile ekle', 'Invite friend / add by ID')),
                 ),
                 const SizedBox(height: 16),
                 SectionLabel(
-                  tx(en, 'KATILAN MADENCİLER', 'MINERS JOINED'),
-                  accent: AppColors.cyanText,
+                  tx(en, 'Katılan madenciler', 'Miners joined'),
+                  accent: AppColors.lavaOrange,
                   trailing: StatBadge(
                     '${room.players.length} / ${room.maxPlayers}',
                     color: AppColors.neonGreen,
@@ -159,14 +158,14 @@ class LobbyScreen extends ConsumerWidget {
                                 ? Icons.check_circle_rounded
                                 : Icons.radio_button_unchecked_rounded,
                             size: 18),
-                        label: Text(myPlayer.isReady ? tx(en, 'HAZIRSIN', 'READY') : tx(en, 'HAZIR DEĞİL', 'NOT READY')),
+                        label: Text(myPlayer.isReady ? tx(en, 'Hazırsın', 'Ready') : tx(en, 'Hazır değil', 'Not ready')),
                       ),
                     ),
                     if (isHost) ...[
                       const SizedBox(width: 12),
                       Expanded(
                         child: GlowButton(
-                          label: tx(en, 'KAZIYA BAŞLA', 'START DIG'),
+                          label: tx(en, 'Kazıya başla', 'Start dig'),
                           icon: Icons.play_arrow_rounded,
                           color: AppColors.neonGreen,
                           onPressed: () {
@@ -197,9 +196,9 @@ class LobbyScreen extends ConsumerWidget {
 
   Widget _buildPlayerLobbyCard(RemotePlayerModel player, {required bool isCurrent, required bool en}) {
     const List<Color> playerColors = [
-      AppColors.cyanText,
-      Color(0xFFFF4081),
-      Color(0xFF76FF03),
+      AppColors.lavaOrange,
+      AppColors.badgeRed,
+      AppColors.neonGreen,
       AppColors.goldText,
       AppColors.rarePurple,
       AppColors.lavaGlow,
@@ -227,7 +226,7 @@ class LobbyScreen extends ConsumerWidget {
                     ? player.displayName[0].toUpperCase()
                     : 'M',
                 style: AppTheme.label.copyWith(
-                    color: AppColors.onLava, fontWeight: FontWeight.w900, fontSize: 14),
+                    color: AppColors.onLava, fontWeight: FontWeight.w700, fontSize: 14),
               ),
             ),
             const SizedBox(width: 10),
@@ -241,7 +240,7 @@ class LobbyScreen extends ConsumerWidget {
                       style: AppTheme.label.copyWith(
                           color: AppColors.primaryText,
                           fontSize: 14,
-                          fontWeight: FontWeight.w800),
+                          fontWeight: FontWeight.w700),
                     ),
                   ),
                   if (player.isHost) ...[
@@ -258,7 +257,7 @@ class LobbyScreen extends ConsumerWidget {
               ),
             ),
             StatBadge(
-              player.isReady ? tx(en, 'HAZIR', 'READY') : tx(en, 'BEKLİYOR', 'WAITING'),
+              player.isReady ? tx(en, 'Hazır', 'Ready') : tx(en, 'Bekliyor', 'Waiting'),
               color: player.isReady ? AppColors.neonGreen : AppColors.badgeRed,
             ),
           ],

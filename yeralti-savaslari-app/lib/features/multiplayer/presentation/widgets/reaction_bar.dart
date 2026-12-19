@@ -15,7 +15,7 @@ class ReactionBar extends ConsumerWidget {
       decoration: BoxDecoration(
         color: AppColors.hudPanel.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF2A2A5E), width: 1),
+        border: Border.all(color: AppColors.outline, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

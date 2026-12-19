@@ -25,12 +25,11 @@ class CountdownOverlay extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'BATTLE ROYALE BAŞLIYOR',
+                'Battle Royale başlıyor',
                 style: TextStyle(
                   color: AppColors.goldText,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
                 ),
               ),
               const SizedBox(height: 14),
@@ -41,13 +40,6 @@ class CountdownOverlay extends ConsumerWidget {
                   shape: BoxShape.circle,
                   color: AppColors.shopPanel,
                   border: Border.all(color: AppColors.neonGreen, width: 3),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.neonGreen.withValues(alpha: 0.5),
-                      blurRadius: 20,
-                      spreadRadius: 4,
-                    ),
-                  ],
                 ),
                 child: Center(
                   child: Text(

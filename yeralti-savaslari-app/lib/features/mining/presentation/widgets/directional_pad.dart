@@ -180,11 +180,6 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
                   width: 2.0,
                 ),
                 boxShadow: [
-                  if (_currentDirection != null)
-                    BoxShadow(
-                      color: AppColors.lavaOrange.withValues(alpha: 0.25),
-                      blurRadius: 10,
-                    ),
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.5),
                     blurRadius: 6,
@@ -237,13 +232,9 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
                 height: _knobSize,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: _currentDirection != null
-                        ? const [AppColors.lavaOrange, AppColors.lavaDeep]
-                        : const [AppColors.panelBox, AppColors.hudPanel],
-                  ),
+                  color: _currentDirection != null
+                      ? AppColors.lavaOrange
+                      : AppColors.panelBox,
                   border: Border.all(
                     color: _currentDirection != null
                         ? AppColors.lavaGlow

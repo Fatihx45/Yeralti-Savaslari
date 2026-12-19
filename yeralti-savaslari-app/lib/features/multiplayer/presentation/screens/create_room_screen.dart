@@ -22,10 +22,10 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: AppColors.primaryText),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('EKİP KAZISI OLUŞTUR', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+        title: const Text('Ekip kazısı oluştur', style: TextStyle(color: AppColors.primaryText, fontSize: 16, fontWeight: FontWeight.bold)),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -48,7 +48,7 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                     SizedBox(width: 10),
                     Text(
                       'Oda Ayarları',
-                      style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: AppColors.primaryText, fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -67,8 +67,8 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           IconButton(
-                            style: IconButton.styleFrom(backgroundColor: const Color(0xFF1C1C44)),
-                            icon: const Icon(Icons.remove, color: Colors.white),
+                            style: IconButton.styleFrom(backgroundColor: AppColors.panelBox),
+                            icon: const Icon(Icons.remove, color: AppColors.primaryText),
                             onPressed: _playerCount > 1 ? () => setState(() => _playerCount--) : null,
                           ),
                           Container(
@@ -80,7 +80,7 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                               border: Border.all(color: AppColors.goldText, width: 2),
                             ),
                             child: Text(
-                              '$_playerCount OYUNCU',
+                              '$_playerCount oyuncu',
                               style: const TextStyle(
                                 color: AppColors.goldText,
                                 fontSize: 18,
@@ -89,8 +89,8 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                             ),
                           ),
                           IconButton(
-                            style: IconButton.styleFrom(backgroundColor: const Color(0xFF1C1C44)),
-                            icon: const Icon(Icons.add, color: Colors.white),
+                            style: IconButton.styleFrom(backgroundColor: AppColors.panelBox),
+                            icon: const Icon(Icons.add, color: AppColors.primaryText),
                             onPressed: _playerCount < 10 ? () => setState(() => _playerCount++) : null,
                           ),
                         ],
@@ -119,7 +119,7 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.info_outline, color: AppColors.cyanText, size: 18),
+                      const Icon(Icons.info_outline, color: AppColors.lavaOrange, size: 18),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -142,10 +142,10 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                   height: 48,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2E7D32),
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.lavaOrange,
+                      foregroundColor: AppColors.onLava,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      elevation: 6,
+                      elevation: 0,
                     ),
                     onPressed: () {
                       ref.read(lobbyNotifierProvider.notifier).createRoom(maxPlayers: _playerCount);
@@ -156,7 +156,7 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                     },
                     icon: const Icon(Icons.meeting_room, size: 20),
                     label: const Text(
-                      'ODAYI OLUŞTUR VE LOBİYE GEÇ',
+                      'Odayı oluştur ve lobiye geç',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                     ),
                   ),

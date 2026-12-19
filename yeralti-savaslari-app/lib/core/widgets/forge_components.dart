@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// Ana eylem butonu: #FF6A1F -> #C73E0A dikey degrade, üstte 1 px açık çizgi,
-/// altta 3 px koyu kalınlık, basılınca 2 px aşağı iner.
+/// Ana eylem butonu: düz #FF6A1F, altta 3 px koyu kalınlık,
+/// basılınca 2 px aşağı iner.
 class ForgePrimaryButton extends StatefulWidget {
   final String label;
   final String? subtitle;
@@ -50,14 +50,7 @@ class _ForgePrimaryButtonState extends State<ForgePrimaryButton> {
         constraints: BoxConstraints(minHeight: widget.minHeight, minWidth: 48),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-          gradient: enabled
-              ? const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [AppColors.lavaOrange, AppColors.lavaDeep],
-                )
-              : null,
-          color: enabled ? null : AppColors.panelBox,
+          color: enabled ? AppColors.lavaOrange : AppColors.panelBox,
           border: Border.all(
             color: enabled ? AppColors.lavaDeep : AppColors.outline,
             width: 1,
@@ -68,11 +61,6 @@ class _ForgePrimaryButtonState extends State<ForgePrimaryButton> {
                     color: const Color(0xFF7A2104),
                     blurRadius: 0,
                     offset: Offset(0, bottomDepth),
-                  ),
-                  BoxShadow(
-                    color: AppColors.lavaOrange.withValues(alpha: 0.25),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
                   ),
                 ]
               : null,
@@ -264,7 +252,7 @@ class ForgeDangerButton extends StatelessWidget {
 }
 
 /// Standart kart: shopPanel, 1 px outline, köşe 10, parıltı yok.
-/// Seçiliyse: 2 px lavaOrange ve hafif lav parıltısı.
+/// Seçiliyse: 2 px lavaOrange kenarlık.
 class ForgeCard extends StatelessWidget {
   final Widget child;
   final bool selected;
@@ -284,24 +272,12 @@ class ForgeCard extends StatelessWidget {
     final content = Container(
       padding: padding,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF252830), Color(0xFF181A1F)],
-        ),
+        color: AppColors.shopPanel,
         borderRadius: BorderRadius.circular(AppTheme.radiusCard),
         border: Border.all(
           color: selected ? AppColors.lavaOrange : AppColors.outline,
           width: selected ? 2.0 : 1.0,
         ),
-        boxShadow: selected
-            ? [
-                BoxShadow(
-                  color: AppColors.lavaOrange.withValues(alpha: 0.22),
-                  blurRadius: 10,
-                ),
-              ]
-            : null,
       ),
       child: child,
     );
@@ -391,22 +367,8 @@ class ForgeDialog extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppTheme.radiusDialog + 4),
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF1F2228), Color(0xFF121418)],
-            ),
-            border: Border.all(
-              color: accentColor.withValues(alpha: 0.55),
-              width: 1.3,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: accentColor.withValues(alpha: 0.22),
-                blurRadius: 28,
-                spreadRadius: -2,
-              ),
-            ],
+            color: AppColors.shopPanel,
+            border: Border.all(color: AppColors.outline, width: 1),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppTheme.radiusDialog + 4),
@@ -423,31 +385,15 @@ class ForgeDialog extends StatelessWidget {
                     AppTheme.spaceMD,
                   ),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        accentColor.withValues(alpha: 0.22),
-                        Colors.transparent,
-                      ],
-                    ),
                     border: Border(
-                      bottom: BorderSide(
-                        color: accentColor.withValues(alpha: 0.3),
-                      ),
+                      top: BorderSide(color: accentColor, width: 3),
+                      bottom: const BorderSide(color: AppColors.outline),
                     ),
                   ),
                   child: Row(
                     children: [
                       if (icon != null) ...[
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            color: accentColor.withValues(alpha: 0.16),
-                            border: Border.all(color: accentColor),
-                          ),
-                          child: Icon(icon, color: accentColor, size: 22),
-                        ),
+                        Icon(icon, color: accentColor, size: 24),
                         const SizedBox(width: AppTheme.spaceMD),
                       ],
                       Expanded(

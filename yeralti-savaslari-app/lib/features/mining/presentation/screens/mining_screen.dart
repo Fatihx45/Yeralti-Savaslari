@@ -317,7 +317,7 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
       child: Center(
         child: ForgeDialog(
           accentColor: AppColors.badgeRed,
-          title: isEn ? 'YOU FELL IN THE MINE' : 'MADENDE YENİLDİN',
+          title: isEn ? 'You fell in the mine' : 'Madende yenildin',
           icon: Icons.dangerous_rounded,
           content: Text(
             isEn
@@ -365,7 +365,7 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
       color: Colors.black.withValues(alpha: 0.72),
       child: Center(
         child: ForgeDialog(
-          accentColor: AppColors.neonGreen,
+          accentColor: AppColors.lavaOrange,
           title: AppStrings.tr('stage_completed', lang: lang),
           icon: Icons.emoji_events_rounded,
           content: Text(
@@ -413,7 +413,7 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
       color: Colors.black.withValues(alpha: 0.72),
       child: Center(
         child: ForgeDialog(
-          accentColor: AppColors.rarePurple,
+          accentColor: AppColors.lavaOrange,
           title: localizeGameMessage(
               state.pendingLootName ?? AppStrings.tr('item_found', lang: lang), isEn),
           icon: Icons.inventory_2_rounded,
@@ -499,20 +499,9 @@ class _TurboDigButtonState extends ConsumerState<_TurboDigButton> {
         width: 82,
         height: 82,
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF6B360B), Color(0xFF2E1302)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          color: const Color(0xFF6B360B),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.goldText, width: 2.2),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.goldText.withValues(alpha: 0.4),
-              blurRadius: 10,
-              spreadRadius: 1,
-            ),
-          ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -586,27 +575,12 @@ class _TurboShootButtonState extends ConsumerState<_TurboShootButton> {
         width: 76,
         height: 82,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: hasAmmo
-                ? [const Color(0xFF6B1220), const Color(0xFF33050C)]
-                : [const Color(0xFF333333), const Color(0xFF1A1A1A)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          color: hasAmmo ? const Color(0xFF6B1220) : AppColors.panelBox,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: hasAmmo ? AppColors.badgeRed : Colors.white24,
             width: 2.0,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: hasAmmo
-                  ? AppColors.badgeRed.withValues(alpha: 0.35)
-                  : Colors.transparent,
-              blurRadius: 10,
-              spreadRadius: 1,
-            ),
-          ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -614,16 +588,16 @@ class _TurboShootButtonState extends ConsumerState<_TurboShootButton> {
             Icon(
               weaponIcon(player.equippedWeapon),
               size: 24,
-              color: Colors.white,
+              color: AppColors.primaryText,
             ),
             const SizedBox(height: 1),
             Text(
               AppStrings.tr('fire', lang: lang),
               style: const TextStyle(
                 fontSize: 9,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
-                color: Colors.white,
+                color: AppColors.primaryText,
               ),
             ),
             Container(

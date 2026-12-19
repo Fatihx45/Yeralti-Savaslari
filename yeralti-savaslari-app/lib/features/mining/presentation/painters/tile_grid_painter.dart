@@ -96,11 +96,20 @@ class TileGridPainter extends CustomPainter {
         canvas.drawCircle(Offset(cx, cy), radius + 2, bossRing);
       }
 
-      // 2. Düşman Emojisi
+      // 2. Düşman simgesi (kategoriye göre ikon)
+      final IconData enemyIcon = switch (enemy.category) {
+        EnemyCategory.minion => Icons.pest_control_rounded,
+        EnemyCategory.elite => Icons.shield_rounded,
+        EnemyCategory.miniBoss => Icons.bolt_rounded,
+        EnemyCategory.boss => Icons.workspace_premium_rounded,
+      };
       final textSpan = TextSpan(
-        text: enemy.emoji,
+        text: String.fromCharCode(enemyIcon.codePoint),
         style: TextStyle(
-          fontSize: (enemy.isBoss ? 16 : 13) * scale,
+          fontFamily: enemyIcon.fontFamily,
+          package: enemyIcon.fontPackage,
+          color: enemy.isBoss ? AppColors.goldText : AppColors.primaryText,
+          fontSize: (enemy.isBoss ? 17 : 14) * scale,
         ),
       );
       final textPainter = TextPainter(
@@ -145,7 +154,7 @@ class TileGridPainter extends CustomPainter {
       );
 
       // 4. Canavar Tehdit Etiketi (DÜŞMAN GÖSTERGESİ)
-      final String enemyLabel = enemy.isBoss ? '👑 ${enemy.name}' : '👾 ${enemy.name}';
+      final String enemyLabel = enemy.name;
       final nameSpan = TextSpan(
         text: enemyLabel.length > 14 ? '${enemyLabel.substring(0, 12)}..' : enemyLabel,
         style: TextStyle(
@@ -688,7 +697,7 @@ class TileGridPainter extends CustomPainter {
     if (nameLabel != null && nameLabel.isNotEmpty) {
       final String shortName = nameLabel.length > 8 ? nameLabel.substring(0, 7) : nameLabel;
       final textSpan = TextSpan(
-        text: '👷 $shortName',
+        text: shortName,
         style: TextStyle(
           color: const Color(0xFFE0FFE5),
           fontSize: 6.5 * scale,

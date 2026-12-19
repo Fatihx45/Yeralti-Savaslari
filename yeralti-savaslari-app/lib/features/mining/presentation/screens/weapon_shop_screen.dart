@@ -42,10 +42,10 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
     final player = gameState.player;
 
     return CaveScaffold(
-      title: tx(en, 'MAĞAZA & CEPHANELİK', 'SHOP & ARMORY'),
+      title: tx(en, 'Mağaza & cephanelik', 'Shop & armory'),
       subtitle: tx(en, 'Silah, alet ve yükseltmeler', 'Weapons, tools and upgrades'),
       icon: Icons.storefront_rounded,
-      accent: AppColors.rarePurple,
+      accent: AppColors.lavaOrange,
       actions: [
         Material(
           color: Colors.transparent,
@@ -69,10 +69,10 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
                       size: 16, color: AppColors.lavaGlow),
                   const SizedBox(width: 4),
                   Text(
-                    tx(en, 'GÜÇLENDİR', 'UPGRADE'),
+                    tx(en, 'Güçlendir', 'Upgrade'),
                     style: AppTheme.label.copyWith(
                       color: AppColors.lavaGlow,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
                     ),
                   ),
@@ -106,10 +106,10 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
               margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.neonGreen.withValues(alpha: 0.14),
+                color: AppColors.panelBox,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                    color: AppColors.neonGreen.withValues(alpha: 0.5)),
+                    color: AppColors.outline),
               ),
               child: Text(
                 localizeGameMessage(gameState.lastMessage!, gameState.player.languageCode == 'en'),
@@ -136,18 +136,16 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
               indicatorSize: TabBarIndicatorSize.tab,
               indicator: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                gradient: const LinearGradient(
-                  colors: [AppColors.lavaOrange, AppColors.lavaDeep],
-                ),
+                color: AppColors.lavaOrange,
               ),
               labelColor: AppColors.onLava,
               unselectedLabelColor: AppColors.secondaryText,
               labelStyle: AppTheme.label
-                  .copyWith(fontWeight: FontWeight.w900, letterSpacing: 0.6),
+                  .copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.6),
               tabs: [
-                Tab(height: 36, text: tx(en, 'SİLAHLAR', 'WEAPONS')),
-                Tab(height: 36, text: tx(en, 'ALETLER', 'TOOLS')),
-                Tab(height: 36, text: tx(en, 'CEPHANE', 'AMMO')),
+                Tab(height: 36, text: tx(en, 'Silahlar', 'Weapons')),
+                Tab(height: 36, text: tx(en, 'Aletler', 'Tools')),
+                Tab(height: 36, text: tx(en, 'Cephane', 'Ammo')),
               ],
             ),
           ),
@@ -187,7 +185,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
               overflow: TextOverflow.ellipsis,
               style: AppTheme.label.copyWith(
                 color: AppColors.primaryText,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -222,12 +220,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
             height: 54,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              gradient: RadialGradient(
-                colors: [
-                  accent.withValues(alpha: 0.30),
-                  accent.withValues(alpha: 0.06),
-                ],
-              ),
+              color: AppColors.panelBox,
               border: Border.all(color: accent.withValues(alpha: 0.6)),
             ),
             child: Center(
@@ -251,7 +244,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
                     ),
                     if (tag != null) ...[
                       const SizedBox(width: 6),
-                      StatBadge(tag, color: AppColors.neonGreen),
+                      StatBadge(tag, color: AppColors.lavaOrange),
                     ],
                   ],
                 ),
@@ -281,17 +274,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  gradient: enabled
-                      ? LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Color.lerp(buttonColor, Colors.white, 0.2)!,
-                            Color.lerp(buttonColor, Colors.black, 0.25)!,
-                          ],
-                        )
-                      : null,
-                  color: enabled ? null : AppColors.panelBox,
+                  color: enabled ? buttonColor : AppColors.panelBox,
                   border: Border.all(
                     color: enabled ? buttonColor : AppColors.outline,
                   ),
@@ -305,7 +288,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
                         color: enabled
                             ? AppColors.onLava
                             : AppColors.disabledText,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -349,17 +332,17 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
           icon: weaponIcon(weapon),
           title: weaponName(weapon, en),
           desc: weaponDesc(weapon, en),
-          accent: AppColors.rarePurple,
+          accent: AppColors.lavaOrange,
           highlighted: isEquipped,
-          tag: isEquipped ? tx(en, 'KUŞANILDI', 'EQUIPPED') : null,
+          tag: isEquipped ? tx(en, 'Kuşanıldı', 'Equipped') : null,
           badges: [
             IconStatBadge(Icons.bolt_rounded, '${tx(en, 'Hasar', 'Dmg')} ${weapon.damage}', AppColors.badgeRed),
             IconStatBadge(Icons.grid_view_rounded, '${tx(en, 'Blok', 'Block')} ${weapon.tileDamage}', AppColors.goldText),
             IconStatBadge(Icons.battery_charging_full_rounded, '${tx(en, 'Şarjör', 'Ammo')} ${weapon.maxAmmo}', AppColors.cyanText),
           ],
           buttonLabel: isEquipped
-              ? tx(en, 'KULLANILIYOR', 'IN USE')
-              : (isOwned ? tx(en, 'KUŞAN', 'EQUIP') : tx(en, 'SATIN AL', 'BUY')),
+              ? tx(en, 'Kullanılıyor', 'In use')
+              : (isOwned ? tx(en, 'Kuşan', 'Equip') : tx(en, 'Satın al', 'Buy')),
           price: price,
           buttonColor: isEquipped
               ? AppColors.outlineStrong
@@ -403,16 +386,16 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
           desc: tx(en, item.desc, item.descEn),
           accent: AppColors.lavaGlow,
           highlighted: isOwned,
-          tag: isOwned ? tx(en, 'SAHİPSİN', 'OWNED') : null,
+          tag: isOwned ? tx(en, 'Sahipsin', 'Owned') : null,
           badges: [
             IconStatBadge(Icons.hardware_rounded, '${tx(en, 'Kazma', 'Dig')} +${tool.tileDamage}', AppColors.lavaGlow),
             IconStatBadge(Icons.bolt_rounded, '${tx(en, 'Saldırı', 'Attack')} +${tool.pvpDamage}', AppColors.badgeRed),
           ],
-          buttonLabel: isOwned ? 'ENVANTERDE' : 'SATIN AL',
+          buttonLabel: isOwned ? 'Envanterde' : 'Satın al',
           price: isOwned
               ? null
               : CostLabel(item.price, Resource.gold, textColor: AppColors.onLava),
-          buttonColor: AppColors.neonGreen,
+          buttonColor: AppColors.lavaOrange,
           onPressed: isOwned
               ? null
               : () => ref
@@ -513,10 +496,10 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
         title: title,
         desc: desc,
         accent: AppColors.goldText,
-        tag: isMax ? tx(en, 'MAKSİMUM', 'MAX') : null,
-        buttonLabel: isMax ? tx(en, 'MAKSİMUM', 'MAX') : tx(en, 'AL', 'BUY'),
+        tag: isMax ? tx(en, 'Maksimum', 'Max') : null,
+        buttonLabel: isMax ? tx(en, 'Maksimum', 'Max') : tx(en, 'AL', 'Buy'),
         price: isMax ? null : CostLabel(cost, Resource.gold, textColor: AppColors.onLava),
-        buttonColor: AppColors.neonGreen,
+        buttonColor: AppColors.lavaOrange,
         onPressed: isMax ? null : onBuy,
       ),
     );

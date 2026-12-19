@@ -100,7 +100,7 @@ class CosmeticsScreen extends ConsumerWidget {
     );
 
     return CaveScaffold(
-      title: tx(en, 'KOSTÜMLER & SKİNLER', 'COSTUMES & SKINS'),
+      title: tx(en, 'Kostümler & skinler', 'Costumes & skins'),
       subtitle: tx(en, 'Madencini kişiselleştir', 'Customize your miner'),
       icon: Icons.checkroom_rounded,
       accent: AppColors.goldText,
@@ -110,19 +110,19 @@ class CosmeticsScreen extends ConsumerWidget {
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.cyanText.withValues(alpha: 0.5)),
+            border: Border.all(color: AppColors.outline),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(Icons.diamond_rounded,
-                  size: 16, color: AppColors.cyanText),
+                  size: 16, color: AppColors.lavaOrange),
               const SizedBox(width: 6),
               Text(
                 '${gameState.player.gems}',
                 style: AppTheme.body.copyWith(
                   color: AppColors.primaryText,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -174,12 +174,7 @@ class CosmeticsScreen extends ConsumerWidget {
               child: Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      skin.shirtColor.withValues(alpha: 0.35),
-                      Colors.transparent,
-                    ],
-                  ),
+                  color: AppColors.panelBox,
                 ),
                 child: Center(
                   child: FittedBox(child: _MinerFigure(skin: skin, scale: 2.4)),
@@ -193,7 +188,7 @@ class CosmeticsScreen extends ConsumerWidget {
               style: AppTheme.screenTitle.copyWith(fontSize: 22),
             ),
             const SizedBox(height: 4),
-            StatBadge(tx(en, 'AKTİF KOSTÜM', 'ACTIVE COSTUME'),
+            StatBadge(tx(en, 'Aktif kostüm', 'Active costume'),
                 color: AppColors.neonGreen, icon: Icons.check_circle_rounded),
           ],
         ),
@@ -213,12 +208,7 @@ class CosmeticsScreen extends ConsumerWidget {
               width: double.infinity,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                gradient: RadialGradient(
-                  colors: [
-                    skin.shirtColor.withValues(alpha: 0.28),
-                    Colors.black.withValues(alpha: 0.2),
-                  ],
-                ),
+                color: AppColors.panelBox,
                 border: Border.all(color: skin.shirtColor.withValues(alpha: 0.4)),
               ),
               child: Center(child: _MinerFigure(skin: skin)),
@@ -241,8 +231,8 @@ class CosmeticsScreen extends ConsumerWidget {
                     ? Icons.checkroom_rounded
                     : Icons.diamond_rounded),
             label: isEquipped
-                ? tx(en, 'KUŞANILDI', 'EQUIPPED')
-                : (skin.costGems == 0 ? tx(en, 'KUŞAN', 'EQUIP') : '${skin.costGems} ${tx(en, 'AL', 'BUY')}'),
+                ? tx(en, 'Kuşanıldı', 'Equipped')
+                : (skin.costGems == 0 ? tx(en, 'Kuşan', 'Equip') : '${skin.costGems} ${tx(en, 'AL', 'BUY')}'),
             onPressed: isEquipped
                 ? null
                 : () => ref
@@ -322,12 +312,6 @@ class _MinerFigure extends StatelessWidget {
                   top: Radius.circular(u * 1.1),
                   bottom: Radius.circular(3),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: skin.helmetColor.withValues(alpha: 0.5),
-                    blurRadius: 10,
-                  ),
-                ],
               ),
             ),
           ),
@@ -338,7 +322,7 @@ class _MinerFigure extends StatelessWidget {
               width: u * 0.5,
               height: u * 0.4,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.primaryText,
                 borderRadius: BorderRadius.circular(3),
               ),
             ),

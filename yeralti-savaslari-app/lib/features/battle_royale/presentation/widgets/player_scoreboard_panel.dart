@@ -14,8 +14,8 @@ class PlayerScoreboardPanel extends ConsumerWidget {
 
     const List<Color> playerColors = [
       AppColors.cyanText,
-      Color(0xFFFF4081),
-      Color(0xFF76FF03),
+      AppColors.badgeRed,
+      AppColors.neonGreen,
       AppColors.lavaGlow,
       AppColors.rarePurple,
     ];
@@ -44,7 +44,7 @@ class PlayerScoreboardPanel extends ConsumerWidget {
               Icon(Icons.military_tech, color: AppColors.goldText, size: 12),
               SizedBox(width: 4),
               Text(
-                'MADENCİLER',
+                'Madenciler',
                 style: TextStyle(
                   color: AppColors.goldText,
                   fontSize: 8,
@@ -140,7 +140,7 @@ class PlayerScoreboardPanel extends ConsumerWidget {
         Container(
           height: 3,
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1E38),
+            color: AppColors.shopPanel,
             borderRadius: BorderRadius.circular(2),
           ),
           child: ClipRRect(
