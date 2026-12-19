@@ -3,8 +3,11 @@ import 'package:derin_kazi/core/theme/app_theme.dart';
 import 'package:derin_kazi/core/widgets/cave_scaffold.dart';
 import 'package:derin_kazi/core/widgets/forge_components.dart';
 import 'package:flutter/material.dart';
+import 'package:derin_kazi/core/localization/game_text.dart';
+import 'package:derin_kazi/features/mining/application/game_notifier.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class BattleResultDialog extends StatelessWidget {
+class BattleResultDialog extends ConsumerWidget {
   final String? winnerName;
   final bool isDraw;
   final VoidCallback onPlayAgain;
@@ -19,13 +22,14 @@ class BattleResultDialog extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isEn = ref.watch(gameNotifierProvider).player.languageCode == 'en';
     final bool hasWinner = !isDraw && winnerName != null;
     final Color accent = hasWinner ? AppColors.goldText : AppColors.cyanText;
 
     return ForgeDialog(
       accentColor: accent,
-      title: hasWinner ? 'Şampiyon belli oldu' : 'Oyun berabere bitti',
+      title: hasWinner ? tx(isEn, 'Şampiyon belli oldu', 'Champion decided') : tx(isEn, 'Oyun berabere bitti', 'The match ended in a draw'),
       icon: hasWinner ? Icons.emoji_events_rounded : Icons.handshake_rounded,
       maxWidth: 420,
       content: Column(
@@ -53,8 +57,8 @@ class BattleResultDialog extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             hasWinner
-                ? 'Hayatta kalan tek madenci oldu!'
-                : 'Süre doldu, birden fazla madenci hayatta kaldı.',
+                ? tx(isEn, 'Hayatta kalan tek madenci oldu!', 'Last miner standing!')
+                : tx(isEn, 'Süre doldu, birden fazla madenci hayatta kaldı.', 'Time is up, several miners survived.'),
             textAlign: TextAlign.center,
             style: AppTheme.body.copyWith(color: AppColors.secondaryText),
           ),
@@ -62,12 +66,12 @@ class BattleResultDialog extends StatelessWidget {
       ),
       actions: [
         ForgeSecondaryButton(
-          label: 'Ana Menü',
+          label: tx(isEn, 'Ana Menü', 'Main menu'),
           minHeight: 44,
           onPressed: onMainMenu,
         ),
         GlowButton(
-          label: 'Yeni maç',
+          label: tx(isEn, 'Yeni maç', 'New match'),
           icon: Icons.replay_rounded,
           color: AppColors.lavaOrange,
           minHeight: 44,

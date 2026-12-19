@@ -6,6 +6,7 @@ import '../../../mining/application/game_notifier.dart';
 import '../../../friends/domain/models/friend_model.dart';
 import '../../../cosmetics/presentation/screens/cosmetics_screen.dart';
 import '../../../ai_team/application/ai_team_engine.dart';
+import '../../../../core/localization/game_text.dart';
 
 class FriendInviteDialog extends ConsumerStatefulWidget {
   const FriendInviteDialog({super.key});
@@ -84,7 +85,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
             const Icon(Icons.check_circle, color: AppColors.lavaOrange, size: 20),
             const SizedBox(width: 8),
             Text(
-              '${friend.name} ${friend.playerTag} odaya katıldı',
+              tx(ref.read(gameNotifierProvider).player.languageCode == 'en', '${friend.name} ${friend.playerTag} odaya katıldı', '${friend.name} ${friend.playerTag} joined the room'),
               style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.bold),
             ),
           ],
@@ -96,6 +97,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
   @override
   Widget build(BuildContext context) {
     final player = ref.watch(gameNotifierProvider.select((s) => s.player));
+    final isEn = player.languageCode == 'en';
     final friends = player.friends;
 
     return Dialog(
@@ -127,8 +129,8 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                 children: [
                   const Icon(Icons.person_add_alt_1, color: AppColors.lavaOrange, size: 22),
                   const SizedBox(width: 8),
-                  const Text(
-                    'Arkadaşını odaya çağır',
+                  Text(
+                    tx(isEn, 'Arkadaşını odaya çağır', 'Invite a friend to the room'),
                     style: TextStyle(
                       color: AppColors.primaryText,
                       fontSize: 14,
@@ -162,7 +164,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Senin oyuncu ID numaran:', style: TextStyle(color: Colors.white60, fontSize: 9.5)),
+                      Text(tx(isEn, 'Senin oyuncu ID numaran:', 'Your player ID:'), style: TextStyle(color: Colors.white60, fontSize: 9.5)),
                       Text(
                         player.playerTag,
                         style: const TextStyle(color: AppColors.goldText, fontSize: 15, fontWeight: FontWeight.bold, letterSpacing: 1.5),
@@ -177,11 +179,11 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                     icon: const Icon(Icons.copy, size: 14),
-                    label: const Text('Kopyala', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                    label: Text(tx(isEn, 'Kopyala', 'Copy'), style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
                     onPressed: () {
                       Clipboard.setData(ClipboardData(text: player.playerTag));
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('ID numaranız panoya kopyalandı! Arkadaşınıza gönderin.')),
+                        SnackBar(content: Text(tx(isEn, 'ID numaranız panoya kopyalandı! Arkadaşınıza gönderin.', 'ID copied to clipboard! Send it to your friend.'))),
                       );
                     },
                   ),
@@ -206,8 +208,8 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                       child: TextField(
                         controller: _idSearchController,
                         style: const TextStyle(color: AppColors.primaryText, fontSize: 13),
-                        decoration: const InputDecoration(
-                          hintText: 'Arkadaşının ID (#1042) veya İsmini Yaz...',
+                        decoration: InputDecoration(
+                          hintText: tx(isEn, 'Arkadaşının ID (#1042) veya İsmini Yaz...', 'Type your friend\'s ID (#1042) or name...'),
                           hintStyle: TextStyle(color: Colors.white38, fontSize: 11),
                           border: InputBorder.none,
                           isDense: true,
@@ -226,7 +228,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                     onPressed: _searchFriendById,
-                    child: const Text('Bul', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                    child: Text(tx(isEn, 'Bul', 'Find'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
@@ -269,17 +271,17 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       onPressed: () => _inviteToRoom(_foundFriend!),
-                      child: const Text('Odaya al', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                      child: Text(tx(isEn, 'Odaya al', 'Add to room'), style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
               ),
 
             const SizedBox(height: 6),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 14),
               child: Text(
-                'Kayıtlı arkadaşların:',
+                tx(isEn, 'Kayıtlı arkadaşların:', 'Your friends:'),
                 style: TextStyle(color: Colors.white60, fontSize: 10, fontWeight: FontWeight.bold),
               ),
             ),
@@ -288,8 +290,8 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
             // 4. Mevcut Arkadaşlar Listesi
             Expanded(
               child: friends.isEmpty
-                  ? const Center(
-                      child: Text('Henüz arkadaşınız yok. Yukarıdan ID ile arayın', style: TextStyle(color: Colors.white38, fontSize: 11)),
+                  ? Center(
+                      child: Text(tx(isEn, 'Henüz arkadaşınız yok. Yukarıdan ID ile arayın', 'No friends yet. Search by ID above'), style: TextStyle(color: Colors.white38, fontSize: 11)),
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -346,7 +348,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                                 ),
                                 onPressed: () => _inviteToRoom(friend),
-                                child: const Text('Çağır', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold)),
+                                child: Text(tx(isEn, 'Çağır', 'Invite'), style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold)),
                               ),
                             ],
                           ),

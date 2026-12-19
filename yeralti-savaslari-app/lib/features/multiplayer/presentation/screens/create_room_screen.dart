@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../application/lobby_notifier.dart';
 import 'lobby_screen.dart';
+import '../../../../core/localization/game_text.dart';
+import '../../../mining/application/game_notifier.dart';
 
 class CreateRoomScreen extends ConsumerStatefulWidget {
   const CreateRoomScreen({super.key});
@@ -16,6 +18,7 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isEn = ref.watch(gameNotifierProvider).player.languageCode == 'en';
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -25,7 +28,7 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
           icon: const Icon(Icons.arrow_back, color: AppColors.primaryText),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('Ekip kazısı oluştur', style: TextStyle(color: AppColors.primaryText, fontSize: 16, fontWeight: FontWeight.bold)),
+        title: Text(tx(isEn, 'Ekip kazısı oluştur', 'Create team dig'), style: TextStyle(color: AppColors.primaryText, fontSize: 16, fontWeight: FontWeight.bold)),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -42,19 +45,19 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(Icons.groups, color: AppColors.goldText, size: 28),
                     SizedBox(width: 10),
                     Text(
-                      'Oda Ayarları',
+                      tx(isEn, 'Oda Ayarları', 'Room settings'),
                       style: TextStyle(color: AppColors.primaryText, fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'Odanıza katılacak maksimum oyuncu sayısını belirleyin (1 - 10 Oyuncu):',
+                Text(
+                  tx(isEn, 'Odanıza katılacak maksimum oyuncu sayısını belirleyin (1 - 10 Oyuncu):', 'Choose the maximum number of players for your room (1 - 10):'),
                   style: TextStyle(color: AppColors.secondaryText, fontSize: 12),
                 ),
                 const SizedBox(height: 24),
@@ -124,10 +127,10 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                       Expanded(
                         child: Text(
                           _playerCount >= 8
-                              ? 'Büyük Grup (17×31 Izgara & %35 Takım Bonusu)'
+                              ? tx(isEn, 'Büyük Grup (17×31 Izgara & %35 Takım Bonusu)', 'Large group (17×31 grid, 35% team bonus)')
                               : _playerCount >= 6
-                                  ? 'Genişletilmiş Grup (17×27 Izgara & %25 Takım Bonusu)'
-                                  : 'Standart Grup (13×23 Izgara & Katkı Oranlı Kazanç)',
+                                  ? tx(isEn, 'Genişletilmiş Grup (17×27 Izgara & %25 Takım Bonusu)', 'Extended group (17×27 grid, 25% team bonus)')
+                                  : tx(isEn, 'Standart Grup (13×23 Izgara & Katkı Oranlı Kazanç)', 'Standard group (13×23 grid, earnings by contribution)'),
                           style: const TextStyle(color: Colors.white70, fontSize: 11),
                         ),
                       ),
@@ -155,8 +158,8 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                       );
                     },
                     icon: const Icon(Icons.meeting_room, size: 20),
-                    label: const Text(
-                      'Odayı oluştur ve lobiye geç',
+                    label: Text(
+                      tx(isEn, 'Odayı oluştur ve lobiye geç', 'Create room and go to lobby'),
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                     ),
                   ),

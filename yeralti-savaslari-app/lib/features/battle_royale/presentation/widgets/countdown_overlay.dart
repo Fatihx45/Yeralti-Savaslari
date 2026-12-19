@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../mining/application/game_notifier.dart';
+import 'package:derin_kazi/core/localization/game_text.dart';
 
 class CountdownOverlay extends ConsumerWidget {
   const CountdownOverlay({super.key});
@@ -9,6 +10,7 @@ class CountdownOverlay extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final gameState = ref.watch(gameNotifierProvider);
+    final isEn = gameState.player.languageCode == 'en';
     final phase = gameState.battlePhase;
 
     if (!phase.isCountdown) {
@@ -24,8 +26,8 @@ class CountdownOverlay extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Battle Royale başlıyor',
+              Text(
+                tx(isEn, 'Battle Royale başlıyor', 'Battle Royale is starting'),
                 style: TextStyle(
                   color: AppColors.goldText,
                   fontSize: 16,
@@ -43,7 +45,7 @@ class CountdownOverlay extends ConsumerWidget {
                 ),
                 child: Center(
                   child: Text(
-                    seconds > 0 ? '$seconds' : 'BAŞLA!',
+                    seconds > 0 ? '$seconds' : tx(isEn, 'BAŞLA!', 'GO!'),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 44,
@@ -53,8 +55,8 @@ class CountdownOverlay extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Kutuları kır, aletleri bul ve hayatta kal!',
+              Text(
+                tx(isEn, 'Kutuları kır, aletleri bul ve hayatta kal!', 'Break blocks, find tools and survive!'),
                 style: TextStyle(color: Colors.white70, fontSize: 12),
               ),
             ],
