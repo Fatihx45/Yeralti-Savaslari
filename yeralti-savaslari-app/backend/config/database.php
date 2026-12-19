@@ -1,12 +1,8 @@
 <?php
-// ==========================================================
-// Yeraltı Savaşları - cPanel Veritabanı ve Güvenlik Çekirdeği
-// ==========================================================
+// Yeraltı Savaşları - veritabanı bağlantısı ve ortak güvenlik başlıkları
 
 // Güvenlik ve JSON Başlıkları
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+// İstemci mobil uygulama olduğundan CORS başlığı gerekmez; tarayıcıdan erişim bilinçli olarak kapalı.
 header("Content-Type: application/json; charset=UTF-8");
 header("X-Content-Type-Options: nosniff");
 header("X-Frame-Options: DENY");
