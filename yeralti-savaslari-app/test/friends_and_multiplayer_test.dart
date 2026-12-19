@@ -4,6 +4,16 @@ import 'package:derin_kazi/features/mining/application/game_notifier.dart';
 import 'package:derin_kazi/core/audio/audio_service.dart';
 import 'package:derin_kazi/features/friends/domain/models/friend_model.dart';
 
+void giveGiftToAll(GameNotifier n) {
+  final s = n.state;
+  // ignore: invalid_use_of_protected_member
+  n.state = s.copyWith(
+    player: s.player.copyWith(
+      friends: s.player.friends.map((f) => f.copyWith(hasGiftAvailable: true)).toList(),
+    ),
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   AudioService.isTestMode = true;
@@ -72,6 +82,7 @@ void main() {
       final notifier = container.read(gameNotifierProvider.notifier);
 
       notifier.acceptFriendRequest('Test #1111');
+      giveGiftToAll(notifier);
       final FriendModel friendWithGift = notifier.state.player.friends.firstWhere((f) => f.hasGiftAvailable);
       final initialEnergy = notifier.state.player.energy;
       final initialGold = notifier.state.player.gold;

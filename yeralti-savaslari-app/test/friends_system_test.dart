@@ -2,6 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:derin_kazi/features/friends/domain/models/friend_model.dart';
 import 'package:derin_kazi/features/mining/application/game_notifier.dart';
 
+void giveGiftToAll(GameNotifier n) {
+  final s = n.state;
+  // ignore: invalid_use_of_protected_member
+  n.state = s.copyWith(
+    player: s.player.copyWith(
+      friends: s.player.friends.map((f) => f.copyWith(hasGiftAvailable: true)).toList(),
+    ),
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -49,6 +59,7 @@ void main() {
     });
 
     test('Gelen arkadaş hediyesini açma +15 Enerji ve +50 Altın kazandırmalı', () {
+      giveGiftToAll(notifier);
       final friendWithGift = notifier.state.player.friends.firstWhere((f) => f.hasGiftAvailable);
       final initialGold = notifier.state.player.gold;
       final initialEnergy = notifier.state.player.energy;

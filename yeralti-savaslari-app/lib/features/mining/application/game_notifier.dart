@@ -1801,12 +1801,7 @@ class GameNotifier extends StateNotifier<GameState> {
       uid: 'friend_${DateTime.now().millisecondsSinceEpoch}',
       name: name,
       playerTag: tag,
-      stage: Random().nextInt(50) + 5,
-      trophies: Random().nextInt(500) + 150,
-      equippedSkinId: 'skin_cyber_digger',
       status: FriendStatus.online,
-      hasGiftAvailable: true,
-      enemiesKilled: Random().nextInt(20) + 5,
     );
 
     final updatedFriends = List<FriendModel>.from(state.player.friends)..add(newFriend);
