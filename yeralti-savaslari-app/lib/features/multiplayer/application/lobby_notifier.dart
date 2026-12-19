@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/models/room_model.dart';
 import '../domain/models/remote_player_model.dart';
+import 'package:derin_kazi/features/ai_team/domain/models/ai_miner_model.dart';
 import 'package:derin_kazi/features/mining/domain/models/grid_model.dart';
 
 class LobbyState {
@@ -65,32 +66,18 @@ class LobbyNotifier extends StateNotifier<LobbyState> {
       isHost: true,
     );
 
-    // Simüle edilen diğer takım arkadaşları (Seçilen oda kapasitesine göre tam sayıda)
-    final List<RemotePlayerModel> mockTeammates = [];
-    final int initialTeammatesCount = maxPlayers - 1;
-    final teammateNames = [
-      'mert.k',
-      'madenci_61',
-      'kaya47',
-      'Deniz_D',
-      'ferhat1907',
-      'koray.maden',
-      'ElifK',
-      'tunc_34',
-      'Burak.T',
-      'selim_ozt',
+    // Sunucusuz kurulumda odayı dolduran takım arkadaşları botlardır; adları preset botlardan gelir.
+    final presets = AiMinerModel.getPresetMiners();
+    final bots = <RemotePlayerModel>[
+      for (int i = 0; i < maxPlayers.clamp(1, 10) - 1; i++)
+        RemotePlayerModel(
+          uid: 'bot_${i + 1}',
+          displayName: presets[i % presets.length].name,
+          colorIndex: (i + 1) % 10,
+          position: const Position(2, 2), // initMultiplayerTeam köşelere yerleştirir
+          isReady: true,
+        ),
     ];
-
-    for (int i = 0; i < initialTeammatesCount; i++) {
-      mockTeammates.add(RemotePlayerModel(
-        uid: 'teammate_${i + 1}',
-        displayName: teammateNames[i % teammateNames.length],
-        colorIndex: (i + 1) % 10,
-        position: const Position(2, 2), // initMultiplayerTeam içinde köşelere yerleştirilecek
-        isReady: true,
-        isHost: false,
-      ));
-    }
 
     final room = RoomModel(
       roomId: roomId,
@@ -101,7 +88,7 @@ class LobbyNotifier extends StateNotifier<LobbyState> {
       stage: 1,
       depth: 1,
       targetDepth: 5,
-      players: [myPlayer, ...mockTeammates],
+      players: [myPlayer, ...bots],
     );
 
     state = state.copyWith(
@@ -109,52 +96,6 @@ class LobbyNotifier extends StateNotifier<LobbyState> {
       isInMultiplayer: true,
       errorMessage: null,
     );
-  }
-
-  bool joinRoom(String code) {
-    final cleanCode = code.trim().toUpperCase();
-    if (cleanCode.length != 6) {
-      state = state.copyWith(errorMessage: 'Oda kodu 6 haneli olmalıdır!');
-      return false;
-    }
-
-    final gridSeed = Random().nextInt(999999);
-    final myPlayer = RemotePlayerModel(
-      uid: state.myUid,
-      displayName: state.myName,
-      colorIndex: 1,
-      position: const Position(6, 11),
-      isReady: true,
-      isHost: false,
-    );
-
-    final hostPlayer = const RemotePlayerModel(
-      uid: 'host_captain',
-      displayName: 'KaptanMadenci',
-      colorIndex: 0,
-      position: Position(5, 11),
-      isReady: true,
-      isHost: true,
-    );
-
-    final room = RoomModel(
-      roomId: cleanCode,
-      hostUid: 'host_captain',
-      maxPlayers: 6,
-      status: RoomStatus.lobby,
-      gridSeed: gridSeed,
-      stage: 1,
-      depth: 1,
-      targetDepth: 5,
-      players: [hostPlayer, myPlayer],
-    );
-
-    state = state.copyWith(
-      currentRoom: room,
-      isInMultiplayer: true,
-      errorMessage: null,
-    );
-    return true;
   }
 
   void toggleReady() {

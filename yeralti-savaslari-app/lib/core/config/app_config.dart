@@ -8,7 +8,4 @@ class AppConfig {
   // Canlı polling yenileme aralığı (Lobi & Maç İçi)
   static const Duration lobbyPollingInterval = Duration(milliseconds: 1200);
   static const Duration gameSyncPollingInterval = Duration(milliseconds: 500);
-
-  // Offline toleransı ve bot desteği
-  static const bool fallbackToOfflineBotsIfNoServer = true;
 }

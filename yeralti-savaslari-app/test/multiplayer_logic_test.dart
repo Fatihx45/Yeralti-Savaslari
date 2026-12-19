@@ -43,18 +43,6 @@ void main() {
       expect(state.currentRoom!.players.isNotEmpty, true);
     });
 
-    test('6 haneli oda kodu ile lobiye katılınabilmeli', () {
-      final container = ProviderContainer();
-      final notifier = container.read(lobbyNotifierProvider.notifier);
-
-      final success = notifier.joinRoom('ABC123');
-      expect(success, true);
-
-      final state = container.read(lobbyNotifierProvider);
-      expect(state.currentRoom != null, true);
-      expect(state.currentRoom!.roomId, 'ABC123');
-    });
-
     test('Büyük gruplarda (8+ oyuncu) harita ve HP çarpanı ölçeklenmeli', () {
       final smallGrid = GridGenerator.generateStage(playerCount: 2);
       final largeGrid = GridGenerator.generateStage(playerCount: 8);
