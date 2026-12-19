@@ -420,12 +420,24 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
 
   /// Yazı logosu: iki satır, altında turuncu çizgi.
   Widget _buildHeroLogo({double maxHeight = 190}) {
-    final double fs = (maxHeight * 0.26).clamp(22.0, 44.0);
+    final double fs = (maxHeight * 0.17).clamp(18.0, 32.0);
+    final double emblem = maxHeight * 0.5;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceSM),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+            child: Image.asset(
+              'assets/image/logo.jpeg',
+              width: emblem,
+              height: emblem,
+              fit: BoxFit.cover,
+              semanticLabel: 'Yeraltı Savaşları',
+            ),
+          ),
+          const SizedBox(height: AppTheme.spaceXS),
           Text(
             'YERALTI',
             style: AppTheme.resultTitle.copyWith(fontSize: fs, height: 1.0),
