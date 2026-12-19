@@ -22,21 +22,6 @@ extension WeaponTypeExtension on WeaponType {
     }
   }
 
-  String get iconEmoji {
-    switch (this) {
-      case WeaponType.pistol:
-        return '🔫';
-      case WeaponType.rifle:
-        return '⚡🔫';
-      case WeaponType.shotgun:
-        return '💥';
-      case WeaponType.laserGun:
-        return '🪄';
-      case WeaponType.rocketLauncher:
-        return '🚀';
-    }
-  }
-
   int get damage {
     switch (this) {
       case WeaponType.pistol:

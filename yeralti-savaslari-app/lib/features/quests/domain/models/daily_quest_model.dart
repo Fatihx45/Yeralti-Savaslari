@@ -24,7 +24,6 @@ class DailyQuestModel {
   final String id;
   final String title;
   final String description;
-  final String iconEmoji;
   final int target;
   final int current;
   final int rewardGold;
@@ -37,7 +36,6 @@ class DailyQuestModel {
     required this.id,
     required this.title,
     this.description = '',
-    required this.iconEmoji,
     required this.target,
     this.current = 0,
     required this.rewardGold,
@@ -58,7 +56,6 @@ class DailyQuestModel {
       id: id,
       title: title,
       description: description,
-      iconEmoji: iconEmoji,
       target: target,
       current: current ?? this.current,
       rewardGold: rewardGold,
@@ -74,7 +71,6 @@ class DailyQuestModel {
       'id': id,
       'title': title,
       'description': description,
-      'iconEmoji': iconEmoji,
       'target': target,
       'current': current,
       'rewardGold': rewardGold,
@@ -100,7 +96,6 @@ class DailyQuestModel {
       id: json['id'] as String,
       title: json['title'] as String,
       description: json['description'] as String? ?? '',
-      iconEmoji: json['iconEmoji'] as String? ?? '⛏️',
       target: json['target'] as int? ?? 10,
       current: json['current'] as int? ?? 0,
       rewardGold: json['rewardGold'] as int? ?? 100,

@@ -68,12 +68,11 @@ class AiTeamNotifier extends StateNotifier<AiTeamState> {
   }
 
   // Arkadaşı ID/Etiket ile Takıma Çağır
-  void inviteFriendToTeam(String friendName, String avatarEmoji, String playerTag) {
+  void inviteFriendToTeam(String friendName, String playerTag) {
     final newFriendMiner = AiMinerModel(
       id: 'friend_${DateTime.now().millisecondsSinceEpoch}',
       name: '$friendName ($playerTag)',
       color: AppColors.cyanText,
-      avatarEmoji: avatarEmoji,
       specialty: AiMinerSpecialty.speedDigger,
       digPower: 3,
       position: Position(0, 0),

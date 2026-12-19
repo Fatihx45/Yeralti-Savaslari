@@ -10,7 +10,6 @@ enum EnemyCategory {
 class EnemyModel {
   final String id;
   final String name;
-  final String emoji;
   final EnemyCategory category;
   final int maxHp;
   final int currentHp;
@@ -28,7 +27,6 @@ class EnemyModel {
   const EnemyModel({
     required this.id,
     required this.name,
-    required this.emoji,
     required this.category,
     required this.maxHp,
     required this.currentHp,
@@ -49,7 +47,6 @@ class EnemyModel {
   EnemyModel copyWith({
     String? id,
     String? name,
-    String? emoji,
     EnemyCategory? category,
     int? maxHp,
     int? currentHp,
@@ -67,7 +64,6 @@ class EnemyModel {
     return EnemyModel(
       id: id ?? this.id,
       name: name ?? this.name,
-      emoji: emoji ?? this.emoji,
       category: category ?? this.category,
       maxHp: maxHp ?? this.maxHp,
       currentHp: currentHp ?? this.currentHp,
@@ -88,7 +84,6 @@ class EnemyModel {
     return {
       'id': id,
       'name': name,
-      'emoji': emoji,
       'category': category.name,
       'maxHp': maxHp,
       'currentHp': currentHp,
@@ -110,7 +105,6 @@ class EnemyModel {
     return EnemyModel(
       id: json['id'] as String,
       name: json['name'] as String,
-      emoji: json['emoji'] as String,
       category: EnemyCategory.values.byName(json['category'] as String),
       maxHp: json['maxHp'] as int,
       currentHp: json['currentHp'] as int,

@@ -63,15 +63,9 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
   }
 
   void _inviteToRoom(FriendModel friend) {
-    final skin = availableSkins.firstWhere(
-      (s) => s.id == friend.equippedSkinId,
-      orElse: () => availableSkins.first,
-    );
-
     // AI Ekip Lobisine arkadaşı dahil et
     ref.read(aiTeamNotifierProvider.notifier).inviteFriendToTeam(
       friend.name,
-      skin.iconEmoji,
       friend.playerTag,
     );
 

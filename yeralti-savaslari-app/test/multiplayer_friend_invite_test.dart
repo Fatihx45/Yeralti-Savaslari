@@ -17,20 +17,19 @@ void main() {
     test('Lobiye ID ile arkadaş davet edildiğinde madenci listesine eklenmeli', () {
       expect(aiTeamNotifier.state.activeMiners.length, equals(3)); // 4 kişilik takımda 3 bot
 
-      aiTeamNotifier.inviteFriendToTeam('KayaKıran', '👷‍♂️', '#1042');
+      aiTeamNotifier.inviteFriendToTeam('KayaKıran', '#1042');
 
       expect(aiTeamNotifier.state.activeMiners.length, equals(3));
       final invited = aiTeamNotifier.state.activeMiners.first;
       expect(invited.name, contains('KayaKıran'));
       expect(invited.name, contains('#1042'));
-      expect(invited.avatarEmoji, equals('👷‍♂️'));
     });
 
     test('Yeni arkadaş eklendiğinde lobi kapasitesi ve madenci listesi güncellenmeli', () {
       aiTeamNotifier.setTeamSize(2);
       expect(aiTeamNotifier.state.activeMiners.length, equals(1));
 
-      aiTeamNotifier.inviteFriendToTeam('ElmasKralı', '👑', '#7741');
+      aiTeamNotifier.inviteFriendToTeam('ElmasKralı', '#7741');
       final invited = aiTeamNotifier.state.activeMiners.first;
       expect(invited.name, contains('ElmasKralı'));
       expect(invited.name, contains('#7741'));

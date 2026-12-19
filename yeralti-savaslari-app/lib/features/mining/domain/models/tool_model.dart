@@ -1,10 +1,10 @@
 enum ToolType {
-  screwdriver, // Tornavida 🪛
-  shovel,      // Kürek ⛏
-  pickaxe,     // Kazma ⛏
-  axe,         // Balta 🪓
-  baseballBat, // Beyzbol Sopası 🏏
-  diamondPick, // Elmas Kazma 💎
+  screwdriver, // Tornavida
+  shovel,      // Kürek
+  pickaxe,     // Kazma
+  axe,         // Balta
+  baseballBat, // Beyzbol Sopası
+  diamondPick, // Elmas Kazma
 }
 
 extension ToolTypeExtension on ToolType {
@@ -22,23 +22,6 @@ extension ToolTypeExtension on ToolType {
         return 'Beyzbol Sopası';
       case ToolType.diamondPick:
         return 'Elmas Kazma';
-    }
-  }
-
-  String get iconEmoji {
-    switch (this) {
-      case ToolType.screwdriver:
-        return '🪛';
-      case ToolType.shovel:
-        return '⛏';
-      case ToolType.pickaxe:
-        return '⛏️';
-      case ToolType.axe:
-        return '🪓';
-      case ToolType.baseballBat:
-        return '🏏';
-      case ToolType.diamondPick:
-        return '💎';
     }
   }
 

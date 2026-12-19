@@ -9,7 +9,6 @@ import '../../../mining/application/game_notifier.dart';
 class SkinOption {
   final String id;
   final String name;
-  final String iconEmoji;
   final Color shirtColor;
   final Color pantsColor;
   final Color helmetColor;
@@ -18,7 +17,6 @@ class SkinOption {
   const SkinOption({
     required this.id,
     required this.name,
-    required this.iconEmoji,
     required this.shirtColor,
     required this.pantsColor,
     required this.helmetColor,
@@ -30,7 +28,6 @@ const availableSkins = [
   SkinOption(
     id: 'default_blue',
     name: 'Klasik Madenci',
-    iconEmoji: '👷',
     shirtColor: Color(0xFF1E88E5),
     pantsColor: Color(0xFFE53935),
     helmetColor: AppColors.goldText,
@@ -39,7 +36,6 @@ const availableSkins = [
   SkinOption(
     id: 'gold_knight',
     name: 'Altın Muhafız',
-    iconEmoji: '🛡️',
     shirtColor: AppColors.goldText,
     pantsColor: Color(0xFFB8860B),
     helmetColor: Color(0xFFFFF8DC),
@@ -48,7 +44,6 @@ const availableSkins = [
   SkinOption(
     id: 'lava_miner',
     name: 'Lav Savaşçısı',
-    iconEmoji: '🔥',
     shirtColor: AppColors.lavaDeep,
     pantsColor: Color(0xFF212121),
     helmetColor: AppColors.lavaGlow,
@@ -57,7 +52,6 @@ const availableSkins = [
   SkinOption(
     id: 'emerald_guardian',
     name: 'Zümrüt Ustası',
-    iconEmoji: '🟢',
     shirtColor: AppColors.neonGreen,
     pantsColor: Color(0xFF1B5E20),
     helmetColor: AppColors.neonGreenAccent,
@@ -66,7 +60,6 @@ const availableSkins = [
   SkinOption(
     id: 'crystal_lord',
     name: 'Kristal Lordu',
-    iconEmoji: '💎',
     shirtColor: AppColors.cyanText,
     pantsColor: Color(0xFF006064),
     helmetColor: Color(0xFFE0F7FA),

@@ -13,7 +13,6 @@ class AiMinerModel {
   final String id;
   final String name;
   final Color color;
-  final String avatarEmoji;
   final AiMinerSpecialty specialty;
   final int digPower;
   Position position;
@@ -28,7 +27,6 @@ class AiMinerModel {
     required this.id,
     required this.name,
     required this.color,
-    required this.avatarEmoji,
     required this.specialty,
     this.digPower = 2,
     required this.position,
@@ -44,7 +42,6 @@ class AiMinerModel {
     String? id,
     String? name,
     Color? color,
-    String? avatarEmoji,
     AiMinerSpecialty? specialty,
     int? digPower,
     Position? position,
@@ -59,7 +56,6 @@ class AiMinerModel {
       id: id ?? this.id,
       name: name ?? this.name,
       color: color ?? this.color,
-      avatarEmoji: avatarEmoji ?? this.avatarEmoji,
       specialty: specialty ?? this.specialty,
       digPower: digPower ?? this.digPower,
       position: position ?? this.position,
@@ -79,7 +75,6 @@ class AiMinerModel {
         id: 'bot_1',
         name: 'Demir Kazma Ahmet',
         color: AppColors.neonGreen, // Neon Yeşil
-        avatarEmoji: '👷',
         specialty: AiMinerSpecialty.speedDigger,
         digPower: 2,
         position: const Position(1, 1),
@@ -88,7 +83,6 @@ class AiMinerModel {
         id: 'bot_2',
         name: 'Elmas Avcısı Can',
         color: AppColors.cyanText, // Camgöbeği
-        avatarEmoji: '💎',
         specialty: AiMinerSpecialty.goldHunter,
         digPower: 3,
         position: const Position(1, 11),
@@ -97,7 +91,6 @@ class AiMinerModel {
         id: 'bot_3',
         name: 'Dinamitçi Zeynep',
         color: const Color(0xFFC73E0A), // Kızıl Lav
-        avatarEmoji: '🧨',
         specialty: AiMinerSpecialty.dynamiteExpert,
         digPower: 4,
         position: const Position(21, 1),
@@ -106,7 +99,6 @@ class AiMinerModel {
         id: 'bot_4',
         name: 'Usta Madenci Kaya',
         color: AppColors.goldText, // Altın Sarısı
-        avatarEmoji: '⛏️',
         specialty: AiMinerSpecialty.bossBreaker,
         digPower: 3,
         position: const Position(21, 11),
@@ -115,7 +107,6 @@ class AiMinerModel {
         id: 'bot_5',
         name: 'Gezgin Kazıcı Burak',
         color: AppColors.rarePurple, // Büyülü Mor
-        avatarEmoji: '🧭',
         specialty: AiMinerSpecialty.goldHunter,
         digPower: 2,
         position: const Position(10, 1),
@@ -124,7 +115,6 @@ class AiMinerModel {
         id: 'bot_6',
         name: 'Kaya Delici Selin',
         color: const Color(0xFFE5484D), // Pembe Zırh
-        avatarEmoji: '⚡',
         specialty: AiMinerSpecialty.bossBreaker,
         digPower: 3,
         position: const Position(10, 11),
@@ -133,7 +123,6 @@ class AiMinerModel {
         id: 'bot_7',
         name: 'Kristal Muhafızı Efe',
         color: const Color(0xFFA875E8), // Mor Muhafız
-        avatarEmoji: '🛡️',
         specialty: AiMinerSpecialty.speedDigger,
         digPower: 2,
         position: const Position(5, 5),
@@ -142,7 +131,6 @@ class AiMinerModel {
         id: 'bot_8',
         name: 'Lav Ustası Kerem',
         color: const Color(0xFFFFA24D), // Turuncu Lav
-        avatarEmoji: '🔥',
         specialty: AiMinerSpecialty.dynamiteExpert,
         digPower: 3,
         position: const Position(15, 5),
@@ -151,7 +139,6 @@ class AiMinerModel {
         id: 'bot_9',
         name: 'Zümrüt Gözlü Derya',
         color: const Color(0xFF4FD8E8), // Turkuaz
-        avatarEmoji: '🟢',
         specialty: AiMinerSpecialty.goldHunter,
         digPower: 3,
         position: const Position(5, 9),
