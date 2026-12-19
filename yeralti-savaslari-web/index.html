@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yeraltı Savaşları - Derin Kazı ve Battle Royale Mobil Oyunu</title>
-  <meta name="description" content="Yeraltı Savaşları: ızgarada blok kıran, düşmanlarla savaşan bir madencilik oyunu. 500 bölüm, 10 biyom, bot madenci ekibi ve 2-10 oyunculu Battle Royale. Google Play'de ücretsiz.">
-  <meta name="keywords" content="yeraltı savaşları, derin kazı, madencilik oyunu, battle royale mobil, madenci, titan boss">
+  <meta name="description" content="Yeraltı Savaşları: 500 katmanlı derin madencilik, 10 biyom, ölümcül silahlar, 9 kişilik AI takımı ve Battle Royale arena dövüşü. Hemen keşfet!">
+  <meta name="keywords" content="yeraltı savaşları, derin kazı, madencilik oyunu, battle royale mobil, flutter oyun, madenci, titan boss">
   <link rel="canonical" href="https://yeraltisavaslari.olmeztech.com.tr">
   <meta property="og:title" content="Yeraltı Savaşları - Derin Kazı & Battle Royale">
-  <meta property="og:description" content="500 bölüm, 10 biyom, boss savaşları ve 2-10 oyunculu Battle Royale. Google Play'de ücretsiz.">
+  <meta property="og:description" content="500 katmanlık derin kazı, devasa boss savaşları ve 1v1 Battle Royale heyecanı tek bir oyunda!">
   <meta property="og:image" content="img/logo.jpg">
   <meta property="og:url" content="https://yeraltisavaslari.olmeztech.com.tr">
   <meta property="og:type" content="website">
@@ -19,6 +19,8 @@
 </head>
 <body>
 
+  <!-- Kıvılcım & Parçacık Animasyon Canvas -->
+  <canvas id="ember-canvas"></canvas>
   <header class="navbar">
     <div class="container nav-container">
       <a href="index.html" class="brand">
@@ -29,9 +31,9 @@
       <ul class="nav-menu">
         <li><a href="#about" class="nav-link">Oyun Hakkında</a></li>
         <li><a href="#modes" class="nav-link">Modlar</a></li>
-        <li><a href="#biomes" class="nav-link">Biyomlar</a></li>
+        <li><a href="#biomes" class="nav-link">500 Katman & Biyomlar</a></li>
         <li><a href="#armory" class="nav-link">Silah & Aletler</a></li>
-        <li><a href="#aiteam" class="nav-link">Bot Madenciler</a></li>
+        <li><a href="#aiteam" class="nav-link">AI Ekibi</a></li>
         <li><a href="#skins" class="nav-link">Kostümler</a></li>
 
 
@@ -52,12 +54,12 @@
           <div class="hero-content">
             
             <h1 class="hero-title">
-              Kaz, savaş, <br>
-              <span>güçlen</span>
+              Derinlikleri kaz, <br>
+              <span>arenayı fethet</span>
             </h1>
             
             <p class="hero-desc">
-              Izgarada blokları kır, maden topla, düşmanlarla savaş. 500 bölümlük kampanyada her biyomun sonunda bir boss var; Battle Royale maçları 4 dakika sürer.
+              500 katmanlık bir kazı oyunu. Kazmanı bile, silahını doldur, biyom bosslarını yen ve 4 dakikalık Battle Royale maçında rakiplerini geç.
             </p>
 
             <div class="hero-actions">
@@ -72,27 +74,28 @@
             <div class="hero-stats">
               <div class="stat-item">
                 <div class="stat-num">500</div>
-                <div class="stat-label">Bölüm</div>
+                <div class="stat-label">Derinlik Katmanı</div>
               </div>
               <div class="stat-item">
                 <div class="stat-num">10</div>
-                <div class="stat-label">Biyom</div>
+                <div class="stat-label">Benzersiz Biyom</div>
               </div>
               <div class="stat-item">
-                <div class="stat-num">11</div>
-                <div class="stat-label">Alet ve silah</div>
+                <div class="stat-num">6 + 5</div>
+                <div class="stat-label">Alet & Silah</div>
               </div>
               <div class="stat-item">
                 <div class="stat-num">9</div>
-                <div class="stat-label">Bot madenci</div>
+                <div class="stat-label">AI Bot Madenci</div>
               </div>
             </div>
           </div>
 
           <div class="hero-visual">
             <div class="visual-frame">
-              <img src="img/logo.jpg" alt="Yeraltı Savaşları logosu" class="hero-img">
+              <img src="img/logo.jpg" alt="Yeraltı Savaşları Resmi Afiş" class="hero-img">
               
+              <!-- Yüzen İpuçları / Badge'ler -->
               <div class="floating-badge badge-top-right">
                 <div class="floating-text">
                   <h4>Büyük Titan Boss</h4>
@@ -103,7 +106,7 @@
               <div class="floating-badge badge-bottom-left">
                 <div class="floating-text">
                   <h4>Battle Royale</h4>
-                  <p>Yağma ve serbest dövüş</p>
+                  <p>Scavenge & Deathmatch</p>
                 </div>
               </div>
             </div>
@@ -116,47 +119,47 @@
       <div class="container">
         <div class="section-header">
           <span class="section-tag">Oyun hakkında</span>
-          <h2 class="section-title">Izgarada kazı, savaş ve üç oyun modu</h2>
+          <h2 class="section-title">Madencilik ve dövüş bir arada</h2>
           <p class="section-desc">
             Izgara üzerinde kazı, gizli mayınlar, zincirleme TNT patlamaları ve silahlı çatışma tek oyunda.
           </p>
         </div>
 
-        <div class="modes-grid" id="modes">
+        <div class="modes-grid">
           
           <div class="mode-card campaign">
-            <h3 class="mode-title">Kampanya</h3>
+            <h3 class="mode-title">500 Katmanlı Sefer</h3>
             <p class="mode-desc">
-              500 bölüm boyunca toprak, kaya, zümrüt damarı ve obsidyeni kazarsın. Her 10 bölümde mini-boss, her 50 bölümde biyom bossu çıkar.
+              Toprak, kaya, zümrüt damarları ve obsidyen yarıklarını kazarak yerin en derinine in. Her 10 katta mini-boss, her 50 katta dev biyom bossu seni bekliyor.
             </p>
             <ul class="mode-features">
-              <li><span>✓</span> Bölüm numarasıyla artan zorluk</li>
-              <li><span>✓</span> Dinamit, sandık ve iksir ödülleri</li>
-              <li><span>✓</span> Atölyede kalıcı alet yükseltmeleri</li>
+              <li><span>✓</span> Kat kat artan zorluk ve cevher oranları</li>
+              <li><span>✓</span> Dinamit, sandık ve şifalı iksir ödülleri</li>
+              <li><span>✓</span> Maden Atölyesinde kalıcı alet güçlendirmeleri</li>
             </ul>
           </div>
 
           <div class="mode-card br">
-            <h3 class="mode-title">Battle Royale</h3>
+            <h3 class="mode-title">Battle Royale Arenası</h3>
             <p class="mode-desc">
-              2-10 oyuncu. İlk 3 dakika ızgaradaki kutulardan silah ve alet toplarsın, son 1 dakika kutular kalkar ve serbest dövüş başlar. Boş yerler botlarla dolar.
+              İki aşamalı maç: İlk 3 dakika ızgarada en iyi silah ve aletleri avla, son 1 dakikalık Deathmatch'te engelsiz serbest çatışmada hayatta kal!
             </p>
             <ul class="mode-features">
-              <li><span>✓</span> 3 dakika yağma aşaması</li>
-              <li><span>✓</span> 1 dakika serbest dövüş</li>
-              <li><span>✓</span> Canlı skor tablosu ve kupa</li>
+              <li><span>✓</span> 3 Dakika Avlanma (Scavenge Fazı)</li>
+              <li><span>✓</span> 1 Dakika Ölüm Kalım (Deathmatch Fazı)</li>
+              <li><span>✓</span> Canlı Liderlik Skorbordu ve Kupa Ödülleri</li>
             </ul>
           </div>
 
           <div class="mode-card coop">
-            <h3 class="mode-title">Ekip kazısı</h3>
+            <h3 class="mode-title">Çok oyunculu ve bot takımı</h3>
             <p class="mode-desc">
-              Odada arkadaşlarınla birlikte kaz ya da Altına Hücum yarışına gir. Çevrimdışıysan 1-10 kişilik takımı bot madenciler tamamlar.
+              Online lobilerde arkadaşlarınla ortak kazı yap veya Altına Hücum yarışında yarış. Çevrimdışıysan bot madenciler yardımına hazır!
             </p>
             <ul class="mode-features">
-              <li><span>✓</span> Ortak kampanya ve Altına Hücum</li>
-              <li><span>✓</span> Oyun içi emoji tepkileri</li>
-              <li><span>✓</span> Arkadaş listesi ve günlük hediye</li>
+              <li><span>✓</span> Coop Campaign & Gold Rush modları</li>
+              <li><span>✓</span> Canlı tepki ve emoji fırlatma sistemi</li>
+              <li><span>✓</span> Arkadaş listesi ve günlük hediyeleşme</li>
             </ul>
           </div>
 
@@ -167,9 +170,9 @@
       <div class="container">
         <div class="section-header">
           <span class="section-tag">Haritalar</span>
-          <h2 class="section-title">10 biyom, 500 bölüm</h2>
+          <h2 class="section-title">10 biyom, 500 katman</h2>
           <p class="section-desc">
-            Biyomlar zemin dayanıklılığı, mayın sıklığı, ızgara genişliği ve ödül çarpanı bakımından farklıdır. Ayrıntı için bir biyoma tıkla.
+            Her biyom kendine has zemin dayanıklılığı, mayın sıklığı, ızgara genişliği ve ödül çarpanlarına sahiptir. İncelemek için aşağıdaki biyomlara tıklayın.
           </p>
         </div>
 
@@ -188,7 +191,7 @@
           <span class="section-tag">Ekipman</span>
           <h2 class="section-title">Silahlar ve kazı aletleri</h2>
           <p class="section-desc">
-            Alet blok hasarını, silah düşmana ve bosslara verilen hasarı belirler. "Blok H." bloğa, "PvP H." rakibe verilen hasardır.
+            Doğru alet blokları daha hızlı parçalar, doğru silah ise arenadaki rakipleri ve biyom bosslarını saniyeler içinde etkisiz hale getirir.
           </p>
         </div>
 
@@ -202,7 +205,7 @@
           
           <div class="item-card">
             <h3 class="item-name">Tabanca</h3>
-            <p class="item-desc">En düşük hasarlı silah. 15 mermi.</p>
+            <p class="item-desc">Standart hafif silah. Seri ve temel hasar verir.</p>
             <div class="item-specs">
               <div class="spec-col"><strong>18</strong> Hasar</div>
               <div class="spec-col"><strong>6</strong> Blok H.</div>
@@ -212,7 +215,7 @@
 
           <div class="item-card">
             <h3 class="item-name">Tüfek</h3>
-            <p class="item-desc">Pompalıdan hafif, tabancadan güçlü. 25 mermi.</p>
+            <p class="item-desc">Hızlı ve etkili menzilli tüfek. Düşmanlara dengeli hasar verir.</p>
             <div class="item-specs">
               <div class="spec-col"><strong>32</strong> Hasar</div>
               <div class="spec-col"><strong>12</strong> Blok H.</div>
@@ -232,7 +235,7 @@
 
           <div class="item-card">
             <h3 class="item-name">Lazer Silahı</h3>
-            <p class="item-desc">Sert blokları deler.</p>
+            <p class="item-desc">Enerji silahı, sert blokları deler.</p>
             <div class="item-specs">
               <div class="spec-col"><strong>65</strong> Hasar</div>
               <div class="spec-col"><strong>35</strong> Blok H.</div>
@@ -240,9 +243,9 @@
             </div>
           </div>
 
-          <div class="item-card" style="border-color: var(--lava-flame);">
+          <div class="item-card" style="border-color: var(--lava-flame); box-shadow: 0 0 20px rgba(255, 61, 0, 0.25);">
             <h3 class="item-name text-lava">Roketatar</h3>
-            <p class="item-desc">En yüksek hasar, yalnızca 6 mermi.</p>
+            <p class="item-desc">Çok yüksek hasar, alanı parçalar.</p>
             <div class="item-specs">
               <div class="spec-col"><strong class="text-lava">110</strong> Hasar</div>
               <div class="spec-col"><strong>60</strong> Blok H.</div>
@@ -257,7 +260,7 @@
           
           <div class="item-card">
             <h3 class="item-name">Tornavida</h3>
-            <p class="item-desc">En düşük hasarlı alet.</p>
+            <p class="item-desc">Hafif mekanik alet. İnce çatlakları açmak için uygundur.</p>
             <div class="item-specs">
               <div class="spec-col"><strong>4</strong> Blok H.</div>
               <div class="spec-col"><strong>8</strong> PvP H.</div>
@@ -266,7 +269,7 @@
 
           <div class="item-card">
             <h3 class="item-name">Kürek</h3>
-            <p class="item-desc">Toprakta hızlı ilerler.</p>
+            <p class="item-desc">Toprak katmanlarında hızlı ve seri kazı olanağı sunar.</p>
             <div class="item-specs">
               <div class="spec-col"><strong>7</strong> Blok H.</div>
               <div class="spec-col"><strong>12</strong> PvP H.</div>
@@ -275,7 +278,7 @@
 
           <div class="item-card">
             <h3 class="item-name">Kazma</h3>
-            <p class="item-desc">Taş ve maden damarlarında dengeli seçim.</p>
+            <p class="item-desc">Madencinin en sadık dostu. Taş ve maden damarlarında etkilidir.</p>
             <div class="item-specs">
               <div class="spec-col"><strong>10</strong> Blok H.</div>
               <div class="spec-col"><strong>18</strong> PvP H.</div>
@@ -284,7 +287,7 @@
 
           <div class="item-card">
             <h3 class="item-name">Balta</h3>
-            <p class="item-desc">Kazmadan biraz zayıf, PvP'de daha güçlü.</p>
+            <p class="item-desc">Ağır vuruş momentumu ile sert blokları sarsar.</p>
             <div class="item-specs">
               <div class="spec-col"><strong>8</strong> Blok H.</div>
               <div class="spec-col"><strong>20</strong> PvP H.</div>
@@ -293,16 +296,16 @@
 
           <div class="item-card">
             <h3 class="item-name">Beyzbol Sopası</h3>
-            <p class="item-desc">Blokta zayıf, rakibe karşı en iyi ikinci alet.</p>
+            <p class="item-desc">Düşman madencilere karşı etkili yakın dövüş savunma aleti.</p>
             <div class="item-specs">
               <div class="spec-col"><strong>5</strong> Blok H.</div>
               <div class="spec-col"><strong>22</strong> PvP H.</div>
             </div>
           </div>
 
-          <div class="item-card" style="border-color: var(--cyan-text);">
+          <div class="item-card" style="border-color: var(--cyan-text); box-shadow: 0 0 20px rgba(0, 229, 255, 0.25);">
             <h3 class="item-name text-cyan">Elmas Kazma</h3>
-            <p class="item-desc">En güçlü alet. Obsidyen ve titan çekirdeğini kırar.</p>
+            <p class="item-desc">En dayanıklı alet. Obsidyen ve titan çekirdeklerini kırar.</p>
             <div class="item-specs">
               <div class="spec-col"><strong class="text-cyan">20</strong> Blok H.</div>
               <div class="spec-col"><strong>30</strong> PvP H.</div>
@@ -319,7 +322,7 @@
           <span class="section-tag">Bot madenciler</span>
           <h2 class="section-title">9 bot madenci</h2>
           <p class="section-desc">
-            Çevrimdışı oyunda ve eksik kalan takımlarda botlar seninle birlikte kazar. Her botun bir uzmanlığı ve kazı gücü vardır.
+            Çevrimdışı tek kişilik oyunda veya eksik lobilerde otonom yapay zeka botları sizinle birlikte ızgarada aktif kazı yapar.
           </p>
         </div>
 
@@ -413,9 +416,9 @@
       <div class="container">
         <div class="section-header">
           <span class="section-tag">Kostümler</span>
-          <h2 class="section-title">5 kostüm</h2>
+          <h2 class="section-title">Karakterini özelleştir</h2>
           <p class="section-desc">
-            Biri ücretsiz, dördü elmasla alınır.
+            Madenlerden topladığın elmaslarla kostüm satın al.
           </p>
         </div>
 
@@ -484,7 +487,7 @@
         <div class="download-box">
           <h2 class="download-title font-game">Yeraltına in</h2>
           <p class="download-desc">
-            Google Play'de ücretsiz.
+            Oyun Google Play'de ücretsiz.
           </p>
           
           <div class="app-buttons">
@@ -513,7 +516,7 @@
             <span class="font-game" style="font-size: 1.15rem; color: #FFFFFF; font-weight: bold;">YERALTI SAVAŞLARI</span>
           </div>
           <p>
-            Flutter ile yazılmış madencilik ve savaş oyunu. Google Play'de ücretsiz.
+            Flutter ile geliştirilen madencilik ve battle royale mobil oyunu. 500 derinlik katmanı, taktiksel çatışmalar ve çok oyunculu heyecan.
           </p>
         </div>
 
@@ -523,7 +526,7 @@
             <li><a href="#hero">Ana Sayfa</a></li>
             <li><a href="#about">Hakkında</a></li>
             <li><a href="#modes">Oyun Modları</a></li>
-            <li><a href="#biomes">Biyomlar</a></li>
+            <li><a href="#biomes">Biyomlar & Katlar</a></li>
           </ul>
         </div>
 
@@ -532,7 +535,7 @@
           <ul class="footer-links">
             <li><a href="#armory">Savaş Silahları</a></li>
             <li><a href="#armory">Kazı Aletleri</a></li>
-            <li><a href="#aiteam">Bot madenciler</a></li>
+            <li><a href="#aiteam">AI Madenci Ekibi</a></li>
             <li><a href="#skins">Kostümler</a></li>
           </ul>
         </div>
