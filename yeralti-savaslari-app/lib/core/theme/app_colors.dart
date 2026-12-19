@@ -5,9 +5,7 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // ==========================================
   // 1. Zemin ve Yüzeyler (Nötr Kömür)
-  // ==========================================
   static const Color background = Color(0xFF0F1013);    // Ekran zemini
   static const Color hudPanel = Color(0xFF181A1F);      // HUD, uygulama çubuğu
   static const Color shopPanel = Color(0xFF1F2228);     // Kart yüzeyi
@@ -15,9 +13,7 @@ class AppColors {
   static const Color outline = Color(0xFF3A404A);       // Pasif kenarlık
   static const Color outlineStrong = Color(0xFF5A6270); // Seçilebilir kenarlık
 
-  // ==========================================
   // 2. Vurgu ve Anlam Renkleri
-  // ==========================================
   static const Color lavaOrange = Color(0xFFFF6A1F);    // Ana eylem (ekranda tek dolu buton)
   static const Color lavaDeep = Color(0xFFC73E0A);      // Basılı hal, degrade altı
   static const Color lavaFlame = Color(0xFFC73E0A);     // Geriye dönük uyumluluk -> lavaDeep
@@ -43,16 +39,12 @@ class AppColors {
   static const Color steelLight = Color(0xFFCFD8DC);
   static const Color steelGray = Color(0xFF8A929E);
 
-  // ==========================================
   // 3. Metin Renkleri
-  // ==========================================
   static const Color primaryText = Color(0xFFF4F1EC);
   static const Color secondaryText = Color(0xFFB4B0A8);
   static const Color disabledText = Color(0xFF6E6B66);
 
-  // ==========================================
   // 4. Oyun Tahtası Sabitleri
-  // ==========================================
   static const Color soilGround = Color(0xFF4A2417);    // Varsayılan biyom (Kızıl Toprak)
   static const Color tileFrame = Color(0xFF3A404A);     // Hücre kenarlığı
   static const Color tileRock = Color(0xFF4A4F58);      // Biyomdan bağımsız gri kaya
@@ -63,9 +55,7 @@ class AppColors {
   static const Color agedGold = Color(0xFF8A6A1F);      // Alternatif eskitme altın
   static const Color emptyTile = Color(0xFF08080A);     // Kazılmış boş tünel
 
-  // ==========================================
   // 5. İlerleme ve Rozetler
-  // ==========================================
   static const Color levelBarEmpty = Color(0xFF292D35);
   static const Color levelBarFill = Color(0xFFFF6A1F);
   static const Color progressFill = Color(0xFFF2B233);

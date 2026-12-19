@@ -121,9 +121,7 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // ==========================================
             // ANA YERLEŞİM: TAHTAYI KAPATMAYAN SÜTUN/SATIR YAPISI
-            // ==========================================
             Column(
               children: [
                 // 1. Üst HUD
@@ -286,9 +284,7 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
               ],
             ),
 
-            // ==========================================
             // MODAL OVERLAY KATMANLARI
-            // ==========================================
             if (gameState.gameMode == GameMode.battleRoyale)
               const CountdownOverlay(),
 

@@ -284,9 +284,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
     );
   }
 
-  // ==========================================
   // SEKME 1: ARKADAŞ LİSTESİ
-  // ==========================================
   Widget _buildFriendsListTab(List<FriendModel> friends, GameNotifier notifier) {
     if (friends.isEmpty) {
       return Center(
@@ -439,9 +437,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
     );
   }
 
-  // ==========================================
   // SEKME 2: ARKADAŞ ARA & EKLE
-  // ==========================================
   Widget _buildAddFriendTab(GameNotifier notifier) {
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -497,9 +493,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
     );
   }
 
-  // ==========================================
   // SEKME 3: GELEN İSTEKLER
-  // ==========================================
   Widget _buildRequestsTab(List<String> requests, GameNotifier notifier) {
     if (requests.isEmpty) {
       return Center(

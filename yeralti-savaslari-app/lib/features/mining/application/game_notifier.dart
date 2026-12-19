@@ -1766,9 +1766,7 @@ class GameNotifier extends StateNotifier<GameState> {
     _saveState();
   }
 
-  // ==========================================
   // ARKADAŞLIK & SOSYAL MERKEZ METOTLARI
-  // ==========================================
   bool sendFriendRequest(String tagOrName) {
     final input = tagOrName.trim();
     if (input.isEmpty) return false;
@@ -1898,9 +1896,7 @@ class GameNotifier extends StateNotifier<GameState> {
     return true;
   }
 
-  // ==========================================
   // SİLAH & MERMİ SİSTEMİ
-  // ==========================================
   void fireWeapon() {
     if (state.player.currentAmmo <= 0) {
       _triggerHaptic('selection');
@@ -2120,9 +2116,7 @@ class GameNotifier extends StateNotifier<GameState> {
     _saveState();
   }
 
-  // ==========================================
   // BÖLÜM GEÇİŞ VE LOOT DİYALOGLARI
-  // ==========================================
   void advanceStageConfirmed() {
     _advanceStage();
     // Yeni bölüme geçişte mermi tazeleme (+6 mermi)
@@ -2195,9 +2189,7 @@ class GameNotifier extends StateNotifier<GameState> {
     );
   }
 
-  // ==========================================
   // MAĞAZA VE EKİPMAN YÖNETİMİ
-  // ==========================================
   bool buyWeapon(WeaponType weapon) {
     if (state.player.ownedWeapons.contains(weapon)) {
       // Zaten sahip, kuşan
@@ -2335,9 +2327,7 @@ class GameNotifier extends StateNotifier<GameState> {
     return true;
   }
 
-  // ==========================================
   // DEMİRCİ / FORGE GÜÇLENDİRME SİSTEMİ
-  // ==========================================
   bool upgradeWeapon(WeaponType weapon) {
     final currentLvl = state.player.getWeaponLevel(weapon);
     if (currentLvl >= 5) {
