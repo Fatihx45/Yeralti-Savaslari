@@ -100,15 +100,15 @@ extension WeaponTypeExtension on WeaponType {
   String get description {
     switch (this) {
       case WeaponType.pistol:
-        return 'Hafif silah. Düşük hasar, 15 mermi.';
+        return 'Standart hafif silah. Seri ve temel hasar verir.';
       case WeaponType.rifle:
-        return 'Tabancadan güçlü, pompalıdan hafif. 25 mermi.';
+        return 'Hızlı ve etkili menzilli tüfek. Düşmanlara iyi hasar verir.';
       case WeaponType.shotgun:
-        return 'Yakın mesafede ağır hasar. 10 mermi.';
+        return 'Ağır saçma hasarı! Kutuları ve düşmanları sarsar.';
       case WeaponType.laserGun:
-        return 'Sert blokları deler. 12 mermi.';
+        return 'Yüksek teknolojili enerji silahı. Sert zırhları deler geçer.';
       case WeaponType.rocketLauncher:
-        return 'En yüksek hasar, yalnızca 6 mermi.';
+        return 'Devasa patlama gücü! Çok yüksek hasar ve blok parçalama.';
     }
   }
 }

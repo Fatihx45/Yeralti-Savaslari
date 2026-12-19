@@ -35,7 +35,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     'Savaş & Hayatta Kal': [
       'Action & defense',
       'Fight & Survive',
-      'Equip weapons against enemies and boss monsters, and clear the stage.',
+      'Arm yourself against the boss monsters of the deep. Manage your health and be first to reach the bottom.',
       'Break the boss cores',
       'Equip weapons and pickaxes',
       'Keep an eye on health and energy',
@@ -77,7 +77,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       badgeText: 'Aksiyon & savunma',
       title: 'Savaş & Hayatta Kal',
       description:
-          'Düşmanlara ve boss canavarlara karşı silah kuşan, bölümü temizle.',
+          'Derinliklerdeki boss canavarlara karşı silahlarını kuşan. Canını yöneterek en derine ilk sen ulaş.',
       bullets: [
         'Boss çekirdeklerini kır',
         'Silahlarını ve kazmalarını kuşan',
