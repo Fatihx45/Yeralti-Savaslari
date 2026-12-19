@@ -6,6 +6,7 @@ import '../../../mining/application/game_notifier.dart';
 import '../../domain/models/friend_model.dart';
 import '../../../cosmetics/presentation/screens/cosmetics_screen.dart';
 import '../../../multiplayer/presentation/screens/create_room_screen.dart';
+import '../../../../core/localization/game_text.dart';
 
 class FriendsScreen extends ConsumerStatefulWidget {
   const FriendsScreen({super.key});
@@ -15,6 +16,8 @@ class FriendsScreen extends ConsumerStatefulWidget {
 }
 
 class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTickerProviderStateMixin {
+  bool get isEn => ref.read(gameNotifierProvider).player.languageCode == 'en';
+
   late TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
 
@@ -106,7 +109,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               children: [
                 _buildModalStat('Kupa', '${friend.trophies}', AppColors.goldText),
                 const SizedBox(width: 8),
-                _buildModalStat('Bölüm', '${friend.stage}', AppColors.neonGreen),
+                _buildModalStat(tx(isEn, 'Bölüm', 'Stage'), '${friend.stage}', AppColors.neonGreen),
                 const SizedBox(width: 8),
                 _buildModalStat('Canavar', '${friend.enemiesKilled}', AppColors.badgeRed),
               ],
@@ -131,7 +134,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                       );
                     },
                     icon: const Icon(Icons.videogame_asset, size: 18),
-                    label: const Text('Odaya Çağır / Oyna', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: Text(tx(isEn, 'Odaya Çağır / Oyna', 'Invite to room / Play'), style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -141,7 +144,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                     ref.read(gameNotifierProvider.notifier).removeFriend(friend.uid);
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${friend.name} arkadaş listenizden çıkarıldı.')),
+                      SnackBar(content: Text(tx(isEn, '${friend.name} arkadaş listenizden çıkarıldı.', '${friend.name} was removed from your friends.'))),
                     );
                   },
                 ),
@@ -200,8 +203,8 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                   const SizedBox(width: 6),
                   const Icon(Icons.people_alt, color: AppColors.lavaOrange, size: 22),
                   const SizedBox(width: 8),
-                  const Text(
-                    'Sosyal & arkadaşlar',
+                  Text(
+                    tx(isEn, 'Sosyal & arkadaşlar', 'Social & friends'),
                     style: TextStyle(
                       color: AppColors.primaryText,
                       fontSize: 15,
@@ -229,7 +232,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                           onTap: () {
                             Clipboard.setData(ClipboardData(text: player.playerTag));
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Oyuncu etiketiniz panoya kopyalandı')),
+                              SnackBar(content: Text(tx(isEn, 'Oyuncu etiketiniz panoya kopyalandı', 'Your player tag was copied'))),
                             );
                           },
                           child: const Icon(Icons.copy, size: 13, color: Colors.white70),
@@ -252,9 +255,9 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 unselectedLabelColor: Colors.white60,
                 labelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                 tabs: [
-                  Tab(text: 'Arkadaşlar (${player.friends.length})'),
+                  Tab(text: tx(isEn, 'Arkadaşlar (${player.friends.length})', 'Friends (${player.friends.length})')),
                   const Tab(text: 'Ara / ekle'),
-                  Tab(text: 'İstekler (${player.friendRequests.length})'),
+                  Tab(text: tx(isEn, 'İstekler (${player.friendRequests.length})', 'Requests (${player.friendRequests.length})')),
                 ],
               ),
             ),
@@ -292,13 +295,13 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
           children: [
             const Icon(Icons.people_outline, color: Colors.white24, size: 64),
             const SizedBox(height: 12),
-            const Text(
-              'Henüz arkadaşınız yok.',
+            Text(
+              tx(isEn, 'Henüz arkadaşınız yok.', 'You have no friends yet.'),
               style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Diğer madencileri ekleyerek birlikte kazı yapın',
+            Text(
+              tx(isEn, 'Diğer madencileri ekleyerek birlikte kazı yapın', 'Add other miners to dig together'),
               style: TextStyle(color: Colors.white38, fontSize: 12),
             ),
             const SizedBox(height: 16),
@@ -306,7 +309,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.goldText, foregroundColor: Colors.black),
               onPressed: () => _tabController.animateTo(1),
               icon: const Icon(Icons.person_add, size: 16),
-              label: const Text('Arkadaş Ekle', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: Text(tx(isEn, 'Arkadaş Ekle', 'Add friend'), style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -390,24 +393,24 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               // Hediye Al Butonu
               if (friend.hasGiftAvailable)
                 IconButton(
-                  tooltip: 'Hediyeyi Kabul Et (+15 Enerji, +50 Altın)',
+                  tooltip: tx(isEn, 'Hediyeyi Kabul Et (+15 Enerji, +50 Altın)', 'Accept gift (+15 energy, +50 gold)'),
                   icon: const Icon(Icons.card_giftcard, color: AppColors.neonGreen, size: 22),
                   onPressed: () {
                     notifier.claimFriendGift(friend.uid);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${friend.name}\'ın hediyesi alındı')),
+                      SnackBar(content: Text(tx(isEn, '${friend.name}\'ın hediyesi alındı', '${friend.name}\'s gift was accepted'))),
                     );
                   },
                 )
               // Hediye Gönder Butonu
               else if (!friend.giftSentToday)
                 IconButton(
-                  tooltip: 'Hediye Gönder (+15 Enerji)',
+                  tooltip: tx(isEn, 'Hediye Gönder (+15 Enerji)', 'Send gift (+15 energy)'),
                   icon: const Icon(Icons.send_rounded, color: AppColors.goldText, size: 20),
                   onPressed: () {
                     notifier.sendFriendGift(friend.uid);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${friend.name}\'a hediye gönderildi')),
+                      SnackBar(content: Text(tx(isEn, '${friend.name}\'a hediye gönderildi', 'Gift sent to ${friend.name}'))),
                     );
                   },
                 ),
@@ -427,7 +430,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                     MaterialPageRoute(builder: (c) => const CreateRoomScreen()),
                   );
                 },
-                child: const Text('Davet et', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                child: Text(tx(isEn, 'Davet et', 'Invite'), style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -459,8 +462,8 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 child: TextField(
                   controller: _searchController,
                   style: const TextStyle(color: AppColors.primaryText, fontSize: 13),
-                  decoration: const InputDecoration(
-                    hintText: 'Oyuncu Adı veya #Etiket yazın...',
+                  decoration: InputDecoration(
+                    hintText: tx(isEn, 'Oyuncu Adı veya #Etiket yazın...', 'Type a player name or #tag...'),
                     hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
                     border: InputBorder.none,
                   ),
@@ -480,12 +483,12 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                     if (success) {
                       _searchController.clear();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('$text oyuncusuna istek gönderildi')),
+                        SnackBar(content: Text(tx(isEn, '$text oyuncusuna istek gönderildi', 'Request sent to $text'))),
                       );
                     }
                   }
                 },
-                child: const Text('Ekle', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                child: Text(tx(isEn, 'Ekle', 'Add'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
               ),
             ],
           ),
@@ -499,14 +502,14 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
   // ==========================================
   Widget _buildRequestsTab(List<String> requests, GameNotifier notifier) {
     if (requests.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.mark_email_read_outlined, color: Colors.white24, size: 56),
             SizedBox(height: 12),
             Text(
-              'Bekleyen arkadaşlık isteği yok.',
+              tx(isEn, 'Bekleyen arkadaşlık isteği yok.', 'No pending friend requests.'),
               style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
             ),
           ],
@@ -540,7 +543,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                   children: [
                     Text(req, style: const TextStyle(color: AppColors.primaryText, fontSize: 13, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 2),
-                    const Text('Sana arkadaşlık isteği gönderdi', style: TextStyle(color: Colors.white54, fontSize: 10.5)),
+                    Text(tx(isEn, 'Sana arkadaşlık isteği gönderdi', 'Sent you a friend request'), style: TextStyle(color: Colors.white54, fontSize: 10.5)),
                   ],
                 ),
               ),
@@ -549,7 +552,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 onPressed: () {
                   notifier.acceptFriendRequest(req);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('$req arkadaş olarak eklendi')),
+                    SnackBar(content: Text(tx(isEn, '$req arkadaş olarak eklendi', '$req was added as a friend'))),
                   );
                 },
               ),
