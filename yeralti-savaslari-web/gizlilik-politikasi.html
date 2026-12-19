@@ -17,7 +17,6 @@
 <body>
 
   <!-- Kıvılcım & Parçacık Animasyon Canvas -->
-  <canvas id="ember-canvas"></canvas>
   <div class="ambient-glow ambient-top"></div>
 
   <!-- NAVBAR -->
@@ -44,101 +43,78 @@
 
   <main class="privacy-container container">
     <div class="privacy-header">
-      <span class="section-tag">YASAL BİLDİRİM & GÜVENLİK</span>
-      <h1>GİZLİLİK POLİTİKASI</h1>
+      <span class="section-tag">Gizlilik</span>
+      <h1>Gizlilik politikası</h1>
       <div class="privacy-meta">
-        <strong>Son Güncelleme:</strong> 26 Ağustos 2026 | <strong>Uygulama:</strong> Yeraltı Savaşları (Derin Kazı) | <strong>Platformlar:</strong> Android & iOS
+        <strong>Son güncelleme:</strong> 20 Aralık 2026 | <strong>Uygulama:</strong> Yeraltı Savaşları (Derin Kazı) | <strong>Platform:</strong> Android
       </div>
     </div>
 
     <div class="privacy-card">
-      <h2>1. Giriş ve Genel Bakış</h2>
+      <h2>1. Kapsam</h2>
       <p>
-        Bu Gizlilik Politikası, <strong>Yeraltı Savaşları (Derin Kazı)</strong> mobil uygulamasını ("Oyun", "Uygulama") kullanan tüm oyuncuların ("Kullanıcı") kişisel verilerinin toplanması, işlenmesi, saklanması ve korunmasına ilişkin usul ve esasları düzenlemektedir.
+        Bu sayfa, <strong>Yeraltı Savaşları (Derin Kazı)</strong> uygulamasının hangi verileri topladığını, bunları ne için kullandığını ve nasıl sildirebileceğinizi anlatır. Uygulama sizden T.C. kimlik numarası, adres, rehber erişimi veya banka bilgisi istemez. Konum izni de istemez.
       </p>
+
+      <h2>2. Toplanan veriler</h2>
+
+      <h3>Sunucuya gönderilenler (çevrimiçi modlar)</h3>
       <p>
-        Oyuncu gizliliğine ve güvenliğine en üst düzeyde önem veriyoruz. Uygulamamız 6698 sayılı <strong>Kişisel Verilerin Korunması Kanunu (KVKK)</strong>, Avrupa Birliği Genel Veri Koruma Tüzüğü (<strong>GDPR</strong>), Çocukların Çevrimiçi Gizliliğini Koruma Kuralları (<strong>COPPA</strong>) ile Google Play Store ve Apple App Store geliştirici gizlilik standartlarına tam uyumlu olarak tasarlanmıştır.
-      </p>
-      
-      <div class="privacy-highlight">
-        📌 <strong>Önemli Güvence:</strong> Yeraltı Savaşları, kullanıcılarından zorunlu T.C. kimlik numarası, ev adresi, telefon rehberi erişimi veya hassas banka/finans bilgisi talep etmez. Oyun deneyimi oyuncunun belirlediği takma ad (Kullanıcı Adı) ve sistem etiketi (#tag) üzerinden yürütülür.
-      </div>
-
-      <h2>2. Toplanan Veriler ve Toplanma Amaçları</h2>
-      <p>
-        Uygulamamızı oynarken sağlanan veya oyunun çalışması sırasında otomatik olarak üretilen veriler şunlardır:
-      </p>
-      
-      <h3>A. Oyuncu Tarafından Oluşturulan Veriler</h3>
-      <ul>
-        <li><strong>Oyuncu Takma Adı ve Oyuncu Etiketi:</strong> Oyun içinde belirlediğiniz isim (Örn: <em>Madenci Usta</em>) ve sistem tarafından üretilen oyuncu etiketi (Örn: <em>#5839</em>). Bu veriler skorbord, arkadaş listesi ve lobi odalarında kimliğinizi ayırt etmek için kullanılır.</li>
-        <li><strong>Arkadaş Listesi ve Sosyal İstekler:</strong> Eklediğiniz arkadaşlarınızın kullanıcı kimlikleri, arkadaşlık davetleri ve günlük hediyeleşme kayıtları.</li>
-      </ul>
-
-      <h3>B. Oyun İlerlemesi ve Durum Verileri</h3>
-      <ul>
-        <li><strong>Maden ve Katman Seviyesi:</strong> Ulaşılan derinlik (Kat 1 - Kat 500), açılan biyomlar ve kırılan blok istatistikleri.</li>
-        <li><strong>Envanter ve Maden Ekonomisi:</strong> Sahip olunan altın, elmas, bakır, demir, zümrüt, fosil, dinamit miktarları, kuşanılan aletler, silah seviyeleri ve kostüm tercihleri.</li>
-        <li><strong>Battle Royale ve Arena Başarıları:</strong> Toplam kupa sayısı, kazanılan maçlar, alt edilen canavar ve boss sayısı ile kazanılan başarı rozetleri.</li>
-      </ul>
-
-      <h3>C. Cihaz, Tercih ve Teknik Ayar Verileri</h3>
-      <ul>
-        <li><strong>Oyun İçi Ayarlar:</strong> Ses düzeyleri (Müzik & Efekt ses seviyesi), titreşim tercihi, grafik kalitesi (düşük, orta, yüksek), pil tasarrufu modu ve dil seçimi.</li>
-        <li><strong>Bildirim İzinleri:</strong> Enerji dolum bildirimi (<code>notificationsEnergyFull</code>), günlük görev hatırlatması (<code>notificationsDailyQuest</code>) ve arkadaşlık daveti (<code>notificationsInvites</code>) tercihleri.</li>
-      </ul>
-
-      <h2>3. Veri Depolama ve Sunucu İletişimi (cPanel API)</h2>
-      <p>
-        Yeraltı Savaşları iki kademeli veri saklama mimarisine sahiptir:
+        Oda kurma, eşleşme, arkadaş ekleme ve Battle Royale gibi çevrimiçi özellikleri kullandığınızda şu veriler sunucumuza gönderilir:
       </p>
       <ul>
-        <li><strong>Yerel Depolama (Cihaz Hafızası):</strong> Oyunun internet bağlantısı olmadan da akıcı çalışabilmesi için oyun içi ayarlar, yerel envanter ve tek kişilik madencilik kayıtları cihazınızın güvenli yerel hafızasında saklanır.</li>
-        <li><strong>Sunucu Senkronizasyonu (Güvenli REST API):</strong> Çok oyunculu (Ortak Sefer, Altına Hücum Yarışı, Battle Royale) modlar ve liderlik tablosu için veriler şifreli HTTPS bağlantısı üzerinden güvenli API sunucularımıza iletilir.</li>
+        <li>Seçtiğiniz oyuncu adı ve sistemin verdiği oyuncu etiketi (örneğin #5839)</li>
+        <li>Oturum anahtarı (cihazınızı sunucuda tanımak için üretilen rastgele bir değer)</li>
+        <li>Kupa sayısı, açılmış bölüm, altın ve elmas miktarı, kuşandığınız kostüm</li>
+        <li>Arkadaş listesi, arkadaşlık istekleri ve günlük hediye kayıtları</li>
+        <li>Katıldığınız odalar, maç içi olaylar (hareket, hasar, skor) ve eşleşme kuyruğu bilgisi (oyuncu adı ve ülke kodu)</li>
+        <li>Başka bir oyuncuyu bildirirseniz bildirim kaydı</li>
       </ul>
-
-      <h2>4. Reklamlar ve Performans Analizleri</h2>
       <p>
-        Oyunun ücretsiz sürdürülebilirliğini sağlamak ve olası çökmeleri tespit edip oyun performansını artırmak amacıyla güvenilir üçüncü taraf servisler kullanılabilir:
+        Sunucuya gönderilen veriler HTTPS ile iletilir. Çevrimiçi özellikleri kullanmazsanız oyun çevrimdışı çalışır.
       </p>
+
+      <h3>Yalnızca cihazınızda tutulanlar</h3>
       <ul>
-        <li><strong>Kişiselleştirilmiş Reklam Tercihi (<code>adsPersonalized</code>):</strong> Ayarlar ekranından reklam kişiselleştirmesini dilediğiniz an açıp kapatabilirsiniz. Kapatıldığında ilgi alanınıza göre özelleştirilmemiş genel reklamlar gösterilir.</li>
-        <li><strong>Anonim Hata ve Performans Analitiği (<code>analyticsEnabled</code>):</strong> Hata kayıtları, kare hızı (FPS) ve performans analizleri tamamen anonimleştirilmiş teknik veriler üzerinden toplanır. Bu veriler şahsi kimliğinizle asla eşleştirilmez.</li>
+        <li>Tek kişilik ilerlemeniz: bölümler, envanter, silah ve alet seviyeleri, görevler, başarımlar</li>
+        <li>Ayarlar: müzik ve efekt sesi, titreşim, bildirim tercihleri, dil</li>
       </ul>
 
-      <h2>5. Çocukların Gizliliği ve Aile Koruması</h2>
-      <p>
-        Yeraltı Savaşları her yaştan madencilik ve strateji sever oyuncular için tasarlanmıştır. 13 yaşın (veya bulunduğunuz ülkedeki yasal sınırın) altındaki çocuklardan bilerek ve isteyerek hiçbir kişisel tanımlayıcı veri toplamıyoruz. Eğer bir ebeveyn veya vasi çocuğunun izinsiz veri paylaştığını fark ederse, bizimle iletişime geçerek ilgili verilerin derhal silinmesini sağlayabilir.
-      </p>
-
-      <h2>6. Kullanıcı Hakları ve Veri Silme Talebi (Unutulma Hakkı)</h2>
-      <p>
-        KVKK Madde 11 ve uluslararası veri koruma mevzuatları uyarınca her oyuncumuz aşağıdaki haklara sahiptir:
-      </p>
+      <h3>Üçüncü taraf servisler</h3>
       <ul>
-        <li>Hangi verilerinin işlendiğini öğrenme ve bilgi talep etme hakkı,</li>
-        <li>Eksik veya yanlış işlenen bilgilerin düzeltilmesini isteme hakkı,</li>
-        <li><strong>Hesap ve Veri Silme Hakkı:</strong> Oyun içi Ayarlar menüsünden tüm yerel oyun verilerinizi dilediğiniz an sıfırlayabilir; sunucu kayıtlarınızın tamamen silinmesi için destek e-posta adresimize oyuncu etiketinizle (#tag) başvurabilirsiniz.</li>
+        <li><strong>Google AdMob:</strong> Reklam göstermek için kullanılır. AdMob, cihazınızın reklam kimliğini ve reklamla ilgili teknik verileri Google'ın kendi politikasına göre işleyebilir. Gereken bölgelerde Google'ın izin formu gösterilir.</li>
+        <li><strong>Firebase Cloud Messaging:</strong> Bildirim gönderebilmek için kullanılır. Cihaz jetonunu Google üretir, uygulama bu jetonu sunucumuza göndermez.</li>
       </ul>
 
-      <h2>7. Güvenlik Önlemleri</h2>
+      <h2>3. Reklamlar</h2>
       <p>
-        Verileriniz yetkisiz erişim, kayıp, kötüye kullanım veya ifşaya karşı endüstri standardı SSL/TLS şifreleme protokolleri ve güvenli sunucu mimarileriyle titizlikle korunmaktadır.
+        Uygulamada banner, geçiş ve ödüllü reklamlar bulunur. Ödüllü reklamı yalnızca siz isterseniz izlersiniz. Android'in ayarlarından reklam kimliğinizi sıfırlayabilir ya da reklam kişiselleştirmesini kapatabilirsiniz. Uygulama içinde ayrı bir reklam tercihi ekranı yoktur.
       </p>
 
-      <h2>8. Politika Değişiklikleri</h2>
+      <h2>4. Çocuklar</h2>
       <p>
-        Oyunumuza yeni özellikler, biyomlar veya oyun modları eklendikçe Gizlilik Politikamız güncellenebilir. Herhangi bir değişiklik durumunda bu sayfanın üst kısmındaki "Son Güncelleme" tarihi yenilenecektir.
+        Uygulama 13 yaş altı çocuklara yönelik değildir ve bu yaş grubundan bilerek veri toplamayız. Çocuğunuzun bize veri verdiğini düşünüyorsanız aşağıdaki adrese yazın, ilgili kayıtları sileriz.
       </p>
 
-      <h2 id="contact">9. İletişim ve Destek</h2>
+      <h2>5. Verilerin saklanması ve silinmesi</h2>
+      <ul>
+        <li><strong>Cihazdaki veriler:</strong> Uygulamayı silmenizle ya da Android ayarlarından uygulama verilerini temizlemenizle silinir.</li>
+        <li><strong>Sunucudaki hesap ve veriler:</strong> Şu an uygulama içinde bir silme düğmesi yoktur. Silinmesini istiyorsanız aşağıdaki e-posta adresine oyuncu adınız ve etiketinizle (#tag) yazın.</li>
+        <li>KVKK madde 11 kapsamındaki bilgi alma, düzeltme ve silme taleplerinizi de aynı adrese iletebilirsiniz.</li>
+      </ul>
+
+      <h2>6. Değişiklikler</h2>
       <p>
-        Gizlilik Politikamız, veri güvenliği veya hesap silme taleplerinizle ilgili her türlü soru için bizimle iletişime geçebilirsiniz:
+        Uygulamaya yeni özellikler eklendikçe bu sayfa güncellenebilir. Değişiklik olduğunda en üstteki "Son güncelleme" tarihi yenilenir.
+      </p>
+
+      <h2 id="contact">7. İletişim</h2>
+      <p>
+        Gizlilik, veri silme ve destek konularında:
       </p>
       <div class="privacy-highlight">
-        📧 <strong>Destek E-Posta:</strong> <a href="mailto:olmez.tech@gmail.com.tr" style="color: var(--gold-text); text-decoration: none; font-weight: bold;">olmez.tech@gmail.com.tr</a><br>
-        🌐 <strong>Resmi Web Sitesi:</strong> <a href="https://yeraltisavaslari.olmeztech.com.tr" style="color: var(--cyan-text); text-decoration: none;">yeraltisavaslari.olmeztech.com.tr</a><br>
-        🎮 <strong>Geliştirici / Yayıncı:</strong> Yeraltı Savaşları Oyun Geliştirme Ekibi
+        <strong>E-posta:</strong> <a href="mailto:olmez.tech@gmail.com.tr" style="color: var(--gold-text); text-decoration: none; font-weight: bold;">olmez.tech@gmail.com.tr</a><br>
+        <strong>Web sitesi:</strong> <a href="https://yeraltisavaslari.olmeztech.com.tr" style="color: var(--cyan-text); text-decoration: none;">yeraltisavaslari.olmeztech.com.tr</a>
       </div>
     </div>
   </main>
