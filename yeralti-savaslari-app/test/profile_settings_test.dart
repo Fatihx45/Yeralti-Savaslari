@@ -18,7 +18,6 @@ void main() {
         musicVolume: 0.5,
         sfxVolume: 0.7,
         vibrationEnabled: false,
-        batterySaverMode: true,
       );
 
       final state = container.read(gameNotifierProvider);
@@ -26,7 +25,6 @@ void main() {
       expect(state.player.musicVolume, 0.5);
       expect(state.player.sfxVolume, 0.7);
       expect(state.player.vibrationEnabled, false);
-      expect(state.player.batterySaverMode, true);
       container.dispose();
     });
 
@@ -81,7 +79,6 @@ void main() {
         musicVolume: 0.2,
         sfxVolume: 0.1,
         vibrationEnabled: false,
-        batterySaverMode: true,
       );
 
       notifier.activateAllSettings();
@@ -94,8 +91,6 @@ void main() {
       expect(state.player.notificationsEnergyFull, true);
       expect(state.player.notificationsDailyQuest, true);
       expect(state.player.notificationsInvites, true);
-      expect(state.player.graphicsQuality, 'high');
-      expect(state.player.batterySaverMode, false);
       container.dispose();
     });
   });

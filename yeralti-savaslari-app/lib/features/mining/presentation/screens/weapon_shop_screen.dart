@@ -413,7 +413,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
         _buildUpgradeCard(
           icon: Icons.gps_fixed_rounded,
           title: tx(en, 'Tabanca Mermisi Paketi', 'Pistol Ammo Pack'),
-          desc: tx(en, 'Standart 9mm tabanca mermisi (+15 Mermi ekler).', 'Standard 9mm pistol rounds (+15 ammo).'),
+          desc: tx(en, 'Tabanca mermisi paketi (+15 Mermi).', 'Pistol ammo pack (+15 ammo).'),
           cost: 120,
           onBuy: () {
             ref.read(gameNotifierProvider.notifier).buyAmmopack(15, 120);
@@ -424,7 +424,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
         _buildUpgradeCard(
           icon: Icons.flash_on_rounded,
           title: tx(en, 'Tüfek Yüksek Kalibre Mermisi', 'High-Caliber Rifle Ammo'),
-          desc: tx(en, 'Yüksek delici güce sahip tüfek mermisi şarjörü (+30 Mermi ekler).', 'High-penetration rifle magazine (+30 ammo).'),
+          desc: tx(en, 'Tüfek mermisi paketi (+30 Mermi).', 'Rifle ammo pack (+30 ammo).'),
           cost: 220,
           onBuy: () {
             ref.read(gameNotifierProvider.notifier).buyAmmopack(30, 220);
@@ -435,7 +435,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
         _buildUpgradeCard(
           icon: Icons.scatter_plot_rounded,
           title: tx(en, 'Pompalı Saçma Fişekleri', 'Shotgun Shells'),
-          desc: tx(en, 'Geniş saçılımlı ağır av fişeği paketi (+20 Mermi ekler).', 'Wide-spread heavy shell pack (+20 ammo).'),
+          desc: tx(en, 'Pompalı mermisi paketi (+20 Mermi).', 'Shotgun shell pack (+20 ammo).'),
           cost: 280,
           onBuy: () {
             ref.read(gameNotifierProvider.notifier).buyAmmopack(20, 280);
@@ -446,7 +446,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
         _buildUpgradeCard(
           icon: Icons.rocket_launch_rounded,
           title: tx(en, 'Roket & Lazer Enerji Paketi', 'Rocket & Laser Energy Pack'),
-          desc: tx(en, 'Yıkıcı patlayıcı roketler ve lazer hücreleri (+10 Mermi ekler).', 'Explosive rockets and laser cells (+10 ammo).'),
+          desc: tx(en, 'Roketatar ve lazer silahı için mermi (+10 Mermi).', 'Ammo for the rocket launcher and laser gun (+10 ammo).'),
           cost: 380,
           onBuy: () {
             ref.read(gameNotifierProvider.notifier).buyAmmopack(10, 380);

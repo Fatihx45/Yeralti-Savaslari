@@ -57,11 +57,7 @@ class PlayerStateModel {
   final bool notificationsEnergyFull;
   final bool notificationsDailyQuest;
   final bool notificationsInvites;
-  final String graphicsQuality; // 'low', 'medium', 'high'
-  final bool batterySaverMode;
   final String languageCode;
-  final bool adsPersonalized;
-  final bool analyticsEnabled;
   final List<String> achievementIds;
   final List<String> showcaseBadgeIds; // Vitrinde sergilenen rozetler (Max 3)
   final int tilesBrokenTotal;
@@ -121,11 +117,7 @@ class PlayerStateModel {
     this.notificationsEnergyFull = true,
     this.notificationsDailyQuest = true,
     this.notificationsInvites = true,
-    this.graphicsQuality = 'high',
-    this.batterySaverMode = false,
     this.languageCode = 'tr',
-    this.adsPersonalized = true,
-    this.analyticsEnabled = true,
     this.achievementIds = const [],
     this.showcaseBadgeIds = const ['ach_first_dig'],
     this.tilesBrokenTotal = 0,
@@ -259,11 +251,7 @@ class PlayerStateModel {
     bool? notificationsEnergyFull,
     bool? notificationsDailyQuest,
     bool? notificationsInvites,
-    String? graphicsQuality,
-    bool? batterySaverMode,
     String? languageCode,
-    bool? adsPersonalized,
-    bool? analyticsEnabled,
     List<String>? achievementIds,
     List<String>? showcaseBadgeIds,
     int? tilesBrokenTotal,
@@ -310,11 +298,7 @@ class PlayerStateModel {
       notificationsEnergyFull: notificationsEnergyFull ?? this.notificationsEnergyFull,
       notificationsDailyQuest: notificationsDailyQuest ?? this.notificationsDailyQuest,
       notificationsInvites: notificationsInvites ?? this.notificationsInvites,
-      graphicsQuality: graphicsQuality ?? this.graphicsQuality,
-      batterySaverMode: batterySaverMode ?? this.batterySaverMode,
       languageCode: languageCode ?? this.languageCode,
-      adsPersonalized: adsPersonalized ?? this.adsPersonalized,
-      analyticsEnabled: analyticsEnabled ?? this.analyticsEnabled,
       achievementIds: achievementIds ?? this.achievementIds,
       showcaseBadgeIds: showcaseBadgeIds ?? this.showcaseBadgeIds,
       tilesBrokenTotal: tilesBrokenTotal ?? this.tilesBrokenTotal,
@@ -363,11 +347,7 @@ class PlayerStateModel {
       'notificationsEnergyFull': notificationsEnergyFull,
       'notificationsDailyQuest': notificationsDailyQuest,
       'notificationsInvites': notificationsInvites,
-      'graphicsQuality': graphicsQuality,
-      'batterySaverMode': batterySaverMode,
       'languageCode': languageCode,
-      'adsPersonalized': adsPersonalized,
-      'analyticsEnabled': analyticsEnabled,
       'achievementIds': achievementIds,
       'showcaseBadgeIds': showcaseBadgeIds,
       'tilesBrokenTotal': tilesBrokenTotal,
@@ -518,11 +498,7 @@ class PlayerStateModel {
       notificationsEnergyFull: json['notificationsEnergyFull'] as bool? ?? true,
       notificationsDailyQuest: json['notificationsDailyQuest'] as bool? ?? true,
       notificationsInvites: json['notificationsInvites'] as bool? ?? true,
-      graphicsQuality: json['graphicsQuality'] as String? ?? 'high',
-      batterySaverMode: json['batterySaverMode'] as bool? ?? false,
       languageCode: json['languageCode'] as String? ?? 'tr',
-      adsPersonalized: json['adsPersonalized'] as bool? ?? true,
-      analyticsEnabled: json['analyticsEnabled'] as bool? ?? true,
       achievementIds: loadedAchievements,
       showcaseBadgeIds: loadedShowcase.isNotEmpty ? loadedShowcase : const ['ach_first_dig'],
       tilesBrokenTotal: json['tilesBrokenTotal'] as int? ?? 0,

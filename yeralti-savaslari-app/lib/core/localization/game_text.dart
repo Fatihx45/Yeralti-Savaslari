@@ -44,15 +44,15 @@ String weaponDesc(WeaponType w, bool isEn) {
   if (!isEn) return w.description;
   switch (w) {
     case WeaponType.pistol:
-      return 'Standard light weapon. Fast with basic damage.';
+      return 'Light weapon. Low damage, 15 rounds.';
     case WeaponType.rifle:
-      return 'Fast, effective ranged rifle. Good damage to enemies.';
+      return 'Stronger than the pistol, lighter than the shotgun. 25 rounds.';
     case WeaponType.shotgun:
-      return 'Heavy spread damage! Shatters crates and enemies.';
+      return 'Heavy damage at close range. 10 rounds.';
     case WeaponType.laserGun:
-      return 'High-tech energy weapon. Pierces heavy armor.';
+      return 'Breaks hard blocks. 12 rounds.';
     case WeaponType.rocketLauncher:
-      return 'Massive blast! Huge damage and block destruction.';
+      return 'Highest damage, only 6 rounds.';
   }
 }
 

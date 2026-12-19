@@ -1405,11 +1405,7 @@ class GameNotifier extends StateNotifier<GameState> {
     bool? notificationsEnergyFull,
     bool? notificationsDailyQuest,
     bool? notificationsInvites,
-    String? graphicsQuality,
-    bool? batterySaverMode,
     String? languageCode,
-    bool? adsPersonalized,
-    bool? analyticsEnabled,
   }) {
     final newSfx = sfxVolume ?? state.player.sfxVolume;
     final newMusic = musicVolume ?? state.player.musicVolume;
@@ -1433,11 +1429,7 @@ class GameNotifier extends StateNotifier<GameState> {
         notificationsEnergyFull: notificationsEnergyFull,
         notificationsDailyQuest: notificationsDailyQuest,
         notificationsInvites: notificationsInvites,
-        graphicsQuality: graphicsQuality,
-        batterySaverMode: batterySaverMode,
         languageCode: languageCode,
-        adsPersonalized: adsPersonalized,
-        analyticsEnabled: analyticsEnabled,
       ),
     );
     _saveState();
@@ -1481,10 +1473,6 @@ class GameNotifier extends StateNotifier<GameState> {
         notificationsEnergyFull: true,
         notificationsDailyQuest: true,
         notificationsInvites: true,
-        graphicsQuality: 'high',
-        batterySaverMode: false,
-        adsPersonalized: true,
-        analyticsEnabled: true,
       ),
       lastMessage: 'Tüm ayarlar, sesler ve bildirimler %100 aktif edildi!',
     );
