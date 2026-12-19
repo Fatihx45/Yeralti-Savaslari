@@ -20,19 +20,55 @@
 
 ## Oyun
 
-Oyuncu bir ızgaradaki blokları kırarak maden, hazine ve alet toplar. Her kazı hamlesi enerji harcar; bloklar arasında düşmanlar, patlayıcı kutular (TNT) ve gizli mayınlar vardır. Kazıdan çıkan altın ve elmasla silah, alet ve zırh yükseltilir.
+Oyuncu yukarıdan görünen bir ızgarada ilerler. Blokları kırarak maden, hazine ve alet toplar, düşmanlarla savaşır, bölümü bitirince bir sonrakine geçer. Her kazı hamlesi enerji harcar; bloklar arasında düşmanlar, patlayıcı kutular (TNT) ve gizli mayınlar vardır. Kazıdan çıkan altın ve elmasla silah, alet ve zırh yükseltilir.
+
+### Bir bölüm nasıl oynanır
+
+1. Sol kolla yön seçilir, **KAZ / VUR** tuşu önündeki bloğa vurur. Blok kırılınca içinden altın, maden, mermi, enerji ya da alet çıkabilir.
+2. **ATEŞ ET** tuşu elde tutulan silahla baktığınız yöne ateş eder; mermi sınırlıdır, kutulardan çıkar ya da mağazadan alınır.
+3. Canınız ve enerjiniz üstteki çubuklarda görünür. Enerji zamanla yenilenir.
+4. **ÇANTA** düğmesi envanteri açar. Dinamit (TNT) çevredeki blokları ve düşmanları patlatır.
+5. Haritadaki tüm bloklar temizlenince bölüm biter ve bir sonrakine geçilir; her biyomun sonunda boss çıkar.
+6. Canınız tükenirse ödüllü reklam izleyip canlanabilir ya da bölümü yeniden başlatabilirsiniz.
+
+İlk açılışta kısa bir tanıtım (onboarding) ve oyun içi öğretici bölüm adımları gösterilir.
+
+### Oyun modları
 
 | Mod | Ayrıntı |
 |---|---|
-| **Kampanya** | 500 bölüm, 10 biyom. Her biyom 50 bölüm sürer ve sonunda boss vardır. Zorluk bölüm numarasıyla artar. |
-| **Ekip kazısı** | Yapay zekâ madencilerden oluşan 1-10 kişilik takım. Madenciler uzmanlık alanına göre kazar, bot yön seçimi yakındaki değerli bloklara doğru ağırlıklıdır. |
-| **Battle Royale** | 2-10 oyuncu. Oda kurma, odaya katılma ve otomatik eşleşme. Süre dolunca kutular kalkar ve serbest dövüş başlar. |
-| **Günlük içerik** | Günlük madeni, 7 günlük giriş serisi, haftalık görevler, başarımlar. |
-| **Ekonomi** | Atölyede alet ve silah yükseltme (5 seviye), silah mağazası, mermi sistemi, kozmetikler, ödüllü reklamla seri kurtarma. |
+| **Kampanya** | 500 bölüm, 10 biyom. Her biyom 50 bölüm sürer ve sonunda boss vardır. Zorluk bölüm numarasıyla artar; bölüm yapılandırması `stage_config_model.dart` içindedir. |
+| **Ekip kazısı** | Yapay zekâ madencilerden oluşan 1-10 kişilik takım. Madenciler uzmanlık alanına göre kazar, yön seçimi yakındaki değerli bloklara doğru ağırlıklıdır. Takım lobisinden kadro seçilir. |
+| **Battle Royale** | 2-10 oyuncu. Oda kurma, odaya katılma ve otomatik eşleşme. Önce kutu toplama (yağma) aşaması, süre dolunca serbest dövüş (deathmatch) başlar. Boş yerler yapay zekâ botlarıyla doldurulabilir. |
+| **Günlük içerik** | Günlük madeni, 7 günlük giriş serisi (altın ve elmas ödülleri), haftalık görevler, başarımlar. |
+| **Sosyal** | Arkadaş ekleme (oyuncu adı + `#ETIKET`), istek kabul/ret, favoriler, günlük hediye gönderme/alma, odaya davet. |
+
+### Silahlar, aletler ve yükseltmeler
+
+| Grup | İçerik |
+|---|---|
+| **Silahlar** | Tabanca, Tüfek, Pompalı, Lazer Silahı, Roketatar. Her biri satın alınır, kuşanılır ve yükseltilir; hasar ve ses efekti silaha göre değişir. |
+| **Aletler** | Tornavida, Kürek, Kazma, Balta, Beyzbol Sopası, Elmas Kazma. Alet seviyesi bloğa verilen hasarı belirler; envanter slotları genişletilebilir. |
+| **Atölye yükseltmeleri** | Kazma, Çekiç, Şans ve Enerji. Her biri 5 seviyeye kadar çıkar. |
+| **Diğer** | Mermi paketleri, zırh (kalkan) yükseltmesi, prestij sıfırlaması, kostümler (skin). |
+
+### Düşmanlar
+
+Her biyomun kendi düşman kadrosu vardır: üç sıradan düşman, bir elit ve bir boss. Örneğin ilk biyomda Haydut Kazıcı, Maden Sıçanı, Kaya Böceği, Haydut Muhafız ve Kral Haydut; sonrakilerde Bakır Savaşçısı, Duman Ruhu, Demir Şövalye, Demir Dev Golem gibi düşmanlar çıkar. Can, hasar ve altın ödülü kademeli artar; boss'lar ek olarak elmas verir.
 
 ### Biyomlar
 
 Kızıl Toprak Vadisi, Bakır Yamaçları, Kömür Galerileri, Demir Kemer, Zümrüt Mağaraları, Obsidyen Yarıkları, Ejder Damarı, Buzul Çekirdeği, Volkanik Uçurum, Titan'ın Kalbi.
+
+### Ekonomi ve reklamlar
+
+- Para birimleri: **altın** (kazı ve savaştan) ve **elmas** (boss, görev, günlük ödül).
+- Google AdMob: geçiş reklamı (en az 3 dakika arayla) ve ödüllü reklam (ölünce canlanma, kaçırılan giriş serisini kurtarma). Zorunlu satın alma yoktur.
+- İlerleme cihazda saklanır; çevrimiçi hesap sunucuda oyuncu profili ve eşleşme verisi için kullanılır.
+
+### Ses, bildirim ve ayarlar
+
+Efekt ve müzik sesi ayrı ayarlanır, titreşim açılıp kapatılır. Yerel bildirimler: enerji doldu, haftalık görev hatırlatıcısı. Uygulama Türkçe ve İngilizce çalışır, dil menüden değiştirilir.
 
 ### Ekran görüntüleri
 
@@ -127,7 +163,7 @@ Reklam birimleri: debug ve profile derlemelerinde Google'ın test kimlikleri, ya
 
 ### Testler
 
-`test/` altında oyun mantığı, bölüm yapılandırması, yükseltme ve mağaza, ekip kazısı, Battle Royale, çok oyunculu mantık, arkadaş sistemi, yerelleştirme, ses ve ekran testleri bulunur.
+`test/` altında 18 test dosyası vardır: oyun mantığı, bölüm yapılandırması, yükseltme ve mağaza, ekip kazısı, Battle Royale, çok oyunculu mantık, arkadaş sistemi, yerelleştirme, ses ve ekran testleri bulunur.
 
 ### Bağımlılıklar
 
@@ -136,7 +172,7 @@ Reklam birimleri: debug ve profile derlemelerinde Google'ın test kimlikleri, ya
 ## Durum
 
 - Hedef platform Android (`tr.com.olmeztech.yeraltisavaslari`). Dil: Türkçe ve İngilizce.
-- Arkadaş ekranı yazılmıştır, ana menüdeki girişi şimdilik "yakında" olarak kapalıdır.
+- Arkadaş ekranı ana menüden açılır (ekleme, istek, hediye, davet).
 - iOS, web, Windows, macOS ve Linux klasörleri Flutter iskeleti olarak durur, bu platformlar için yayın yapılmadı.
 
 ## Lisans
