@@ -13,8 +13,8 @@ void main() {
       final container = ProviderContainer();
       final state = container.read(gameNotifierProvider);
 
-      expect(state.player.friends.isNotEmpty, true);
-      expect(state.player.friendRequests.isNotEmpty, true);
+      expect(state.player.friends, isEmpty);
+      expect(state.player.friendRequests, isEmpty);
       expect(state.player.playerTag.startsWith('#'), true);
       expect(state.player.trophies >= 0, true);
       container.dispose();
@@ -59,6 +59,7 @@ void main() {
       final container = ProviderContainer();
       final notifier = container.read(gameNotifierProvider.notifier);
 
+      notifier.acceptFriendRequest('Test #1111');
       final firstFriend = notifier.state.player.friends.first;
       notifier.removeFriend(firstFriend.uid);
 
@@ -70,6 +71,7 @@ void main() {
       final container = ProviderContainer();
       final notifier = container.read(gameNotifierProvider.notifier);
 
+      notifier.acceptFriendRequest('Test #1111');
       final FriendModel friendWithGift = notifier.state.player.friends.firstWhere((f) => f.hasGiftAvailable);
       final initialEnergy = notifier.state.player.energy;
       final initialGold = notifier.state.player.gold;

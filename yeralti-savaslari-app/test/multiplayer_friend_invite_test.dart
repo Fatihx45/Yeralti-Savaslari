@@ -36,8 +36,8 @@ void main() {
     });
 
     test('GameNotifier arkadaşlar listesinde ID (#TAG) ile arama yapılabilmeli', () {
-      final friends = gameNotifier.state.player.friends;
-      final found = friends.where((f) => f.playerTag == '#1042').firstOrNull;
+      gameNotifier.acceptFriendRequest('KayaKıran #1042');
+      final found = gameNotifier.state.player.friends.where((f) => f.playerTag == '#1042').firstOrNull;
 
       expect(found, isNotNull);
       expect(found!.name, equals('KayaKıran'));

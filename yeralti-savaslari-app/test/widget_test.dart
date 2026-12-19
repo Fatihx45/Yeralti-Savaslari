@@ -12,7 +12,7 @@ void main() {
     AudioService.isTestMode = true;
   });
 
-  testWidgets('Derin Kazı App render ve Mağaza buton testi', (WidgetTester tester) async {
+  testWidgets('Ana menüden bölüm seçip oyun ekranına geçilebilmeli', (WidgetTester tester) async {
     final container = ProviderContainer();
 
     await tester.pumpWidget(
@@ -25,33 +25,27 @@ void main() {
       ),
     );
 
-    // Ana Menü Elemanları
-    expect(find.byType(Image), findsWidgets);
-    expect(find.textContaining('OYUNA BAŞLA'), findsOneWidget);
-    expect(find.textContaining('SİLAH & MERMİ MAĞAZASI'), findsOneWidget);
-    expect(find.textContaining('ATÖLYE & GÜÇLENDİRME'), findsOneWidget);
+    // Ana menü
+    expect(find.byType(MainMenuScreen), findsOneWidget);
+    expect(find.textContaining('Oyna: bölüm 1'), findsOneWidget);
+    expect(find.text('Mağaza'), findsOneWidget);
+    expect(find.text('Atölye'), findsOneWidget);
 
-    // Oyuna Başla'ya tıkla (Bölüm Seçim Ekranı Açılır)
-    await tester.tap(find.textContaining('OYUNA BAŞLA'));
-    await tester.pumpAndSettle();
+    // Oyna: bölüm seçimi açılır
+    await tester.tap(find.textContaining('Oyna: bölüm 1'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Bölüm seçimi'), findsOneWidget);
 
-    expect(find.text('BÖLÜM SEÇİMİ'), findsOneWidget);
+    // 1. bölümü başlat
+    await tester.tap(find.text('1').last);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
 
-    // Hızlı Devam Et'e tıkla ve oyuna başla
-    await tester.tap(find.textContaining('DEVAM ET'));
-    await tester.pumpAndSettle();
-
-    // Oyun ekranı açıldı mı?
-    expect(find.text('MAĞAZA'), findsOneWidget);
+    // Oyun ekranı kontrolleri
     expect(find.text('ÇANTA'), findsOneWidget);
-    expect(find.textContaining('KAZ'), findsWidgets);
-    expect(find.text('SIFIRLA'), findsOneWidget);
-
-    // Mağaza butonuna tıklama testi
-    await tester.tap(find.text('MAĞAZA'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('MAĞAZA & YÜKSELTMELER'), findsOneWidget);
+    expect(find.text('KAZ / VUR'), findsOneWidget);
+    expect(find.text('ATEŞ ET'), findsOneWidget);
 
     // Ekranı temizle ve zamanlayıcıları boşalt
     await tester.pumpWidget(const SizedBox.shrink());

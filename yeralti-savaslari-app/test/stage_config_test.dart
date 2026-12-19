@@ -11,7 +11,7 @@ void main() {
       expect(config.biomeName, 'Kızıl Toprak Vadisi');
       expect(config.rows, 13);
       expect(config.columns, 23);
-      expect(config.hpMultiplier, 1.00);
+      expect(config.hpMultiplier, 0.85);
       expect(config.bossType, BossType.none);
     });
 

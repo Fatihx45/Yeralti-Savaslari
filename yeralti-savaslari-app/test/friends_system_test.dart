@@ -8,8 +8,14 @@ void main() {
   group('Arkadaş ve Multiplayer Sistemi Mantık Testleri (v1.1 Hazırlık)', () {
     late GameNotifier notifier;
 
+    GameNotifier seededNotifier() {
+      final n = GameNotifier();
+      n.acceptFriendRequest('KayaKıran #1042');
+      return n;
+    }
+
     setUp(() {
-      notifier = GameNotifier();
+      notifier = seededNotifier();
     });
 
     test('Başlangıçta oyuncunun geçerli bir 4 haneli playerTag etiketi olmalı', () {
@@ -18,19 +24,13 @@ void main() {
       expect(tag.length, greaterThanOrEqualTo(4));
     });
 
-    test('Başlangıç arkadaş listesinde 4 adet varsayılan arkadaş bulunmalı ve durumları doğru olmalı', () {
-      final friends = notifier.state.player.friends;
-      expect(friends.length, greaterThanOrEqualTo(4));
+    test('Yeni oyuncunun arkadaş listesi boş başlamalı, kabul edilen arkadaş online görünmeli', () {
+      expect(GameNotifier().state.player.friends, isEmpty);
 
-      final onlineFriend = friends.firstWhere((f) => f.status == FriendStatus.online);
-      expect(onlineFriend.name, equals('KayaKıran'));
-      expect(onlineFriend.playerTag, equals('#1042'));
-
-      final miningFriend = friends.firstWhere((f) => f.status == FriendStatus.inMining);
-      expect(miningFriend.name, equals('AltınAvcısı'));
-
-      final brFriend = friends.firstWhere((f) => f.status == FriendStatus.inBattleRoyale);
-      expect(brFriend.name, equals('ElmasKralı'));
+      final friend = notifier.state.player.friends.single;
+      expect(friend.name, equals('KayaKıran'));
+      expect(friend.playerTag, equals('#1042'));
+      expect(friend.status, FriendStatus.online);
     });
 
     test('Arkadaşa günlük hediye gönderme giftSentToday değerini true yapmalı', () {

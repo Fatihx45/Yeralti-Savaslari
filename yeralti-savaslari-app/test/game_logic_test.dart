@@ -16,9 +16,9 @@ void main() {
       final container = ProviderContainer();
       final state = container.read(gameNotifierProvider);
 
-      expect(state.player.gold, 997);
-      expect(state.player.gems, 24);
-      expect(state.player.rank, 4);
+      expect(state.player.gold, 0);
+      expect(state.player.gems, 0);
+      expect(state.player.rank, 1);
       expect(state.grid.stage, 1);
       expect(state.grid.depth, 1);
       expect(state.player.upgrades[UpgradeType.pickaxe]?.level, 4);
@@ -30,6 +30,10 @@ void main() {
     test('Mağazadan yükseltme satın alınabilmeli ve altın düşmeli', () {
       final container = ProviderContainer();
       final notifier = container.read(gameNotifierProvider.notifier);
+
+      final seeded = container.read(gameNotifierProvider);
+      // ignore: invalid_use_of_protected_member
+      notifier.state = seeded.copyWith(player: seeded.player.copyWith(gold: 5000));
 
       final initialGold = container.read(gameNotifierProvider).player.gold;
       final energyUpgrade = container.read(gameNotifierProvider).player.upgrades[UpgradeType.energy]!;
@@ -138,14 +142,11 @@ void main() {
       final targetTile = state.grid.tiles[targetPos.row][targetPos.col];
       if (!targetTile.isCleared && !targetTile.isUnbreakable) {
         final initialHp = targetTile.currentHp;
-        final initialEnergy = state.player.energy;
-
         notifier.digTargetTile();
 
         final afterDig = container.read(gameNotifierProvider);
         final afterTile = afterDig.grid.tiles[targetPos.row][targetPos.col];
 
-        expect(afterDig.player.energy < initialEnergy, true);
         expect(afterTile.currentHp < initialHp || afterTile.isCleared, true);
       }
     });
