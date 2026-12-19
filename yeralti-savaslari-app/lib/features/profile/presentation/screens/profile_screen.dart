@@ -605,7 +605,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: 2),
           Text(label,
               style: AppTheme.label
-                  .copyWith(color: AppColors.secondaryText, fontSize: 9.5)),
+                  .copyWith(color: AppColors.secondaryText, fontSize: 10)),
         ],
       ),
     );
@@ -735,7 +735,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     alignment: Alignment.centerRight,
                     child: Text('$currentVal / ${badge.targetValue}',
                         style: AppTheme.label.copyWith(
-                            color: AppColors.disabledText, fontSize: 9.5)),
+                            color: AppColors.disabledText, fontSize: 10)),
                   ),
                 ],
               ),

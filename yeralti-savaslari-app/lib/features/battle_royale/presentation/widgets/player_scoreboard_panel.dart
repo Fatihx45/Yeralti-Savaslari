@@ -47,7 +47,7 @@ class PlayerScoreboardPanel extends ConsumerWidget {
                 'Madenciler',
                 style: TextStyle(
                   color: AppColors.goldText,
-                  fontSize: 8,
+                  fontSize: 10,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
                 ),
@@ -115,7 +115,7 @@ class PlayerScoreboardPanel extends ConsumerWidget {
                       name,
                       style: TextStyle(
                         color: isAlive ? Colors.white : Colors.white38,
-                        fontSize: 8,
+                        fontSize: 10,
                         fontWeight: isMe ? FontWeight.bold : FontWeight.normal,
                         decoration: isAlive ? null : TextDecoration.lineThrough,
                       ),
@@ -130,7 +130,7 @@ class PlayerScoreboardPanel extends ConsumerWidget {
               isAlive ? '$hp' : 'X',
               style: TextStyle(
                 color: isAlive ? AppColors.badgeRed : Colors.grey,
-                fontSize: 8,
+                fontSize: 10,
                 fontWeight: FontWeight.bold,
               ),
             ),

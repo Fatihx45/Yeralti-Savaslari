@@ -511,7 +511,7 @@ class _TurboDigButtonState extends ConsumerState<_TurboDigButton> {
             Text(
               AppStrings.tr('dig_hit', lang: ref.watch(gameNotifierProvider.select((s) => s.player.languageCode))),
               style: const TextStyle(
-                fontSize: 9,
+                fontSize: 10,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 0.5,
                 color: AppColors.goldText,
@@ -594,7 +594,7 @@ class _TurboShootButtonState extends ConsumerState<_TurboShootButton> {
             Text(
               AppStrings.tr('fire', lang: lang),
               style: const TextStyle(
-                fontSize: 9,
+                fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
                 color: AppColors.primaryText,
@@ -610,7 +610,7 @@ class _TurboShootButtonState extends ConsumerState<_TurboShootButton> {
               child: Text(
                 '${player.currentAmmo}',
                 style: TextStyle(
-                  fontSize: 8.5,
+                  fontSize: 10,
                   fontWeight: FontWeight.bold,
                   color: hasAmmo ? Colors.amberAccent : Colors.redAccent,
                 ),

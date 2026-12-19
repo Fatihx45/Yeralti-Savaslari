@@ -263,7 +263,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
                                 isMax ? 'MAX LV.5' : tx(en, 'Seviye $currentLvl/5', 'Level $currentLvl/5'),
                                 style: TextStyle(
                                   color: isMax ? Colors.black : AppColors.goldText,
-                                  fontSize: 8,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -476,7 +476,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
                                 isMax ? 'MAX LV.5' : tx(en, 'Seviye $currentLvl/5', 'Level $currentLvl/5'),
                                 style: TextStyle(
                                   color: isMax ? Colors.black : AppColors.neonGreen,
-                                  fontSize: 8,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -577,7 +577,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white60, fontSize: 9)),
+        Text(label, style: const TextStyle(color: Colors.white60, fontSize: 10)),
         const SizedBox(height: 1),
         Row(
           mainAxisSize: MainAxisSize.min,

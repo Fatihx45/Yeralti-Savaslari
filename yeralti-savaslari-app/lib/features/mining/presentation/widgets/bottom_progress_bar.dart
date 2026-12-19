@@ -78,7 +78,7 @@ class BottomProgressBar extends ConsumerWidget {
                 hint,
                 style: AppTheme.label.copyWith(
                   color: AppColors.disabledText,
-                  fontSize: 9,
+                  fontSize: 10,
                 ),
               ),
               const SizedBox(width: 6),

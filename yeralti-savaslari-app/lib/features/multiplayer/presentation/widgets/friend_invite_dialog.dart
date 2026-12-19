@@ -164,7 +164,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(tx(isEn, 'Senin oyuncu ID numaran:', 'Your player ID:'), style: TextStyle(color: Colors.white60, fontSize: 9.5)),
+                      Text(tx(isEn, 'Senin oyuncu ID numaran:', 'Your player ID:'), style: TextStyle(color: Colors.white60, fontSize: 10)),
                       Text(
                         player.playerTag,
                         style: const TextStyle(color: AppColors.goldText, fontSize: 15, fontWeight: FontWeight.bold, letterSpacing: 1.5),
@@ -332,7 +332,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                                         const SizedBox(width: 6),
                                         Text(
                                           friend.status.displayName,
-                                          style: const TextStyle(fontSize: 9.5, color: Colors.white54),
+                                          style: const TextStyle(fontSize: 10, color: Colors.white54),
                                         ),
                                       ],
                                     ),
@@ -348,7 +348,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                                 ),
                                 onPressed: () => _inviteToRoom(friend),
-                                child: Text(tx(isEn, 'Çağır', 'Invite'), style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold)),
+                                child: Text(tx(isEn, 'Çağır', 'Invite'), style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
                               ),
                             ],
                           ),
