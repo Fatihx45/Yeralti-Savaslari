@@ -12,7 +12,7 @@
 ![Riverpod](https://img.shields.io/badge/State-Riverpod_2.5-40c4ff)
 ![PHP](https://img.shields.io/badge/Backend-PHP_8-777BB4?logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/DB-MySQL-4479A1?logo=mysql&logoColor=white)
-![Version](https://img.shields.io/badge/Sürüm-1.1.0+20-informational)
+![Version](https://img.shields.io/badge/Sürüm-1.1.0+30-informational)
 
 <img src="yeralti-savaslari-app/TANITIM%20FOTO%C4%9ERAFLARI/PLAY_STORE_HAZIR/01_oynanis_madencilik.png" alt="Oynanış" width="720">
 
