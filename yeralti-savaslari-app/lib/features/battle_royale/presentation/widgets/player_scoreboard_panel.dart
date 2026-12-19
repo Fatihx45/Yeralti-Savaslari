@@ -105,7 +105,7 @@ class PlayerScoreboardPanel extends ConsumerWidget {
                     width: 5,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: isAlive ? color : Colors.grey,
+                      color: isAlive ? color : AppColors.steelGray,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -129,7 +129,7 @@ class PlayerScoreboardPanel extends ConsumerWidget {
             Text(
               isAlive ? '$hp' : 'X',
               style: TextStyle(
-                color: isAlive ? AppColors.badgeRed : Colors.grey,
+                color: isAlive ? AppColors.badgeRed : AppColors.steelGray,
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
               ),
@@ -149,7 +149,7 @@ class PlayerScoreboardPanel extends ConsumerWidget {
               value: ratio,
               backgroundColor: Colors.transparent,
               valueColor: AlwaysStoppedAnimation<Color>(
-                isAlive ? (isMe ? AppColors.neonGreen : color) : Colors.grey,
+                isAlive ? (isMe ? AppColors.neonGreen : color) : AppColors.steelGray,
               ),
             ),
           ),
