@@ -18,6 +18,7 @@ import 'package:derin_kazi/features/quests/domain/models/daily_quest_model.dart'
 import 'package:derin_kazi/core/persistence/save_service.dart';
 import 'package:derin_kazi/core/audio/audio_service.dart';
 import 'package:derin_kazi/core/notifications/notification_service.dart';
+import 'package:derin_kazi/features/quests/domain/default_quests.dart';
 import 'package:derin_kazi/features/friends/domain/models/friend_model.dart';
 import '../../../core/utils/log.dart';
 
@@ -25,129 +26,6 @@ enum GameMode {
   solo,
   battleRoyale,
 }
-
-List<DailyQuestModel> defaultWeeklyQuests() => [
-  const DailyQuestModel(
-    id: 'q_dig_30',
-    title: 'Acemi Madenci',
-    description: 'Yeraltında 30 kutu kaz',
-    target: 30,
-    rewardGold: 250,
-    rewardGems: 3,
-    difficulty: QuestDifficulty.easy,
-    actionType: QuestActionType.dig,
-  ),
-  const DailyQuestModel(
-    id: 'q_gold_500',
-    title: 'Altın Avcısı',
-    description: 'Kazılardan 500 altın topla',
-    target: 500,
-    rewardGold: 300,
-    rewardGems: 4,
-    difficulty: QuestDifficulty.easy,
-    actionType: QuestActionType.gold,
-  ),
-  const DailyQuestModel(
-    id: 'q_potion_2',
-    title: 'Hayatta Kalma',
-    description: '2 adet Can/Enerji iksiri bul',
-    target: 2,
-    rewardGold: 350,
-    rewardGems: 5,
-    difficulty: QuestDifficulty.easy,
-    actionType: QuestActionType.potion,
-  ),
-  const DailyQuestModel(
-    id: 'q_tool_3',
-    title: 'Alet Koleksiyoneri',
-    description: 'Kutulardan 3 farklı alet çıkar',
-    target: 3,
-    rewardGold: 600,
-    rewardGems: 8,
-    difficulty: QuestDifficulty.medium,
-    actionType: QuestActionType.tool,
-  ),
-  const DailyQuestModel(
-    id: 'q_combo_5',
-    title: 'Seri Kazıcı',
-    description: 'Kazıda 5x kombo serisine ulaş',
-    target: 5,
-    rewardGold: 750,
-    rewardGems: 10,
-    difficulty: QuestDifficulty.medium,
-    actionType: QuestActionType.combo,
-  ),
-  const DailyQuestModel(
-    id: 'q_emerald_3',
-    title: 'Zümrüt Madencisi',
-    description: '3 adet yeşil zümrüt damarı kır',
-    target: 3,
-    rewardGold: 900,
-    rewardGems: 12,
-    difficulty: QuestDifficulty.medium,
-    actionType: QuestActionType.emerald,
-  ),
-  const DailyQuestModel(
-    id: 'q_tnt_3',
-    title: 'Patlama Uzmanı',
-    description: '3 adet TNT kutusu veya dinamit patlat',
-    target: 3,
-    rewardGold: 1500,
-    rewardGems: 18,
-    difficulty: QuestDifficulty.hard,
-    actionType: QuestActionType.tnt,
-  ),
-  const DailyQuestModel(
-    id: 'q_chest_2',
-    title: 'Hazine Avcısı',
-    description: '2 adet gizli hazine sandığı aç',
-    target: 2,
-    rewardGold: 1800,
-    rewardGems: 20,
-    difficulty: QuestDifficulty.hard,
-    actionType: QuestActionType.chest,
-  ),
-  const DailyQuestModel(
-    id: 'q_pvp_1',
-    title: 'Arena Savaşçısı',
-    description: 'Multiplayer veya BR maçında rakip vur',
-    target: 1,
-    rewardGold: 2200,
-    rewardGems: 25,
-    difficulty: QuestDifficulty.hard,
-    actionType: QuestActionType.pvp,
-  ),
-  const DailyQuestModel(
-    id: 'q_boss_1',
-    title: 'Titan Avcısı',
-    description: '1 adet 500 HP Titan Boss Çekirdeğini yok et',
-    target: 1,
-    rewardGold: 3500,
-    rewardGems: 35,
-    difficulty: QuestDifficulty.legendary,
-    actionType: QuestActionType.boss,
-  ),
-  const DailyQuestModel(
-    id: 'q_depth_5',
-    title: 'Derin Maden Fatihi',
-    description: '5. Derinlik / Katman seviyesine ulaş',
-    target: 5,
-    rewardGold: 4000,
-    rewardGems: 40,
-    difficulty: QuestDifficulty.legendary,
-    actionType: QuestActionType.depth,
-  ),
-  const DailyQuestModel(
-    id: 'q_prestige_1',
-    title: 'Kusursuz Madenci',
-    description: 'Prestij yapıp rütbeni 1 seviye yükselt',
-    target: 1,
-    rewardGold: 5000,
-    rewardGems: 50,
-    difficulty: QuestDifficulty.legendary,
-    actionType: QuestActionType.prestige,
-  ),
-];
 
 class GameState {
   final PlayerStateModel player;
