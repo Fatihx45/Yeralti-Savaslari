@@ -89,30 +89,6 @@ body {
   opacity: 0.6;
 }
 
-.ambient-glow {
-  position: fixed;
-  width: 600px;
-  height: 600px;
-  border-radius: 50%;
-  filter: blur(140px);
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.15;
-}
-
-.ambient-top {
-  top: -200px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--lava-flame);
-}
-
-.ambient-bottom {
-  bottom: -200px;
-  right: -100px;
-  background: var(--cyan-text);
-}
-
 /* --------------------------------------------------------------------------
    Typography & Utilities
    -------------------------------------------------------------------------- */
@@ -176,7 +152,6 @@ h1, h2, h3, h4, h5, h6 {
 .section-title {
   font-size: 2.5rem;
   font-family: var(--font-heading);
-  text-transform: uppercase;
   color: #FFFFFF;
   margin-bottom: 12px;
 }
@@ -200,7 +175,6 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: 1px;
-  text-transform: uppercase;
   padding: 14px 28px;
   border-radius: var(--radius-md);
   text-decoration: none;
@@ -393,7 +367,6 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.1;
   margin-bottom: 20px;
   font-family: var(--font-title);
-  text-transform: uppercase;
 }
 
 .hero-title span {

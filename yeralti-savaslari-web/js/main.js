@@ -140,7 +140,7 @@ const biomesData = [
     hpMult: '2.83x → 3.20x',
     goldMult: '3.00x → 3.50x',
     mineChance: '%35',
-    boss: '👑 KAT 500: BÜYÜK TİTAN (1120 HP Final Boss)',
+    boss: 'Kat 500: Büyük Titan (1120 HP final boss)',
     desc: 'Yeraltının en derin merkezi. 500. katta Büyük Titan Çekirdeği madencileri bekliyor! Yeraltının mutlak fatihi olmak için savaş.',
     note: 'BÜYÜK TİTAN FINAL BOSS (Kat 500)'
   }
@@ -245,13 +245,12 @@ function renderBiomeDetail(biome) {
       <div class="boss-highlight">
         <div style="font-size: 0.85rem; color: var(--gold-text); font-weight: bold; text-transform: uppercase;">Biyom Boss & Tehdit</div>
         <div style="font-size: 1.1rem; color: #FFFFFF; font-weight: 700; margin-top: 4px;">${biome.boss}</div>
-        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">📌 Özellik: ${biome.note}</div>
+        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">Özellik: ${biome.note}</div>
       </div>
     </div>
     
     <div class="biome-visual" style="display: flex; justify-content: center; align-items: center;">
       <div class="visual-frame" style="width: 100%; max-width: 400px; padding: 24px; text-align: center;">
-        <div style="font-size: 4.5rem; margin-bottom: 12px;">🌋</div>
         <h4 style="font-size: 1.4rem; color: #FFFFFF; margin-bottom: 8px;">${biome.name}</h4>
         <p style="color: var(--gold-text); font-size: 0.95rem; font-weight: bold;">Derinlik: ${biome.stages}</p>
         <div style="margin-top: 16px; padding: 12px; background: rgba(14,10,20,0.8); border-radius: 8px; border: 1px dashed var(--border-glow); font-size: 0.85rem; color: var(--text-secondary);">
@@ -299,7 +298,7 @@ function initGallery() {
     item.innerHTML = `
       <img src="${src}" alt="Yeraltı Savaşları Ekran Görüntüsü ${idx + 1}">
       <div class="gallery-overlay">
-        <span style="color: var(--gold-text); font-size: 1.5rem; font-weight: bold;">🔍 Yakınlaştır</span>
+        <span style="color: var(--gold-text); font-size: 1.5rem; font-weight: bold;">Yakınlaştır</span>
       </div>
     `;
     item.addEventListener('click', () => {
