@@ -1,4 +1,5 @@
-﻿enum QuestDifficulty {
+﻿import '../../../../core/utils/log.dart';
+enum QuestDifficulty {
   easy,
   medium,
   hard,
@@ -85,12 +86,12 @@ class DailyQuestModel {
     QuestDifficulty diff = QuestDifficulty.easy;
     try {
       diff = QuestDifficulty.values.firstWhere((d) => d.name == json['difficulty']);
-    } catch (_) {}
+    } catch (e) { logError('daily_quest_model', e); }
 
     QuestActionType act = QuestActionType.dig;
     try {
       act = QuestActionType.values.firstWhere((a) => a.name == json['actionType']);
-    } catch (_) {}
+    } catch (e) { logError('daily_quest_model', e); }
 
     return DailyQuestModel(
       id: json['id'] as String,

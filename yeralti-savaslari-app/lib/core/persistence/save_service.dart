@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/mining/domain/models/player_state_model.dart';
+import '../../core/utils/log.dart';
 
 class SaveService {
   static const String _playerKey = 'derin_kazi_player_save_v1';
@@ -10,7 +11,7 @@ class SaveService {
       final prefs = await SharedPreferences.getInstance();
       final jsonStr = jsonEncode(player.toJson());
       await prefs.setString(_playerKey, jsonStr);
-    } catch (_) {}
+    } catch (e) { logError('save_service', e); }
   }
 
   static Future<PlayerStateModel?> loadPlayer() async {
@@ -21,7 +22,7 @@ class SaveService {
         final Map<String, dynamic> data = jsonDecode(jsonStr);
         return PlayerStateModel.fromJson(data);
       }
-    } catch (_) {}
+    } catch (e) { logError('save_service', e); }
     return null;
   }
 
@@ -33,7 +34,7 @@ class SaveService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_questsKey, jsonEncode(questsJson));
       await prefs.setInt(_questResetKey, lastResetTimestamp);
-    } catch (_) {}
+    } catch (e) { logError('save_service', e); }
   }
 
   static Future<Map<String, dynamic>?> loadQuests() async {
@@ -47,7 +48,7 @@ class SaveService {
           'lastReset': lastReset ?? DateTime.now().millisecondsSinceEpoch,
         };
       }
-    } catch (_) {}
+    } catch (e) { logError('save_service', e); }
     return null;
   }
 
@@ -57,6 +58,6 @@ class SaveService {
       await prefs.remove(_playerKey);
       await prefs.remove(_questsKey);
       await prefs.remove(_questResetKey);
-    } catch (_) {}
+    } catch (e) { logError('save_service', e); }
   }
 }

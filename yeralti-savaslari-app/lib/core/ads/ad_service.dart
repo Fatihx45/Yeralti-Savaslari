@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../analytics/analytics_service.dart';
+import '../../core/utils/log.dart';
 
 class AdService {
   static final AdService instance = AdService._internal();
@@ -85,7 +86,7 @@ class AdService {
       final int sessions = (prefs.getInt('app_session_count') ?? 0) + 1;
       await prefs.setInt('app_session_count', sessions);
       _isFirstSession = sessions <= 1;
-    } catch (_) {}
+    } catch (e) { logError('ad_service', e); }
 
     if (kIsWeb) return;
     if (!Platform.isAndroid && !Platform.isIOS) return;

@@ -2,6 +2,7 @@ import 'upgrade_model.dart';
 import 'tool_model.dart';
 import 'weapon_model.dart';
 import '../../../friends/domain/models/friend_model.dart';
+import '../../../../core/utils/log.dart';
 
 /// Eski sürümlerin kaydettiği örnek (sahte) arkadaşların kimlikleri.
 /// Yüklenirken listeden atılır.
@@ -381,7 +382,7 @@ class PlayerStateModel {
       for (final name in json['inventoryTools']) {
         try {
           tools.add(ToolType.values.firstWhere((t) => t.name == name));
-        } catch (_) {}
+        } catch (e) { logError('player_state_model', e); }
       }
     }
 
@@ -390,7 +391,7 @@ class PlayerStateModel {
       for (final name in json['ownedWeapons']) {
         try {
           weapons.add(WeaponType.values.firstWhere((w) => w.name == name));
-        } catch (_) {}
+        } catch (e) { logError('player_state_model', e); }
       }
     }
     if (weapons.isEmpty) {
@@ -401,7 +402,7 @@ class PlayerStateModel {
     if (json['equippedWeapon'] != null) {
       try {
         currentWeapon = WeaponType.values.firstWhere((w) => w.name == json['equippedWeapon']);
-      } catch (_) {}
+      } catch (e) { logError('player_state_model', e); }
     }
 
     final Map<WeaponType, int> wLevels = {
@@ -417,7 +418,7 @@ class PlayerStateModel {
         try {
           final w = WeaponType.values.firstWhere((t) => t.name == entry.key);
           wLevels[w] = (entry.value as num).toInt();
-        } catch (_) {}
+        } catch (e) { logError('player_state_model', e); }
       }
     }
 
@@ -435,7 +436,7 @@ class PlayerStateModel {
         try {
           final t = ToolType.values.firstWhere((item) => item.name == entry.key);
           tLevels[t] = (entry.value as num).toInt();
-        } catch (_) {}
+        } catch (e) { logError('player_state_model', e); }
       }
     }
 
@@ -468,7 +469,7 @@ class PlayerStateModel {
           if (!_legacySeedFriendUids.contains(friend.uid)) {
             loadedFriendsList.add(friend);
           }
-        } catch (_) {}
+        } catch (e) { logError('player_state_model', e); }
       }
     }
 

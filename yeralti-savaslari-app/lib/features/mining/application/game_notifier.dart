@@ -19,6 +19,7 @@ import 'package:derin_kazi/core/persistence/save_service.dart';
 import 'package:derin_kazi/core/audio/audio_service.dart';
 import 'package:derin_kazi/core/notifications/notification_service.dart';
 import 'package:derin_kazi/features/friends/domain/models/friend_model.dart';
+import '../../../core/utils/log.dart';
 
 enum GameMode {
   solo,
@@ -280,7 +281,7 @@ class GameNotifier extends StateNotifier<GameState> {
       } else {
         HapticFeedback.lightImpact();
       }
-    } catch (_) {}
+    } catch (e) { logError('game_notifier', e); }
   }
 
   /// Günlük giriş ödülünü oyuncunun hesabına ekler
@@ -1474,7 +1475,7 @@ class GameNotifier extends StateNotifier<GameState> {
           final List<dynamic> qList = savedQuestsData['quests'] as List<dynamic>;
           loadedQuests = qList.map((j) => DailyQuestModel.fromJson(j as Map<String, dynamic>)).toList();
           lastReset = savedQuestsData['lastReset'] as int? ?? DateTime.now().millisecondsSinceEpoch;
-        } catch (_) {}
+        } catch (e) { logError('game_notifier', e); }
       }
 
       if (!mounted) return;
@@ -1492,7 +1493,7 @@ class GameNotifier extends StateNotifier<GameState> {
         state = state.copyWith(player: state.player.copyWith(playerTag: '#$n'));
         _saveState();
       }
-    } catch (_) {}
+    } catch (e) { logError('game_notifier', e); }
   }
 
   void startStage(int stageNumber) {

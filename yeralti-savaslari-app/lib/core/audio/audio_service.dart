@@ -1,6 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/mining/domain/models/weapon_model.dart';
+import '../../core/utils/log.dart';
 
 class AudioService {
   static final AudioService _instance = AudioService._internal();
@@ -43,7 +44,7 @@ class AudioService {
       if (!soundEnabled && _isBgmPlaying) {
         stopBgm();
       }
-    } catch (_) {}
+    } catch (e) { logError('audio_service', e); }
   }
 
   Future<void> playSfx(String soundName) async {
@@ -101,7 +102,7 @@ class AudioService {
         await bgm.play(AssetSource('sounds/cave_bgm.wav'));
         _isBgmPlaying = true;
       }
-    } catch (_) {}
+    } catch (e) { logError('audio_service', e); }
   }
 
   Future<void> stopBgm() async {
@@ -109,13 +110,13 @@ class AudioService {
     try {
       await _bgmPlayer?.stop();
       _isBgmPlaying = false;
-    } catch (_) {}
+    } catch (e) { logError('audio_service', e); }
   }
 
   void dispose() {
     try {
       _bgmPlayer?.dispose();
-    } catch (_) {}
+    } catch (e) { logError('audio_service', e); }
   }
 }
 

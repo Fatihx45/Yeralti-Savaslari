@@ -6,13 +6,14 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import '../../core/utils/log.dart';
 
 /// Uygulama arka planda / kapalıyken gelen Firebase push bildirimlerini karşılar.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
     await Firebase.initializeApp();
-  } catch (_) {}
+  } catch (e) { logError('notification_service', e); }
 }
 
 class _SmartReminderTemplate {
