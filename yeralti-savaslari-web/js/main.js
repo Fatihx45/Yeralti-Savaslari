@@ -154,7 +154,6 @@ const lobbyGalleryImages = [
 // Sayfa Yüklendiğinde Başlat
 document.addEventListener('DOMContentLoaded', () => {
   initNavbar();
-  initEmberCanvas();
   initBiomes();
   initTabs();
 // initGallery();
@@ -306,70 +305,5 @@ function initGallery() {
     });
     galleryGrid.appendChild(item);
   });
-}
-
-// Kıvılcım (Ember / Lav Parçacıkları) Canvas Animasyonu
-function initEmberCanvas() {
-  const canvas = document.getElementById('ember-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-
-  let width = (canvas.width = window.innerWidth);
-  let height = (canvas.height = window.innerHeight);
-
-  window.addEventListener('resize', () => {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-  });
-
-  const particleCount = Math.min(50, Math.floor(width / 30));
-  const particles = [];
-
-  const colors = [
-    'rgba(255, 87, 34, ',
-    'rgba(255, 61, 0, ',
-    'rgba(255, 179, 0, ',
-    'rgba(255, 213, 79, '
-  ];
-
-  for (let i = 0; i < particleCount; i++) {
-    particles.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      size: Math.random() * 2.5 + 1,
-      speedY: Math.random() * 1.2 + 0.3,
-      speedX: (Math.random() - 0.5) * 0.8,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      opacity: Math.random() * 0.7 + 0.2,
-      fadeSpeed: Math.random() * 0.01 + 0.005
-    });
-  }
-
-  function render() {
-    ctx.clearRect(0, 0, width, height);
-
-    particles.forEach(p => {
-      p.y -= p.speedY;
-      p.x += p.speedX;
-      p.opacity -= p.fadeSpeed;
-
-      if (p.opacity <= 0 || p.y < 0) {
-        p.y = height + 10;
-        p.x = Math.random() * width;
-        p.opacity = Math.random() * 0.7 + 0.3;
-      }
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fillStyle = p.color + p.opacity + ')';
-      ctx.shadowBlur = 8;
-      ctx.shadowColor = '#FF5722';
-      ctx.fill();
-    });
-
-    requestAnimationFrame(render);
-  }
-
-  render();
 }
 
