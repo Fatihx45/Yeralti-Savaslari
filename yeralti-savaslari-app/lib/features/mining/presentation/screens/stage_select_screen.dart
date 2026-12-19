@@ -84,7 +84,6 @@ class _StageSelectScreenState extends ConsumerState<StageSelectScreen>
       title: tx(en, 'Bölüm seçimi', 'Stage select'),
       subtitle: tx(en, '500 Bölüm • 10 Biyom', '500 Stages • 10 Biomes'),
       icon: Icons.map_rounded,
-      accent: biomeColor,
       actions: [
         CostLabel(gameState.player.gems, Resource.gems),
         const SizedBox(width: 10),

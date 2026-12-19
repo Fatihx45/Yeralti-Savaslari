@@ -25,7 +25,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       title: AppStrings.tr('game_settings', lang: lang).toUpperCase(),
       subtitle: lang == 'en' ? 'Sound, notifications, language' : 'Ses, bildirim ve dil',
       icon: Icons.settings_rounded,
-      accent: AppColors.steelLight,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),

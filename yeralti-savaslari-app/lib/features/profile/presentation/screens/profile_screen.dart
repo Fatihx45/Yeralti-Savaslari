@@ -352,7 +352,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       title: tx(en, 'Madenci profili', 'Miner profile'),
       subtitle: tx(en, 'Rozetler ve kariyer', 'Badges and career'),
       icon: Icons.badge_rounded,
-      accent: AppColors.goldText,
       actions: [
         CostLabel(player.gems, Resource.gems),
         const SizedBox(width: 10),

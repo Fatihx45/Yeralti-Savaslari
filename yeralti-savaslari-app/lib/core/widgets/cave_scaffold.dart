@@ -7,12 +7,10 @@ import '../theme/app_theme.dart';
 
 /// Alt ekranların ortak iskeleti: mağara fonu, kor parçacıkları, cam başlık
 /// çubuğu (geri düğmesi + ikon + başlık) ve isteğe bağlı alt çubuk.
-/// `accent` geriye dönük uyumluluk için duruyor; görünümü etkilemez.
 class CaveScaffold extends StatefulWidget {
   final String title;
   final String? subtitle;
   final IconData icon;
-  final Color accent;
   final List<Widget> actions;
   final Widget body;
   final Widget? bottom;
@@ -24,7 +22,6 @@ class CaveScaffold extends StatefulWidget {
     required this.title,
     this.subtitle,
     required this.icon,
-    this.accent = AppColors.lavaOrange,
     this.actions = const [],
     required this.body,
     this.bottom,
@@ -188,12 +185,10 @@ class _CaveScaffoldState extends State<CaveScaffold>
 }
 
 /// Düz taş panel. Kenarlık yalnızca `accent` kor turuncusu (seçili/öne çıkan) ise renklenir.
-/// `glow` geriye dönük uyumluluk için duruyor; parlama çizilmez.
 class GlassPanel extends StatelessWidget {
   final Widget child;
   final Color accent;
   final EdgeInsetsGeometry padding;
-  final bool glow;
   final VoidCallback? onTap;
 
   const GlassPanel({
@@ -201,7 +196,6 @@ class GlassPanel extends StatelessWidget {
     required this.child,
     this.accent = AppColors.outlineStrong,
     this.padding = const EdgeInsets.all(AppTheme.spaceMD),
-    this.glow = false,
     this.onTap,
   });
 

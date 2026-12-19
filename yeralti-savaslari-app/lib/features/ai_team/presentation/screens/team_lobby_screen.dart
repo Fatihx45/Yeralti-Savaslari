@@ -38,14 +38,12 @@ class _TeamLobbyScreenState extends ConsumerState<TeamLobbyScreen> {
           ? '1-10 player team dig'
           : '1-10 kişilik ekip kazısı',
       icon: Icons.groups_rounded,
-      accent: AppColors.lavaOrange,
       body: ListView(
         padding: const EdgeInsets.all(AppTheme.spaceLG),
         children: [
           // A. Ekip büyüklüğü
           GlassPanel(
             accent: AppColors.lavaOrange,
-            glow: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

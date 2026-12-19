@@ -209,7 +209,6 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen>
     final int len = _controller.text.trim().length;
     return GlassPanel(
       accent: AppColors.lavaOrange,
-      glow: true,
       padding: const EdgeInsets.all(AppTheme.spaceLG),
       child: Column(
         mainAxisSize: MainAxisSize.min,

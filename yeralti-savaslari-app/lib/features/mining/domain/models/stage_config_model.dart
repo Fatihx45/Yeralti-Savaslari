@@ -186,7 +186,7 @@ class StageConfigService {
 
     if (stage == 500) {
       bossType = BossType.finalBoss;
-      bossHp = 1120; // 350 * 3.20 ≈ 1120 HP
+      bossHp = 1120;
       specialNote = 'BÜYÜK TİTAN (FINAL BOSS)';
     } else if (stage % 50 == 0) {
       bossType = BossType.biomeBoss;
