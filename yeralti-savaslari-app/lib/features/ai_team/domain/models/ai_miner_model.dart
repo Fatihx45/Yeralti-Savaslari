@@ -68,7 +68,7 @@ class AiMinerModel {
     );
   }
 
-  // Hazır bot madenci şablonları
+  // 10 Farklı Hazır Bot Madenci Şablonu (PDF Dokümanı Bölüm 3.6 - 10 Sabit Palet)
   static List<AiMinerModel> getPresetMiners() {
     return [
       AiMinerModel(

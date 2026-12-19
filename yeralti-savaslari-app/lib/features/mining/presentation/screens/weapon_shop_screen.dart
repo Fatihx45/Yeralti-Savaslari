@@ -45,6 +45,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
       title: tx(en, 'Mağaza & cephanelik', 'Shop & armory'),
       subtitle: tx(en, 'Silah, alet ve yükseltmeler', 'Weapons, tools and upgrades'),
       icon: Icons.storefront_rounded,
+      accent: AppColors.lavaOrange,
       actions: [
         Material(
           color: Colors.transparent,
@@ -210,6 +211,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
     final bool enabled = onPressed != null;
     return GlassPanel(
       accent: highlighted ? AppColors.neonGreen : accent,
+      glow: highlighted,
       padding: const EdgeInsets.all(12),
       child: Row(
         children: [

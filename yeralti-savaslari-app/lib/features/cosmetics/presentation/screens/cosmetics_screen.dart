@@ -96,6 +96,7 @@ class CosmeticsScreen extends ConsumerWidget {
       title: tx(en, 'Kostümler & skinler', 'Costumes & skins'),
       subtitle: tx(en, 'Madencini kişiselleştir', 'Customize your miner'),
       icon: Icons.checkroom_rounded,
+      accent: AppColors.goldText,
       actions: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -158,6 +159,7 @@ class CosmeticsScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(AppTheme.spaceLG),
       child: GlassPanel(
         accent: skin.shirtColor,
+        glow: true,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -190,6 +192,7 @@ class CosmeticsScreen extends ConsumerWidget {
   Widget _buildSkinCard(WidgetRef ref, SkinOption skin, bool isEquipped, bool en) {
     return GlassPanel(
       accent: isEquipped ? AppColors.lavaOrange : skin.shirtColor,
+      glow: isEquipped,
       padding: const EdgeInsets.all(12),
       child: Column(
         children: [

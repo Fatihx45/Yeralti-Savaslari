@@ -46,7 +46,7 @@ class AiTeamNotifier extends StateNotifier<AiTeamState> {
     setTeamSize(4);
   }
 
-  // 1-10 Oyuncu Sayısına Göre Takım Oluştur
+  // 1-10 Oyuncu Sayısına Göre Takım Oluştur (PDF Bölüm 3.2 & 3.4)
   void setTeamSize(int size) {
     final clampedSize = size.clamp(1, 10);
     final allPresets = AiMinerModel.getPresetMiners();
@@ -54,7 +54,7 @@ class AiTeamNotifier extends StateNotifier<AiTeamState> {
 
     final activeBots = allPresets.take(neededBots).map((b) => b.copyWith()).toList();
 
-    // Takım Tamamlama Bonusu: %5 * (aktif oyuncu sayısı - 1), 8+ oyuncuda %35 tavan
+    // Takım Tamamlama Bonusu: %5 * (aktif oyuncu sayısı - 1), 8+ oyuncuda %35 tavan (PDF Bölüm 3.4)
     double bonus = (clampedSize - 1) * 0.05;
     if (bonus > 0.35) bonus = 0.35;
 
@@ -99,7 +99,7 @@ class AiTeamNotifier extends StateNotifier<AiTeamState> {
     state = state.copyWith(isSimulationActive: false);
   }
 
-  // Hasar Defterine Kayıt ve Katkı Oranlı Ödül Dağıtımı
+  // Hasar Defterine Kayıt ve Katkı Oranlı Ödül Dağıtımı (PDF Bölüm 3.3)
   void recordDamage(String tileId, String minerId, int damage) {
     final currentLog = Map<String, Map<String, int>>.from(state.tileDamageLog);
     final tileLog = Map<String, int>.from(currentLog[tileId] ?? {});
@@ -123,7 +123,7 @@ class AiTeamNotifier extends StateNotifier<AiTeamState> {
     );
   }
 
-  // Taş Kırıldığında Katkı Paylaşımı (ödül katkı oranına göre bölünür)
+  // Taş Kırıldığında Katkı Paylaşımı (PDF Kural: Katkı Oranlı Ödül Paylaşımı)
   Map<String, int> calculateRewardDistribution(String tileId, int totalRewardGold, int tileMaxHp) {
     final tileLog = state.tileDamageLog[tileId];
     final distribution = <String, int>{};
@@ -142,7 +142,7 @@ class AiTeamNotifier extends StateNotifier<AiTeamState> {
     return distribution;
   }
 
-  // Aşamanın Yıldızı (MVP) Belirleme
+  // Aşamanın Yıldızı (MVP) Belirleme (PDF Bölüm 3.6)
   AiMinerModel? calculateMvp(int playerTotalDamage) {
     if (state.activeMiners.isEmpty) return null;
 
@@ -198,7 +198,7 @@ class AiTeamNotifier extends StateNotifier<AiTeamState> {
         onTileDamaged(chosenPos, damage, miner.id);
         recordDamage(targetTile.id, miner.id, damage);
 
-        // Canlı Emoji ve Tepki Baloncuğu
+        // Canlı Emoji ve Tepki Baloncuğu (PDF Bölüm 3.6)
         String? newEmoji = miner.currentEmoji;
         if (random.nextDouble() < 0.18) {
           newEmoji = _getRandomReaction(targetTile.type);

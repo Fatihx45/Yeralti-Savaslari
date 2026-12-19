@@ -95,6 +95,7 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
       title: isEn ? 'Global matchmaking' : 'Küresel eşleşme',
       subtitle: isEn ? 'Battle royale arena' : 'Battle Royale arenası',
       icon: Icons.travel_explore_rounded,
+      accent: AppColors.lavaOrange,
       actions: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -129,6 +130,7 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
               flex: 4,
               child: GlassPanel(
                 accent: stateColor,
+                glow: true,
                 child: Center(
                   child: SingleChildScrollView(
                     child: Column(

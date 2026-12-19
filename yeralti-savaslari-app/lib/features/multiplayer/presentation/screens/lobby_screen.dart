@@ -24,6 +24,7 @@ class LobbyScreen extends ConsumerWidget {
       return CaveScaffold(
         title: tx(en, 'Bekleme odası', 'Waiting room'),
         icon: Icons.meeting_room_rounded,
+        accent: AppColors.lavaOrange,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -53,6 +54,7 @@ class LobbyScreen extends ConsumerWidget {
       title: tx(en, 'Bekleme odası', 'Waiting room'),
       subtitle: '${room.players.length} / ${room.maxPlayers} ${tx(en, 'oyuncu', 'players')}',
       icon: Icons.meeting_room_rounded,
+      accent: AppColors.lavaOrange,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),

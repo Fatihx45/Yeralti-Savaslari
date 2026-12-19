@@ -11,6 +11,7 @@ class AppStrings {
     'play_game_sub': 'Kaldığın Yer: Bölüm',
     'team_mining': 'Ekip kazısı (1-10 kişi)',
     'team_mining_sub': 'Bot madencilerle ortak kazı ve bonus',
+    'multiplayer_coming_soon': 'Çok oyunculu',
     'multiplayer_sub': '2-10 kişilik Battle Royale',
     'quests_rewards': 'Görevler & ödüller',
     'quests_sub': 'Haftalık Görevler • Elmas & Altın Kazan',
@@ -28,6 +29,11 @@ class AppStrings {
     // Dil Seçimi
     'lang_switched': 'Dil değiştirildi: Türkçe',
 
+    // Bilgilendirme Diyaloğu
+    'coming_soon_title': 'Arkadaşlar',
+    'coming_soon_badge': 'Yakında',
+    'coming_soon_desc': 'Arkadaş sistemi henüz hazır değil. Hazır olduğunda burada arkadaş ekleyip birlikte oynayabileceksin.',
+    'got_it': 'Anladım',
 
     // Oyun İçi HUD & Kontroller
     'dig_hit': 'KAZ / VUR',
@@ -119,6 +125,7 @@ class AppStrings {
     'play_game_sub': 'Current Progress: Stage',
     'team_mining': 'Team mining (1-10 players)',
     'team_mining_sub': 'Co-op mining and bonus with bot miners',
+    'multiplayer_coming_soon': 'Multiplayer',
     'multiplayer_sub': '2-10 player Battle Royale',
     'quests_rewards': 'Quests & rewards',
     'quests_sub': 'Weekly Quests • Earn Gems & Gold',
@@ -136,6 +143,11 @@ class AppStrings {
     // Language Switch
     'lang_switched': 'Language switched: English',
 
+    // Coming Soon Dialog
+    'coming_soon_title': 'Friends',
+    'coming_soon_badge': 'Coming soon',
+    'coming_soon_desc': 'The friends system is not ready yet. Once it is, you will be able to add friends and play together here.',
+    'got_it': 'Got it',
 
     // In-Game HUD & Controls
     'dig_hit': 'DIG / HIT',

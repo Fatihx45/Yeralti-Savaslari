@@ -44,6 +44,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
       title: tx(en, 'Atölye & güçlendirme', 'Forge & upgrades'),
       subtitle: tx(en, 'Silahlarını ve aletlerini dövüp güçlendir', 'Forge and upgrade your weapons and tools'),
       icon: Icons.hardware_rounded,
+      accent: AppColors.lavaGlow,
       body: Column(
         children: [
           // Maden stoğu
@@ -219,6 +220,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
 
         return GlassPanel(
           accent: isMax ? AppColors.goldText : AppColors.lavaGlow,
+          glow: isMax,
           padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,6 +433,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
 
         return GlassPanel(
           accent: isMax ? AppColors.neonGreen : AppColors.lavaGlow,
+          glow: isMax,
           padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
