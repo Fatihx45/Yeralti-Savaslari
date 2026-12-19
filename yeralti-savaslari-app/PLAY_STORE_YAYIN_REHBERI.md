@@ -20,11 +20,11 @@ Bu rehber, **Yeraltı Savaşları** uygulamasının Google Play Console'a yükle
 
 Projenin içinde hazır olarak bulunan materyaller:
 1. **Özellik Grafiği (Feature Graphic - 1024x500):**
-   - Yol: `TANITIM FOTOĞRAFLARI/ozellik_grafigi_1024x500.jpg`
+   - Yol: `TANITIM FOTOĞRAFLARI/PLAY_STORE_HAZIR/ozellik_grafigi_1024x500.png`
 2. **Telefon Ekran Görüntüleri (Screenshots):**
-   - Yol: `TANITIM FOTOĞRAFLARI/TELEFON/` klasöründeki yatay oyun görselleri.
-3. **Tablet Ekran Görüntüleri (İsteğe bağlı ama önerilir):**
-   - Yol: `TANITIM FOTOĞRAFLARI/TABLET/` klasöründeki tablet görselleri.
+   - Yol: `TANITIM FOTOĞRAFLARI/PLAY_STORE_HAZIR/01_…` ile `06_…` numaralı PNG dosyaları (gerçek uygulama ekranları).
+3. **Tablet Ekran Görüntüleri (İsteğe bağlı):**
+   - Şu an hazır dosya yok. Eskiden burada yapay üretim mockup'lar vardı; ekranlardaki metinler bozuk olduğu için kaldırıldı. Tablet ya da emülatörden gerçek ekran görüntüsü alınmalı.
 4. **Uygulama Simgesi (App Icon - 512x512):**
    - 512x512 PNG formatında şeffaf olmayan logo.
 
