@@ -1244,7 +1244,7 @@ class GameNotifier extends StateNotifier<GameState> {
     _triggerHaptic('selection');
     state = state.copyWith(
       activeReactionEmoji: emoji,
-      lastMessage: 'Tepki Gönderildi: $emoji',
+      lastMessage: 'Tepki gönderildi!',
     );
 
     // 2 saniye sonra emojiyi kaldır
