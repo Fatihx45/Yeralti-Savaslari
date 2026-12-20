@@ -90,7 +90,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_3',
         name: 'Dinamitçi Zeynep',
-        color: const Color(0xFFC73E0A), // Kızıl Lav
+        color: AppColors.lavaDeep, // Kızıl Lav
         specialty: AiMinerSpecialty.dynamiteExpert,
         digPower: 4,
         position: const Position(21, 1),
@@ -114,7 +114,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_6',
         name: 'Kaya Delici Selin',
-        color: const Color(0xFFE5484D), // Pembe Zırh
+        color: AppColors.badgeRed, // Pembe Zırh
         specialty: AiMinerSpecialty.bossBreaker,
         digPower: 3,
         position: const Position(10, 11),
@@ -122,7 +122,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_7',
         name: 'Kristal Muhafızı Efe',
-        color: const Color(0xFFA875E8), // Mor Muhafız
+        color: AppColors.rarePurple, // Mor Muhafız
         specialty: AiMinerSpecialty.speedDigger,
         digPower: 2,
         position: const Position(5, 5),
@@ -130,7 +130,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_8',
         name: 'Lav Ustası Kerem',
-        color: const Color(0xFFFFA24D), // Turuncu Lav
+        color: AppColors.lavaGlow, // Turuncu Lav
         specialty: AiMinerSpecialty.dynamiteExpert,
         digPower: 3,
         position: const Position(15, 5),
@@ -138,7 +138,7 @@ class AiMinerModel {
       AiMinerModel(
         id: 'bot_9',
         name: 'Zümrüt Gözlü Derya',
-        color: const Color(0xFF4FD8E8), // Turkuaz
+        color: AppColors.cyanText, // Turkuaz
         specialty: AiMinerSpecialty.goldHunter,
         digPower: 3,
         position: const Position(5, 9),

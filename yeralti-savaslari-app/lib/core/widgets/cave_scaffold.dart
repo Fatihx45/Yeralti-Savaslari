@@ -1,3 +1,5 @@
+import '../audio/audio_service.dart';
+import 'game_layout_metrics.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../features/splash/presentation/widgets/cave_backdrop_painter.dart';
@@ -18,6 +20,8 @@ class CaveScaffold extends StatefulWidget {
   final Widget? bottom;
   final bool showBack;
   final bool showHeader;
+  final bool compact;
+  final Widget? headerArt;
 
   const CaveScaffold({
     super.key,
@@ -30,6 +34,8 @@ class CaveScaffold extends StatefulWidget {
     this.bottom,
     this.showBack = true,
     this.showHeader = true,
+    this.compact = false,
+    this.headerArt,
   });
 
   @override
@@ -79,16 +85,17 @@ class _CaveScaffoldState extends State<CaveScaffold>
                     painter: CaveBackdropPainter(glow: 0.4),
                   ),
                 ),
-                AnimatedBuilder(
-                  animation: _particles,
-                  builder: (context, _) => CustomPaint(
-                    size: Size.infinite,
-                    painter: LavaParticlesPainter(
-                      animationValue: _particles.value,
-                      particles: _list,
+                if (!MediaQuery.disableAnimationsOf(context))
+                  AnimatedBuilder(
+                    animation: _particles,
+                    builder: (context, _) => CustomPaint(
+                      size: Size.infinite,
+                      painter: LavaParticlesPainter(
+                        animationValue: _particles.value,
+                        particles: _list,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
@@ -107,10 +114,11 @@ class _CaveScaffoldState extends State<CaveScaffold>
   }
 
   Widget _header(BuildContext context) {
+    final m = GameLayoutMetrics(context);
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTheme.spaceMD,
-        vertical: AppTheme.spaceSM,
+      padding: EdgeInsets.symmetric(
+        horizontal: widget.compact ? 8 : 12,
+        vertical: widget.compact ? m.headerPadding : 8,
       ),
       decoration: BoxDecoration(
         color: AppColors.hudPanel.withValues(alpha: 0.92),
@@ -125,7 +133,10 @@ class _CaveScaffoldState extends State<CaveScaffold>
               color: AppColors.panelBox,
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
-                onTap: () => Navigator.maybePop(context),
+                onTap: () {
+                  AudioService().playClick();
+                  Navigator.maybePop(context);
+                },
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
                   width: 40,
@@ -144,15 +155,16 @@ class _CaveScaffoldState extends State<CaveScaffold>
             ),
             const SizedBox(width: AppTheme.spaceMD),
           ],
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppTheme.radiusChip + 2),
-              color: AppColors.panelBox,
-            ),
-            child: Icon(widget.icon, color: AppColors.steelLight, size: 22),
-          ),
+          widget.headerArt ??
+              Container(
+                width: widget.compact ? 34 : 42,
+                height: widget.compact ? 34 : 42,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusChip + 2),
+                  color: AppColors.panelBox,
+                ),
+                child: Icon(widget.icon, color: AppColors.steelLight, size: 22),
+              ),
           const SizedBox(width: AppTheme.spaceMD),
           Expanded(
             child: Column(
@@ -164,11 +176,12 @@ class _CaveScaffoldState extends State<CaveScaffold>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTheme.screenTitle.copyWith(
-                    fontSize: 21,
+                    fontSize: widget.compact ? m.heading : 21,
                     height: 1.1,
                   ),
                 ),
-                if (widget.subtitle != null)
+                if (widget.subtitle != null &&
+                    (!widget.compact || m.scale <= 1.3))
                   Text(
                     widget.subtitle!,
                     maxLines: 1,
@@ -214,8 +227,8 @@ class GlassPanel extends StatelessWidget {
         borderRadius: radius,
         color: AppColors.shopPanel,
         border: Border.all(
-          color: accent == AppColors.lavaOrange
-              ? AppColors.lavaOrange
+          color: glow || accent == AppColors.lavaOrange
+              ? accent
               : AppColors.outline,
         ),
       ),
@@ -357,9 +370,9 @@ class GlowButton extends StatelessWidget {
             ),
             child: Container(
               constraints: BoxConstraints(minHeight: minHeight),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTheme.spaceLG,
-                vertical: AppTheme.spaceSM,
+              padding: EdgeInsets.symmetric(
+                horizontal: minHeight <= 42 ? 6 : 16,
+                vertical: minHeight <= 42 ? 3 : 8,
               ),
               alignment: Alignment.center,
               child: Row(
@@ -368,8 +381,10 @@ class GlowButton extends StatelessWidget {
                   if (icon != null) ...[
                     Icon(
                       icon,
-                      size: 24,
-                      color: enabled ? AppColors.onLava : AppColors.disabledText,
+                      size: minHeight <= 42 ? 16 : 24,
+                      color: enabled
+                          ? AppColors.onLava
+                          : AppColors.disabledText,
                     ),
                     const SizedBox(width: AppTheme.spaceSM),
                   ],
@@ -379,10 +394,11 @@ class GlowButton extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTheme.screenTitle.copyWith(
-                        fontSize: 18,
+                        fontSize: minHeight <= 42 ? 14 : 18,
                         letterSpacing: 1.0,
-                        color:
-                            enabled ? AppColors.onLava : AppColors.disabledText,
+                        color: enabled
+                            ? AppColors.onLava
+                            : AppColors.disabledText,
                       ),
                     ),
                   ),

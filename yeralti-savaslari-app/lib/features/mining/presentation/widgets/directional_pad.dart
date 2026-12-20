@@ -36,14 +36,15 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
   @override
   void initState() {
     super.initState();
-    _springController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 140),
-    )..addListener(() {
-        setState(() {
-          _knobOffset = _springAnimation.value;
+    _springController =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 140),
+        )..addListener(() {
+          setState(() {
+            _knobOffset = _springAnimation.value;
+          });
         });
-      });
   }
 
   @override
@@ -126,7 +127,9 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
     _initialDelayTimer = Timer(const Duration(milliseconds: 110), () {
       _rapidRepeatTimer = Timer.periodic(const Duration(milliseconds: 80), (_) {
         if (_currentDirection != null) {
-          ref.read(gameNotifierProvider.notifier).changeDirection(_currentDirection!);
+          ref
+              .read(gameNotifierProvider.notifier)
+              .changeDirection(_currentDirection!);
         }
       });
     });
@@ -143,10 +146,13 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
     _stopTimers();
     _currentDirection = null;
 
-    _springAnimation = Tween<Offset>(
-      begin: _knobOffset,
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _springController, curve: Curves.easeOutCubic));
+    _springAnimation = Tween<Offset>(begin: _knobOffset, end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _springController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
 
     _springController.reset();
     _springController.forward();
@@ -172,16 +178,16 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
               height: _baseSize,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.hudPanel.withValues(alpha: 0.9),
+                color: const Color(0x5010151d),
                 border: Border.all(
                   color: _currentDirection != null
                       ? AppColors.lavaOrange
-                      : AppColors.outlineStrong,
+                      : Colors.white54,
                   width: 2.0,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.5),
+                    color: Colors.black.withValues(alpha: 0.14),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),
@@ -195,10 +201,7 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
               height: _baseSize - 36,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.outline,
-                  width: 1.0,
-                ),
+                border: Border.all(color: AppColors.outline, width: 1.0),
               ),
             ),
 
@@ -234,16 +237,16 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
                   shape: BoxShape.circle,
                   color: _currentDirection != null
                       ? AppColors.lavaOrange
-                      : AppColors.panelBox,
+                      : const Color(0x6610151d),
                   border: Border.all(
                     color: _currentDirection != null
                         ? AppColors.lavaGlow
-                        : AppColors.outlineStrong,
+                        : Colors.white54,
                     width: 2.0,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.6),
+                      color: Colors.black.withValues(alpha: 0.14),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -255,7 +258,7 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
                     size: 18,
                     color: _currentDirection != null
                         ? AppColors.onLava
-                        : AppColors.secondaryText,
+                        : Colors.white,
                   ),
                 ),
               ),
@@ -284,7 +287,7 @@ class _DirectionalPadState extends ConsumerState<DirectionalPad>
         size: 16,
         color: isActive
             ? AppColors.lavaOrange
-            : AppColors.secondaryText.withValues(alpha: 0.45),
+            : Colors.white.withValues(alpha: 0.8),
       ),
     );
   }

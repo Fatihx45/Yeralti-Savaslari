@@ -1,3 +1,4 @@
+import 'juice_effects_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/game_notifier.dart';
@@ -8,40 +9,23 @@ class MiningGridView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameState = ref.watch(gameNotifierProvider);
-    final grid = gameState.grid;
+    final (grid, skin, reaction) = ref.watch(
+      gameNotifierProvider.select(
+        (s) => (s.grid, s.player.equippedSkinId, s.activeReactionEmoji),
+      ),
+    );
 
-    return AspectRatio(
-      aspectRatio: grid.columns / grid.rows,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: const Color(0xFF381010),
-            width: 2,
-          ),
-          borderRadius: BorderRadius.circular(4),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.5),
-              blurRadius: 10,
-              spreadRadius: 2,
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(2),
+    return ClipRect(
+      child: JuiceEffectsLayer(
+        grid: grid,
+        skin: skin,
+        reaction: reaction,
+        terrain: RepaintBoundary(
           child: CustomPaint(
-            painter: TileGridPainter(
-              grid: grid,
-              lastDamagedTile: gameState.lastDamagedTile,
-              equippedSkinId: gameState.player.equippedSkinId,
-              activeReactionEmoji: gameState.activeReactionEmoji,
-            ),
-            child: Container(),
+            painter: TileGridPainter(grid: grid, terrain: true),
           ),
         ),
       ),
     );
   }
 }
-

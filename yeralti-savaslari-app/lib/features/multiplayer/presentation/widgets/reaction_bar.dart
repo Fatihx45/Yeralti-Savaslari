@@ -8,7 +8,7 @@ class ReactionBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const emojis = ['??', '??', '??', '??', '??', '??'];
+    const emojis = ['👍', '⛏️', '💎', '🔥', '⚠️', '❤️'];
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -17,23 +17,23 @@ class ReactionBar extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.outline, width: 1),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: emojis.map((emoji) {
-          return InkWell(
-            onTap: () {
-              ref.read(gameNotifierProvider.notifier).sendReaction(emoji);
-            },
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: Text(
-                emoji,
-                style: const TextStyle(fontSize: 15),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: emojis.map((emoji) {
+            return InkWell(
+              onTap: () {
+                ref.read(gameNotifierProvider.notifier).sendReaction(emoji);
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Text(emoji, style: const TextStyle(fontSize: 15)),
               ),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
+        ),
       ),
     );
   }

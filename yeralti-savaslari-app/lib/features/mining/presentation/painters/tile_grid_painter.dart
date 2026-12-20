@@ -1,4 +1,5 @@
-﻿import 'dart:math';
+import '../../../../core/game_art/mine_art.dart';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/models/grid_model.dart';
@@ -8,13 +9,19 @@ import 'package:derin_kazi/features/multiplayer/domain/models/remote_player_mode
 
 class TileGridPainter extends CustomPainter {
   final GridModel grid;
-  final Position? lastDamagedTile;
+  final bool terrain;
+  final double swing, step, recoil;
+
   final String equippedSkinId;
   final String? activeReactionEmoji;
 
   TileGridPainter({
     required this.grid,
-    this.lastDamagedTile,
+    this.terrain = false,
+    this.swing = 0,
+    this.step = 0,
+    this.recoil = 0,
+
     this.equippedSkinId = 'default_blue',
     this.activeReactionEmoji,
   });
@@ -27,36 +34,39 @@ class TileGridPainter extends CustomPainter {
     final double cellWidth = size.width / cols;
     final double cellHeight = size.height / rows;
 
-    // 1. 10 Biyoma Özel Zemin Dokusu & Renk Paleti (düz ve sakin, seyrek nokta)
-    final Color groundColor = _getBiomeGroundColor(grid.biomeName);
-    final Paint soilPaint = Paint()..color = groundColor;
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), soilPaint);
+    if (terrain) {
+      // 1. 10 Biyoma Özel Zemin Dokusu & Renk Paleti (düz ve sakin, seyrek nokta)
+      final Color groundColor = _getBiomeGroundColor(grid.biomeName);
+      final Paint soilPaint = Paint()..color = groundColor;
+      canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), soilPaint);
 
-    final Paint dotPaint = Paint()
-      ..color = Colors.black.withValues(alpha: 0.20)
-      ..strokeWidth = 1.0;
+      final Paint dotPaint = Paint()
+        ..color = Colors.black.withValues(alpha: 0.20)
+        ..strokeWidth = 1.0;
 
-    for (double x = 8; x < size.width; x += 20) {
-      for (double y = 8; y < size.height; y += 20) {
-        canvas.drawCircle(Offset(x, y), 0.7, dotPaint);
+      for (double x = 8; x < size.width; x += 20) {
+        for (double y = 8; y < size.height; y += 20) {
+          canvas.drawCircle(Offset(x, y), 0.7, dotPaint);
+        }
       }
-    }
 
-    // 2. Hücreleri Çiz
-    for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < cols; c++) {
-        final TileModel tile = grid.tiles[r][c];
-        final Rect cellRect = Rect.fromLTWH(
-          c * cellWidth,
-          r * cellHeight,
-          cellWidth,
-          cellHeight,
-        );
+      // 2. Hücreleri Çiz
+      for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+          final TileModel tile = grid.tiles[r][c];
+          final Rect cellRect = Rect.fromLTWH(
+            c * cellWidth,
+            r * cellHeight,
+            cellWidth,
+            cellHeight,
+          );
 
-        _drawTile(canvas, tile, cellRect, r, c);
+          _drawTile(canvas, tile, cellRect, r, c);
+        }
       }
-    }
 
+      return;
+    }
     // 3. Düşmanları / Canavarları Çiz
     _drawEnemies(canvas, grid.enemies, cellWidth, cellHeight);
 
@@ -70,7 +80,12 @@ class TileGridPainter extends CustomPainter {
     _drawPlayer(canvas, grid.playerPosition, cellWidth, cellHeight);
   }
 
-  void _drawEnemies(Canvas canvas, List<EnemyModel> enemies, double cellWidth, double cellHeight) {
+  void _drawEnemies(
+    Canvas canvas,
+    List<EnemyModel> enemies,
+    double cellWidth,
+    double cellHeight,
+  ) {
     for (final enemy in enemies) {
       if (!enemy.isAlive) continue;
 
@@ -96,50 +111,42 @@ class TileGridPainter extends CustomPainter {
         canvas.drawCircle(Offset(cx, cy), radius + 2, bossRing);
       }
 
-      // 2. Düşman simgesi (kategoriye göre ikon)
-      final IconData enemyIcon = switch (enemy.category) {
-        EnemyCategory.minion => Icons.pest_control_rounded,
-        EnemyCategory.elite => Icons.shield_rounded,
-        EnemyCategory.miniBoss => Icons.bolt_rounded,
-        EnemyCategory.boss => Icons.workspace_premium_rounded,
-      };
-      final textSpan = TextSpan(
-        text: String.fromCharCode(enemyIcon.codePoint),
-        style: TextStyle(
-          fontFamily: enemyIcon.fontFamily,
-          package: enemyIcon.fontPackage,
-          color: enemy.isBoss ? AppColors.goldText : AppColors.primaryText,
-          fontSize: (enemy.isBoss ? 17 : 14) * scale,
-        ),
-      );
-      final textPainter = TextPainter(
-        text: textSpan,
-        textDirection: TextDirection.ltr,
-      )..layout();
-      textPainter.paint(
+      creature(
         canvas,
-        Offset(cx - textPainter.width / 2, cy - textPainter.height / 2),
+        Offset(cx, cy),
+        scale,
+        enemy.name,
+        boss: enemy.isBoss,
+        elite: enemy.category == EnemyCategory.elite,
       );
-
       // 3. Baş Üstü Mini Can Barı (HP Bar)
       final double barWidth = min(cellWidth * 0.9, 28 * scale);
       final double barHeight = 3.5 * scale;
       final double barLeft = cx - barWidth / 2;
       final double barTop = cy - radius - 5 * scale;
 
-      final double hpRatio = (enemy.currentHp / max(1, enemy.maxHp)).clamp(0.0, 1.0);
+      final double hpRatio = (enemy.currentHp / max(1, enemy.maxHp)).clamp(
+        0.0,
+        1.0,
+      );
 
       // Can Barı Arka Planı (Koyu Kırmızı/Siyah)
       final Paint bgPaint = Paint()..color = const Color(0xFF2E0808);
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(barLeft, barTop, barWidth, barHeight), const Radius.circular(2)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(barLeft, barTop, barWidth, barHeight),
+          const Radius.circular(2),
+        ),
         bgPaint,
       );
 
       // Can Barı Doluluk (Düşmanlar için Kırmızı)
       final Paint fillPaint = Paint()..color = AppColors.badgeRed;
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(barLeft, barTop, barWidth * hpRatio, barHeight), const Radius.circular(2)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(barLeft, barTop, barWidth * hpRatio, barHeight),
+          const Radius.circular(2),
+        ),
         fillPaint,
       );
 
@@ -149,17 +156,23 @@ class TileGridPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.8;
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(barLeft, barTop, barWidth, barHeight), const Radius.circular(2)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(barLeft, barTop, barWidth, barHeight),
+          const Radius.circular(2),
+        ),
         borderPaint,
       );
 
       // 4. Canavar Tehdit Etiketi (DÜŞMAN GÖSTERGESİ)
       final String enemyLabel = enemy.name;
       final nameSpan = TextSpan(
-        text: enemyLabel.length > 14 ? '${enemyLabel.substring(0, 12)}..' : enemyLabel,
+        text: enemyLabel.length > 14
+            ? '${enemyLabel.substring(0, 12)}..'
+            : enemyLabel,
         style: TextStyle(
           color: enemy.isBoss ? AppColors.goldText : const Color(0xFFFF8A80),
-          fontSize: 6.5 * scale,
+          fontFamily: 'Rubik',
+          fontSize: (7.5 * scale).clamp(6.0, 12.0),
           fontWeight: FontWeight.bold,
           shadows: const [Shadow(color: Colors.black, blurRadius: 3)],
         ),
@@ -171,32 +184,44 @@ class TileGridPainter extends CustomPainter {
 
       final double badgeWidth = namePainter.width + 4;
       final double badgeHeight = namePainter.height + 2;
-      final double badgeLeft = cx - badgeWidth / 2;
+      final double badgeLeft = (cx - badgeWidth / 2).clamp(
+        0.0,
+        max(0.0, grid.columns * cellWidth - badgeWidth),
+      );
       final double badgeTop = barTop - badgeHeight - 1;
 
-      final Paint enemyBadgeBg = Paint()..color = const Color(0xFF280808).withValues(alpha: 0.85);
+      final Paint enemyBadgeBg = Paint()
+        ..color = const Color(0xFF280808).withValues(alpha: 0.85);
       final Paint enemyBadgeBorder = Paint()
         ..color = AppColors.badgeRed.withValues(alpha: 0.7)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.8;
 
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(badgeLeft, badgeTop, badgeWidth, badgeHeight), const Radius.circular(3)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(badgeLeft, badgeTop, badgeWidth, badgeHeight),
+          const Radius.circular(3),
+        ),
         enemyBadgeBg,
       );
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(badgeLeft, badgeTop, badgeWidth, badgeHeight), const Radius.circular(3)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(badgeLeft, badgeTop, badgeWidth, badgeHeight),
+          const Radius.circular(3),
+        ),
         enemyBadgeBorder,
       );
 
-      namePainter.paint(
-        canvas,
-        Offset(cx - namePainter.width / 2, badgeTop + 1),
-      );
+      namePainter.paint(canvas, Offset(badgeLeft + 2, badgeTop + 1));
     }
   }
 
-  void _drawOtherPlayers(Canvas canvas, List<RemotePlayerModel> players, double cellWidth, double cellHeight) {
+  void _drawOtherPlayers(
+    Canvas canvas,
+    List<RemotePlayerModel> players,
+    double cellWidth,
+    double cellHeight,
+  ) {
     const List<Color> playerShirtColors = [
       AppColors.neonGreen, // Neon Yeşil
       AppColors.cyanText, // Cyan
@@ -224,8 +249,10 @@ class TileGridPainter extends CustomPainter {
     ];
 
     for (final p in players) {
-      final Color shirtColor = playerShirtColors[p.colorIndex % playerShirtColors.length];
-      final Color pantsColor = playerPantsColors[p.colorIndex % playerPantsColors.length];
+      final Color shirtColor =
+          playerShirtColors[p.colorIndex % playerShirtColors.length];
+      final Color pantsColor =
+          playerPantsColors[p.colorIndex % playerPantsColors.length];
       final double cx = p.position.col * cellWidth + cellWidth / 2;
       final double cy = p.position.row * cellHeight + cellHeight / 2;
       final double scale = min(cellWidth, cellHeight) / 24.0;
@@ -257,7 +284,12 @@ class TileGridPainter extends CustomPainter {
     }
   }
 
-  void _drawTargetReticle(Canvas canvas, Position targetPos, double cellWidth, double cellHeight) {
+  void _drawTargetReticle(
+    Canvas canvas,
+    Position targetPos,
+    double cellWidth,
+    double cellHeight,
+  ) {
     final Rect targetRect = Rect.fromLTWH(
       targetPos.col * cellWidth,
       targetPos.row * cellHeight,
@@ -276,24 +308,58 @@ class TileGridPainter extends CustomPainter {
     final Rect r = targetRect.deflate(1.2);
 
     // Sol-Üst
-    canvas.drawLine(Offset(r.left, r.top), Offset(r.left + cornerLen, r.top), cornerPaint);
-    canvas.drawLine(Offset(r.left, r.top), Offset(r.left, r.top + cornerLen), cornerPaint);
+    canvas.drawLine(
+      Offset(r.left, r.top),
+      Offset(r.left + cornerLen, r.top),
+      cornerPaint,
+    );
+    canvas.drawLine(
+      Offset(r.left, r.top),
+      Offset(r.left, r.top + cornerLen),
+      cornerPaint,
+    );
 
     // Sağ-Üst
-    canvas.drawLine(Offset(r.right, r.top), Offset(r.right - cornerLen, r.top), cornerPaint);
-    canvas.drawLine(Offset(r.right, r.top), Offset(r.right, r.top + cornerLen), cornerPaint);
+    canvas.drawLine(
+      Offset(r.right, r.top),
+      Offset(r.right - cornerLen, r.top),
+      cornerPaint,
+    );
+    canvas.drawLine(
+      Offset(r.right, r.top),
+      Offset(r.right, r.top + cornerLen),
+      cornerPaint,
+    );
 
     // Sol-Alt
-    canvas.drawLine(Offset(r.left, r.bottom), Offset(r.left + cornerLen, r.bottom), cornerPaint);
-    canvas.drawLine(Offset(r.left, r.bottom), Offset(r.left, r.bottom - cornerLen), cornerPaint);
+    canvas.drawLine(
+      Offset(r.left, r.bottom),
+      Offset(r.left + cornerLen, r.bottom),
+      cornerPaint,
+    );
+    canvas.drawLine(
+      Offset(r.left, r.bottom),
+      Offset(r.left, r.bottom - cornerLen),
+      cornerPaint,
+    );
 
     // Sağ-Alt
-    canvas.drawLine(Offset(r.right, r.bottom), Offset(r.right - cornerLen, r.bottom), cornerPaint);
-    canvas.drawLine(Offset(r.right, r.bottom), Offset(r.right, r.bottom - cornerLen), cornerPaint);
+    canvas.drawLine(
+      Offset(r.right, r.bottom),
+      Offset(r.right - cornerLen, r.bottom),
+      cornerPaint,
+    );
+    canvas.drawLine(
+      Offset(r.right, r.bottom),
+      Offset(r.right, r.bottom - cornerLen),
+      cornerPaint,
+    );
   }
 
   bool _isWallAt(int row, int col) {
-    if (row < 0 || row >= grid.rows || col < 0 || col >= grid.columns) return false;
+    if (row < 0 || row >= grid.rows || col < 0 || col >= grid.columns) {
+      return false;
+    }
     final t = grid.tiles[row][col];
     return !t.isCleared && t.type != TileType.empty;
   }
@@ -305,19 +371,42 @@ class TileGridPainter extends CustomPainter {
       canvas.drawRect(rect, emptyPaint);
 
       // Komşu duvar tarafında 3 px iç gölge
-      final Paint shadowPaint = Paint()..color = Colors.black.withValues(alpha: 0.55);
+      final Paint shadowPaint = Paint()
+        ..color = Colors.black.withValues(alpha: 0.55);
       const double shadowDepth = 3.0;
       if (_isWallAt(row - 1, col)) {
-        canvas.drawRect(Rect.fromLTWH(rect.left, rect.top, rect.width, shadowDepth), shadowPaint);
+        canvas.drawRect(
+          Rect.fromLTWH(rect.left, rect.top, rect.width, shadowDepth),
+          shadowPaint,
+        );
       }
       if (_isWallAt(row + 1, col)) {
-        canvas.drawRect(Rect.fromLTWH(rect.left, rect.bottom - shadowDepth, rect.width, shadowDepth), shadowPaint);
+        canvas.drawRect(
+          Rect.fromLTWH(
+            rect.left,
+            rect.bottom - shadowDepth,
+            rect.width,
+            shadowDepth,
+          ),
+          shadowPaint,
+        );
       }
       if (_isWallAt(row, col - 1)) {
-        canvas.drawRect(Rect.fromLTWH(rect.left, rect.top, shadowDepth, rect.height), shadowPaint);
+        canvas.drawRect(
+          Rect.fromLTWH(rect.left, rect.top, shadowDepth, rect.height),
+          shadowPaint,
+        );
       }
       if (_isWallAt(row, col + 1)) {
-        canvas.drawRect(Rect.fromLTWH(rect.right - shadowDepth, rect.top, shadowDepth, rect.height), shadowPaint);
+        canvas.drawRect(
+          Rect.fromLTWH(
+            rect.right - shadowDepth,
+            rect.top,
+            shadowDepth,
+            rect.height,
+          ),
+          shadowPaint,
+        );
       }
       return;
     }
@@ -327,15 +416,16 @@ class TileGridPainter extends CustomPainter {
         _drawSolidGoldTile(canvas, rect, tile);
         break;
       case TileType.rock:
-      case TileType.chest:       // Dışarıdan kapalı kaya kutusu görünür (Gizli)
-      case TileType.emeraldOre:  // Dışarıdan kapalı kaya kutusu görünür (Gizli)
-      case TileType.goldOre:     // Dışarıdan kapalı kaya kutusu görünür (Gizli)
-        _drawRockTile(canvas, rect, tile);
+      case TileType.chest: // Dışarıdan kapalı kaya kutusu görünür (Gizli)
+      case TileType.emeraldOre: // Dışarıdan kapalı kaya kutusu görünür (Gizli)
+      case TileType.goldOre: // Dışarıdan kapalı kaya kutusu görünür (Gizli)
+        _drawRockTile(canvas, rect, row, col);
         break;
       case TileType.soil:
-      case TileType.hiddenMine:  // Dışarıdan normal toprak gibi görünür (Gizli Mayın)
-      case TileType.tnt:         // Dışarıdan normal toprak gibi görünür (Gizli)
-      case TileType.potion:      // Dışarıdan normal toprak gibi görünür (Gizli)
+      case TileType
+          .hiddenMine: // Dışarıdan normal toprak gibi görünür (Gizli Mayın)
+      case TileType.tnt: // Dışarıdan normal toprak gibi görünür (Gizli)
+      case TileType.potion: // Dışarıdan normal toprak gibi görünür (Gizli)
       case TileType.specialItem: // Dışarıdan normal toprak gibi görünür (Gizli)
         _drawSoilTile(canvas, rect, tile, row, col);
         break;
@@ -361,7 +451,10 @@ class TileGridPainter extends CustomPainter {
     canvas.drawRect(rect.inflate(1.5), outerGlow);
 
     final Paint baseFill = Paint()..color = AppColors.rarePurple;
-    final RRect rrect = RRect.fromRectAndRadius(rect.deflate(1), const Radius.circular(4));
+    final RRect rrect = RRect.fromRectAndRadius(
+      rect.deflate(1),
+      const Radius.circular(4),
+    );
     canvas.drawRRect(rrect, baseFill);
 
     // Lav çatlağı
@@ -393,7 +486,10 @@ class TileGridPainter extends CustomPainter {
   void _drawSolidGoldTile(Canvas canvas, Rect rect, TileModel tile) {
     // Kırılmaz dövme demir blok (#2F333A) + dört perçin (#8A929E)
     final Rect inner = rect.deflate(0.6);
-    final RRect rrect = RRect.fromRectAndRadius(inner, const Radius.circular(2));
+    final RRect rrect = RRect.fromRectAndRadius(
+      inner,
+      const Radius.circular(2),
+    );
 
     final Paint ironFill = Paint()..color = AppColors.ironBlock;
     canvas.drawRRect(rrect, ironFill);
@@ -419,16 +515,35 @@ class TileGridPainter extends CustomPainter {
     final Paint rivetPaint = Paint()..color = AppColors.ironRivet;
     final double inset = max(3.0, min(inner.width, inner.height) * 0.2);
     final double rivetR = max(1.1, min(inner.width, inner.height) * 0.065);
-    canvas.drawCircle(Offset(inner.left + inset, inner.top + inset), rivetR, rivetPaint);
-    canvas.drawCircle(Offset(inner.right - inset, inner.top + inset), rivetR, rivetPaint);
-    canvas.drawCircle(Offset(inner.left + inset, inner.bottom - inset), rivetR, rivetPaint);
-    canvas.drawCircle(Offset(inner.right - inset, inner.bottom - inset), rivetR, rivetPaint);
+    canvas.drawCircle(
+      Offset(inner.left + inset, inner.top + inset),
+      rivetR,
+      rivetPaint,
+    );
+    canvas.drawCircle(
+      Offset(inner.right - inset, inner.top + inset),
+      rivetR,
+      rivetPaint,
+    );
+    canvas.drawCircle(
+      Offset(inner.left + inset, inner.bottom - inset),
+      rivetR,
+      rivetPaint,
+    );
+    canvas.drawCircle(
+      Offset(inner.right - inset, inner.bottom - inset),
+      rivetR,
+      rivetPaint,
+    );
   }
 
-  void _drawRockTile(Canvas canvas, Rect rect, TileModel tile) {
+  void _drawRockTile(Canvas canvas, Rect rect, int row, int col) {
     // Biyomdan bağımsız gri taş (#4A4F58), üst kenar (#6B727D), alt kenar (#2B2E35), köşeli çatlak
     final Rect inner = rect.deflate(0.8);
-    final RRect rrect = RRect.fromRectAndRadius(inner, const Radius.circular(2));
+    final RRect rrect = RRect.fromRectAndRadius(
+      inner,
+      const Radius.circular(2),
+    );
 
     final Paint rockFill = Paint()..color = AppColors.tileRock;
     canvas.drawRRect(rrect, rockFill);
@@ -453,17 +568,35 @@ class TileGridPainter extends CustomPainter {
       bottomShadow,
     );
 
-    // Köşeli çatlak detayı
-    final Paint fissurePaint = Paint()
-      ..color = AppColors.rockShadow.withValues(alpha: 0.75)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-    final Path fissure = Path()
-      ..moveTo(inner.left + inner.width * 0.25, inner.top + inner.height * 0.35)
-      ..lineTo(inner.left + inner.width * 0.52, inner.top + inner.height * 0.48)
-      ..lineTo(inner.left + inner.width * 0.72, inner.top + inner.height * 0.38);
-    canvas.drawPath(fissure, fissurePaint);
-
+    // Hidden drops use the same location-based facets as ordinary rock.
+    final variant = (row * 11 + col * 5 + row * col) % 7;
+    final w = inner.width, h = inner.height;
+    final x = inner.left + w * (.24 + .075 * variant);
+    final y = inner.top + h * (.32 + .08 * (variant % 4));
+    canvas.drawPath(
+      Path()
+        ..moveTo(inner.left, inner.bottom - 2)
+        ..lineTo(x, y)
+        ..lineTo(inner.right, y - .17 * h)
+        ..lineTo(inner.right, inner.bottom - 2)
+        ..close(),
+      rockFill..color = const Color(0x32081220),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(inner.left + 1, inner.top + 2)
+        ..lineTo(x, y - .09 * h)
+        ..lineTo(x + .17 * w, inner.top + 2)
+        ..close(),
+      rockFill..color = const Color(0x18f2ffff),
+    );
+    if (variant.isEven) {
+      canvas.drawCircle(
+        Offset(x + w * .09, y + h * .17),
+        w * .055,
+        rockFill..color = AppColors.rockShadow,
+      );
+    }
     // İnce dış çerçeve
     final Paint borderPaint = Paint()
       ..color = AppColors.rockShadow
@@ -473,7 +606,12 @@ class TileGridPainter extends CustomPainter {
   }
 
   bool _hasAdjacentHiddenMine(int row, int col) {
-    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    const dirs = [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ];
     for (final d in dirs) {
       final nr = row + d[0];
       final nc = col + d[1];
@@ -485,7 +623,42 @@ class TileGridPainter extends CustomPainter {
     return false;
   }
 
-  void _drawSoilTile(Canvas canvas, Rect rect, TileModel tile, int row, int col) {
+  void _drawSoilTile(
+    Canvas canvas,
+    Rect rect,
+    TileModel tile,
+    int row,
+    int col,
+  ) {
+    final seed = (row * 31 + col * 17 + row * col * 7) % 23;
+    final w = rect.width, h = rect.height;
+    final stone = Paint()..color = const Color(0x26ffa45b);
+    canvas.drawRect(Rect.fromLTWH(rect.left, rect.top, w, h * .08), stone);
+    canvas.drawRect(
+      Rect.fromLTWH(rect.left, rect.bottom - h * .14, w, h * .14),
+      stone..color = const Color(0x370e080e),
+    );
+    final dx = rect.left + w * (.14 + .12 * (seed % 5)),
+        dy = rect.top + h * (.22 + .15 * (seed % 4));
+    canvas.drawPath(
+      Path()
+        ..moveTo(dx, dy)
+        ..lineTo(dx + .1 * w, dy - .06 * h)
+        ..lineTo(dx + w * .22, dy + h * .06)
+        ..lineTo(dx + w * .04, dy + h * .1)
+        ..close(),
+      stone
+        ..color = seed.isEven
+            ? const Color(0x35ffb476)
+            : const Color(0x460f0808),
+    );
+    if (seed % 3 == 0) {
+      canvas.drawCircle(
+        Offset(rect.left + w * .68, rect.top + h * .61),
+        w * .055,
+        stone,
+      );
+    }
     final Paint borderPaint = Paint()
       ..color = Colors.black.withValues(alpha: 0.16)
       ..style = PaintingStyle.stroke
@@ -516,62 +689,63 @@ class TileGridPainter extends CustomPainter {
     final Path path = Path();
     final center = rect.center;
     path.moveTo(center.dx, center.dy);
-    path.lineTo(center.dx - rect.width * 0.3 * ratio, center.dy - rect.height * 0.3 * ratio);
+    path.lineTo(
+      center.dx - rect.width * 0.3 * ratio,
+      center.dy - rect.height * 0.3 * ratio,
+    );
     path.moveTo(center.dx, center.dy);
-    path.lineTo(center.dx + rect.width * 0.35 * ratio, center.dy + rect.height * 0.25 * ratio);
+    path.lineTo(
+      center.dx + rect.width * 0.35 * ratio,
+      center.dy + rect.height * 0.25 * ratio,
+    );
 
-    if (ratio > 0.5) {
+    if (ratio >= .75) {
+      path.lineTo(center.dx + .12 * rect.width, rect.bottom);
       path.moveTo(center.dx, center.dy);
-      path.lineTo(center.dx + rect.width * 0.25 * ratio, center.dy - rect.height * 0.35 * ratio);
+      path.lineTo(rect.left, center.dy + .22 * rect.height);
+    }
+    if (ratio >= 0.5) {
+      path.moveTo(center.dx, center.dy);
+      path.lineTo(
+        center.dx + rect.width * 0.25 * ratio,
+        center.dy - rect.height * 0.35 * ratio,
+      );
     }
 
     canvas.drawPath(path, crackPaint);
   }
 
-  void _drawPlayer(Canvas canvas, Position pos, double cellWidth, double cellHeight) {
+  void _drawPlayer(
+    Canvas canvas,
+    Position pos,
+    double cellWidth,
+    double cellHeight,
+  ) {
     final double left = pos.col * cellWidth;
     final double top = pos.row * cellHeight;
     final Rect pRect = Rect.fromLTWH(left, top, cellWidth, cellHeight);
     final center = pRect.center;
     final double scale = min(cellWidth, cellHeight) / 24.0;
 
-    Color shirt = const Color(0xFF1976D2);
-    Color pants = const Color(0xFFD32F2F);
-    Color helmet = Colors.white;
-
-    if (equippedSkinId == 'gold_knight') {
-      shirt = AppColors.goldText;
-      pants = const Color(0xFFB8860B);
-      helmet = const Color(0xFFFFF8DC);
-    } else if (equippedSkinId == 'lava_miner') {
-      shirt = const Color(0xFFFF3D00);
-      pants = const Color(0xFF212121);
-      helmet = const Color(0xFFFF6E40);
-    } else if (equippedSkinId == 'emerald_guardian') {
-      shirt = AppColors.neonGreen;
-      pants = const Color(0xFF1B5E20);
-      helmet = const Color(0xFF69F0AE);
-    } else if (equippedSkinId == 'crystal_lord') {
-      shirt = AppColors.cyanText;
-      pants = const Color(0xFF006064);
-      helmet = const Color(0xFFE0F7FA);
-    }
-
+    final suit = outfit(equippedSkinId);
     // Kaptan Madenci Ayak Altı Parıltı Halkası
     final Paint leaderRing = Paint()
       ..color = AppColors.goldText.withValues(alpha: 0.6)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
-    canvas.drawCircle(Offset(center.dx, center.dy + 6 * scale), 9.5 * scale, leaderRing);
+    canvas.drawCircle(
+      Offset(center.dx, center.dy + 6 * scale),
+      9.5 * scale,
+      leaderRing,
+    );
 
     _drawMinerCharacter(
       canvas,
       center,
       scale,
-      shirtColor: shirt,
-      pantsColor: pants,
-      helmetColor: helmet,
-      nameLabel: 'Sen (Kaptan)',
+      shirtColor: suit.shirt,
+      pantsColor: suit.pants,
+      helmetColor: suit.helmet,
       isAlly: false,
     );
 
@@ -585,11 +759,25 @@ class TileGridPainter extends CustomPainter {
         ..strokeWidth = 1.2;
 
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromCenter(center: bubbleCenter, width: 22 * scale, height: 16 * scale), const Radius.circular(6)),
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: bubbleCenter,
+            width: 22 * scale,
+            height: 16 * scale,
+          ),
+          const Radius.circular(6),
+        ),
         bubblePaint,
       );
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromCenter(center: bubbleCenter, width: 22 * scale, height: 16 * scale), const Radius.circular(6)),
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: bubbleCenter,
+            width: 22 * scale,
+            height: 16 * scale,
+          ),
+          const Radius.circular(6),
+        ),
         borderPaint,
       );
 
@@ -597,8 +785,17 @@ class TileGridPainter extends CustomPainter {
         text: activeReactionEmoji,
         style: TextStyle(fontSize: 10 * scale),
       );
-      final textPainter = TextPainter(text: textSpan, textDirection: TextDirection.ltr)..layout();
-      textPainter.paint(canvas, Offset(bubbleCenter.dx - textPainter.width / 2, bubbleCenter.dy - textPainter.height / 2));
+      final textPainter = TextPainter(
+        text: textSpan,
+        textDirection: TextDirection.ltr,
+      )..layout();
+      textPainter.paint(
+        canvas,
+        Offset(
+          bubbleCenter.dx - textPainter.width / 2,
+          bubbleCenter.dy - textPainter.height / 2,
+        ),
+      );
     }
   }
 
@@ -614,62 +811,16 @@ class TileGridPainter extends CustomPainter {
     int maxHp = 100,
     bool isAlly = false,
   }) {
-    // 1. Bacaklar / Pantolon
-    final Paint pantsPaint = Paint()..color = pantsColor;
-    canvas.drawRect(
-      Rect.fromCenter(
-        center: Offset(center.dx, center.dy + 5 * scale),
-        width: 8 * scale,
-        height: 6 * scale,
-      ),
-      pantsPaint,
+    miner(
+      canvas,
+      center,
+      scale,
+      (shirt: shirtColor, pants: pantsColor, helmet: helmetColor),
+      left: !isAlly && grid.playerFacing == PlayerDirection.left,
+      swing: isAlly ? 0 : swing,
+      step: isAlly ? 0 : step,
+      recoil: isAlly ? 0 : recoil,
     );
-
-    // 2. Gövde / Tişört
-    final Paint shirtPaint = Paint()..color = shirtColor;
-    canvas.drawRect(
-      Rect.fromCenter(
-        center: Offset(center.dx, center.dy - 1 * scale),
-        width: 10 * scale,
-        height: 7 * scale,
-      ),
-      shirtPaint,
-    );
-
-    // 3. Kafa (Ten rengi)
-    final Paint skinPaint = Paint()..color = const Color(0xFFFFCC80);
-    canvas.drawCircle(
-      Offset(center.dx, center.dy - 5 * scale),
-      4 * scale,
-      skinPaint,
-    );
-
-    // 4. Baret / Kask
-    final Paint helmetPaint = Paint()..color = helmetColor;
-    canvas.drawArc(
-      Rect.fromCenter(
-        center: Offset(center.dx, center.dy - 6.5 * scale),
-        width: 10 * scale,
-        height: 7 * scale,
-      ),
-      pi,
-      pi,
-      true,
-      helmetPaint,
-    );
-
-    // Kask Işığı (Sarı spot)
-    final Paint lightPaint = Paint()..color = AppColors.goldText;
-    canvas.drawCircle(Offset(center.dx, center.dy - 7 * scale), 1.5 * scale, lightPaint);
-
-    // 5. Elinde Küçük Kazma İkonu (Madenci kanıtı)
-    final Paint pickaxePaint = Paint()..color = AppColors.goldText;
-    canvas.drawLine(
-      Offset(center.dx + 5 * scale, center.dy),
-      Offset(center.dx + 8 * scale, center.dy + 4 * scale),
-      pickaxePaint..strokeWidth = 1.5,
-    );
-
     // 6. Baş Üstü Dost Can Barı (HP Bar)
     if (isAlly) {
       final double barWidth = 24 * scale;
@@ -680,7 +831,10 @@ class TileGridPainter extends CustomPainter {
       // Arka plan
       final Paint hpBg = Paint()..color = const Color(0xFF0F1B12);
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(barLeft, barTop, barWidth, barHeight), const Radius.circular(2)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(barLeft, barTop, barWidth, barHeight),
+          const Radius.circular(2),
+        ),
         hpBg,
       );
 
@@ -688,19 +842,25 @@ class TileGridPainter extends CustomPainter {
       final double hpRatio = (hp / max(1, maxHp)).clamp(0.0, 1.0);
       final Paint hpFill = Paint()..color = AppColors.neonGreen;
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(barLeft, barTop, barWidth * hpRatio, barHeight), const Radius.circular(2)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(barLeft, barTop, barWidth * hpRatio, barHeight),
+          const Radius.circular(2),
+        ),
         hpFill,
       );
     }
 
     // 7. Baş Üstü İsim Rozeti (Dost Madenci Etiketi)
     if (nameLabel != null && nameLabel.isNotEmpty) {
-      final String shortName = nameLabel.length > 8 ? nameLabel.substring(0, 7) : nameLabel;
+      final String shortName = nameLabel.length > 8
+          ? nameLabel.substring(0, 7)
+          : nameLabel;
       final textSpan = TextSpan(
         text: shortName,
         style: TextStyle(
           color: const Color(0xFFE0FFE5),
-          fontSize: 6.5 * scale,
+          fontFamily: 'Rubik',
+          fontSize: (7.5 * scale).clamp(6.0, 12.0),
           fontWeight: FontWeight.bold,
           shadows: const [Shadow(color: Colors.black, blurRadius: 3)],
         ),
@@ -715,18 +875,25 @@ class TileGridPainter extends CustomPainter {
       final double badgeLeft = center.dx - badgeWidth / 2;
       final double badgeTop = center.dy - (isAlly ? 21 : 16) * scale;
 
-      final Paint badgeBg = Paint()..color = const Color(0xFF0C1810).withValues(alpha: 0.85);
+      final Paint badgeBg = Paint()
+        ..color = const Color(0xFF0C1810).withValues(alpha: 0.85);
       final Paint badgeBorder = Paint()
         ..color = AppColors.neonGreen.withValues(alpha: 0.7)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.8;
 
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(badgeLeft, badgeTop, badgeWidth, badgeHeight), const Radius.circular(3)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(badgeLeft, badgeTop, badgeWidth, badgeHeight),
+          const Radius.circular(3),
+        ),
         badgeBg,
       );
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(badgeLeft, badgeTop, badgeWidth, badgeHeight), const Radius.circular(3)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(badgeLeft, badgeTop, badgeWidth, badgeHeight),
+          const Radius.circular(3),
+        ),
         badgeBorder,
       );
 
@@ -738,7 +905,7 @@ class TileGridPainter extends CustomPainter {
   }
 
   Color _getBiomeGroundColor(String biomeName) {
-    if (biomeName.contains('Kızıl Toprak')) return const Color(0xFF4A2417);
+    if (biomeName.contains('Kızıl Toprak')) return AppColors.soilGround;
     if (biomeName.contains('Bakır Yamaç')) return const Color(0xFF5C3620);
     if (biomeName.contains('Kömür')) return const Color(0xFF23242A);
     if (biomeName.contains('Demir')) return const Color(0xFF353B44);
@@ -753,7 +920,21 @@ class TileGridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant TileGridPainter oldDelegate) {
-    return true;
+    if (terrain != oldDelegate.terrain) return true;
+    if (terrain) {
+      return grid.tiles != oldDelegate.grid.tiles ||
+          grid.biomeName != oldDelegate.grid.biomeName;
+    }
+    return grid.playerPosition != oldDelegate.grid.playerPosition ||
+        grid.playerFacing != oldDelegate.grid.playerFacing ||
+        grid.rows != oldDelegate.grid.rows ||
+        grid.columns != oldDelegate.grid.columns ||
+        grid.otherPlayers != oldDelegate.grid.otherPlayers ||
+        grid.enemies != oldDelegate.grid.enemies ||
+        equippedSkinId != oldDelegate.equippedSkinId ||
+        activeReactionEmoji != oldDelegate.activeReactionEmoji ||
+        swing != oldDelegate.swing ||
+        recoil != oldDelegate.recoil ||
+        step != oldDelegate.step;
   }
 }
-

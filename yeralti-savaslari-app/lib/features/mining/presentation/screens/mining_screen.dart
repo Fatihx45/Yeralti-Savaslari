@@ -1,4 +1,6 @@
-import '../../../../core/widgets/game_icons.dart';
+import '../../domain/models/tool_model.dart';
+import '../../../../core/game_art/equipment_art.dart';
+
 import '../../../../core/localization/game_messages.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -15,7 +17,7 @@ import '../widgets/directional_pad.dart';
 import '../widgets/bottom_progress_bar.dart';
 import '../widgets/boss_health_bar.dart';
 import '../widgets/mining_toast_badge.dart';
-import '../widgets/juice_effects_layer.dart';
+
 import '../../../tutorial/tutorial_overlay.dart';
 
 import 'package:derin_kazi/features/battle_royale/presentation/widgets/player_scoreboard_panel.dart';
@@ -36,21 +38,26 @@ class MiningScreen extends ConsumerStatefulWidget {
 
 class _MiningScreenState extends ConsumerState<MiningScreen> {
   Timer? _botLoopTimer;
-  final JuiceEffectsController _juiceController = JuiceEffectsController();
 
   @override
   void initState() {
     super.initState();
     // Mağara Arka Plan Müziğini Başlat
-    AudioService().startBgm();
+    _updateMusic(ref.read(gameNotifierProvider));
 
     // Sistem Madenci Botları Kazı Döngüsü (Canlı Yapay Zeka Adımları)
     _botLoopTimer = Timer.periodic(const Duration(milliseconds: 750), (timer) {
       if (!mounted) return;
       final grid = ref.read(gameNotifierProvider).grid;
       if (grid.otherPlayers.isNotEmpty) {
-        ref.read(aiTeamNotifierProvider.notifier).performAiTurn(grid, (pos, damage, minerId) {
-          ref.read(gameNotifierProvider.notifier).botDigTile(pos, damage, minerId);
+        ref.read(aiTeamNotifierProvider.notifier).performAiTurn(grid, (
+          pos,
+          damage,
+          minerId,
+        ) {
+          ref
+              .read(gameNotifierProvider.notifier)
+              .botDigTile(pos, damage, minerId);
         });
       }
     });
@@ -59,248 +66,305 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
   @override
   void dispose() {
     _botLoopTimer?.cancel();
-    _juiceController.dispose();
-    AudioService().stopBgm();
+
+    AudioService().startBgm(scene: "menu");
     super.dispose();
+  }
+
+  void _updateMusic(GameState state) {
+    final scene = state.gameMode == GameMode.battleRoyale
+        ? (state.battlePhase.isDeathmatch ? "deathmatch" : "arena")
+        : state.grid.enemies.any((enemy) => enemy.isBoss && enemy.isAlive)
+        ? "boss"
+        : state.grid.otherPlayers.isNotEmpty
+        ? "team"
+        : "mine";
+    AudioService().startBgm(
+      scene: scene,
+      biome: ((state.grid.stage - 1) ~/ 50 + 1).clamp(1, 10),
+    );
+  }
+
+  void _onGameStateChanged(GameState? previous, GameState next) {
+    if (previous != null) {
+      _updateMusic(next);
+      if (next.player.hp < previous.player.hp) AudioService().playHurt();
+      if (next.battlePhase.isCountdown &&
+          next.battlePhase.countdownSeconds !=
+              previous.battlePhase.countdownSeconds) {
+        AudioService().cue("countdown");
+      }
+      if (next.battlePhase.isScavenge && previous.battlePhase.isCountdown) {
+        AudioService().cue("go");
+      }
+      final oldBoss = previous.grid.enemies.any((e) => e.isBoss && e.isAlive);
+      final newBoss = next.grid.enemies.any((e) => e.isBoss && e.isAlive);
+      if (oldBoss && !newBoss && previous.grid.stage == next.grid.stage) {
+        AudioService().cue("boss_clear");
+      }
+      if (!oldBoss && newBoss) AudioService().cue("boss");
+    }
+    // 1. Battle Royale Oyun Sonu Dialog'u (Sadece BR Modunda)
+    if (next.gameMode == GameMode.battleRoyale &&
+        next.battlePhase.isFinished &&
+        previous?.battlePhase.isFinished != true) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => BattleResultDialog(
+          winnerName: next.battlePhase.winnerName,
+          isDraw: next.battlePhase.isDraw,
+          onPlayAgain: () {
+            Navigator.pop(ctx);
+            ref.read(gameNotifierProvider.notifier).startBattleRoyaleMatch();
+          },
+          onMainMenu: () {
+            Navigator.pop(ctx);
+            Navigator.pop(context);
+          },
+        ),
+      );
+    }
+  }
+
+  Widget _buildBagButton(BuildContext context, String lang) {
+    return Material(
+      color: const Color(0x80121620),
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: () => InventoryDialog.showInventoryDialog(context),
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.outlineStrong, width: 1),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.backpack_rounded,
+                size: 16,
+                color: AppColors.primaryText,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                AppStrings.tr('bag', lang: lang),
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primaryText,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<GameState>(gameNotifierProvider, (previous, next) {
-      // Vuruş hissi: altın kazanımı, hasar alımı ve kombo efektleri
-      if (previous != null) {
-        final int goldDiff = next.player.gold - previous.player.gold;
-        if (goldDiff > 0) {
-          _juiceController.spawnPopup(
-            text: '+$goldDiff',
-            color: AppColors.goldText,
-            isCritical: next.comboCount >= 5,
-          );
-          _juiceController.triggerShake(intensity: next.comboCount >= 5 ? 4.0 : 2.0);
-        }
-        final int hpDiff = previous.player.hp - next.player.hp;
-        if (hpDiff > 0) {
-          _juiceController.spawnPopup(
-            text: '-$hpDiff',
-            color: AppColors.badgeRed,
-            isCritical: hpDiff >= 25,
-            dy: 0.38,
-          );
-          _juiceController.triggerShake(intensity: hpDiff >= 25 ? 6.0 : 3.5);
-        }
-      }
-
-      // 1. Battle Royale Oyun Sonu Dialog'u (Sadece BR Modunda)
-      if (next.gameMode == GameMode.battleRoyale &&
-          next.battlePhase.isFinished &&
-          previous?.battlePhase.isFinished != true) {
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (ctx) => BattleResultDialog(
-            winnerName: next.battlePhase.winnerName,
-            isDraw: next.battlePhase.isDraw,
-            onPlayAgain: () {
-              Navigator.pop(ctx);
-              ref.read(gameNotifierProvider.notifier).startBattleRoyaleMatch();
-            },
-            onMainMenu: () {
-              Navigator.pop(ctx);
-              Navigator.pop(context);
-            },
-          ),
-        );
-      }
-    });
+    ref.listen<GameState>(gameNotifierProvider, _onGameStateChanged);
 
     final gameState = ref.watch(gameNotifierProvider);
 
+    final grid = gameState.grid;
+    final team = grid.otherPlayers.isNotEmpty;
+    final pad = MediaQuery.paddingOf(context);
+    final reduced = MediaQuery.disableAnimationsOf(context);
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // ANA YERLEŞİM: TAHTAYI KAPATMAYAN SÜTUN/SATIR YAPISI
-            Column(
-              children: [
-                // 1. Üst HUD
-                const HudBar(),
-
-                // 2. İnce Can & Enerji Şeridi (Üst HUD'un hemen altında)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  child: BottomProgressBar(),
-                ),
-
-                // 2.5 Oynarken Öğreten Eğitim Şeridi (tamamlanınca gizlenir)
-                TutorialBanner(lang: gameState.player.languageCode),
-
-                // 3. Orta Alan: Sol D-Pad | Orta Oyun Tahtası + Envanter | Sağ Aksiyonlar
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // SOL KONTROL SÜTUNU
-                      SizedBox(
-                        width: 136,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 6, bottom: 6),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              if (gameState.grid.otherPlayers.isNotEmpty ||
-                                  gameState.gameMode == GameMode.battleRoyale)
-                                const PlayerScoreboardPanel()
-                              else
-                                const SizedBox.shrink(),
-                              const DirectionalPad(),
-                            ],
-                          ),
-                        ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const RepaintBoundary(child: MiningGridView()),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final w = box.maxWidth, h = box.maxHeight;
+                final cw = (w + pad.horizontal) / grid.columns;
+                final ch = (h + pad.vertical) / grid.rows;
+                final focus = [grid.playerPosition, grid.targetCellPosition]
+                    .map(
+                      (p) => Rect.fromLTWH(
+                        p.col * cw - pad.left,
+                        p.row * ch - pad.top,
+                        cw,
+                        ch,
                       ),
-
-                      // ORTA: OYUN TAHTASI + ALT ENVANTER ŞERİDİ
-                      Expanded(
-                        child: Column(
+                    )
+                    .toList();
+                // Keep hit targets fixed during a held gesture. Only fade the artwork.
+                Widget overlay(Rect area, Widget child) => AnimatedOpacity(
+                  duration: Duration(milliseconds: reduced ? 0 : 90),
+                  opacity: focus.any(area.overlaps) ? 0.23 : 1,
+                  child: child,
+                );
+                // Allow 8 logical pixels between the meters and either thumb control.
+                final middle = (w - 332).clamp(0.0, 324.0);
+                final meterLeft = ((w - middle) / 2)
+                    .clamp(0.0, (w - 184 - middle).clamp(0.0, w))
+                    .toDouble();
+                final noticeWidth = (w - 304).clamp(0.0, 510.0);
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: overlay(
+                        Rect.fromLTWH(0, 0, w, 44),
+                        const HudBar(),
+                      ),
+                    ),
+                    Positioned(
+                      top: 46,
+                      left: (w - noticeWidth) / 2,
+                      width: noticeWidth,
+                      child: overlay(
+                        Rect.fromLTWH(
+                          (w - noticeWidth) / 2,
+                          46,
+                          noticeWidth,
+                          112,
+                        ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            const BossHealthBar(),
-                            Expanded(
-                              child: Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                  child: RepaintBoundary(
-                                    child: JuiceEffectsLayer(
-                                      controller: _juiceController,
-                                      child: const MiningGridView(),
-                                    ),
-                                  ),
-                                ),
+                            TutorialBanner(lang: gameState.player.languageCode),
+                            const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: SizedBox(
+                                width: 370,
+                                child: BossHealthBar(),
                               ),
-                            ),
-                            const Padding(
-                              padding: EdgeInsets.only(bottom: 4),
-                              child: InventorySlotBar(),
                             ),
                           ],
                         ),
                       ),
-
-                      // SAĞ KONTROL SÜTUNU
-                      SizedBox(
-                        width: 176,
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 8, bottom: 8, top: 2),
+                    ),
+                    if (team || gameState.gameMode == GameMode.battleRoyale)
+                      Positioned(
+                        top: 48,
+                        bottom: 148,
+                        left: 8,
+                        width: 132,
+                        child: overlay(
+                          Rect.fromLTWH(8, 48, 132, h - 196),
+                          const SingleChildScrollView(
+                            child: PlayerScoreboardPanel(),
+                          ),
+                        ),
+                      ),
+                    Positioned(
+                      top: 48,
+                      right: 8,
+                      width: 144,
+                      bottom: 146,
+                      child: overlay(
+                        Rect.fromLTWH(w - 152, 48, 144, h - 194),
+                        SingleChildScrollView(
                           child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              // Tepki şeridi yalnızca ekip modunda görünür
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (gameState.grid.otherPlayers.isNotEmpty) ...[
-                                    const ReactionBar(),
-                                    const SizedBox(height: 4),
-                                  ],
-                                  MiningToastBadge(
-                                    message: gameState.lastMessage == null
-                                        ? null
-                                        : localizeGameMessage(gameState.lastMessage!, gameState.player.languageCode == 'en'),
-                                  ),
-                                ],
-                              ),
-
-                              // Alt: Çanta, Ateş, KAZ
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  // Çanta Butonu (ikincil stil)
-                                  Material(
-                                    color: AppColors.panelBox,
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: InkWell(
-                                      onTap: () => InventoryDialog.showInventoryDialog(context),
-                                      borderRadius: BorderRadius.circular(10),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 6,
+                              if (team) const ReactionBar(),
+                              IgnorePointer(
+                                child: MiningToastBadge(
+                                  message: gameState.lastMessage == null
+                                      ? null
+                                      : localizeGameMessage(
+                                          gameState.lastMessage!,
+                                          gameState.player.languageCode == 'en',
                                         ),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(10),
-                                          border: Border.all(
-                                            color: AppColors.outlineStrong,
-                                            width: 1,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(
-                                              Icons.backpack_rounded,
-                                              size: 16,
-                                              color: AppColors.primaryText,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              AppStrings.tr(
-                                                'bag',
-                                                lang: gameState.player.languageCode,
-                                              ),
-                                              style: const TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.primaryText,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  const Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      _TurboShootButton(),
-                                      SizedBox(width: 6),
-                                      _TurboDigButton(),
-                                    ],
-                                  ),
-                                ],
+                                ),
                               ),
                             ],
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ],
+                    ),
+                    Positioned(
+                      bottom: 10,
+                      left: 12,
+                      child: overlay(
+                        Rect.fromLTWH(12, h - 138, 128, 128),
+                        const DirectionalPad(),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 10,
+                      right: 12,
+                      child: overlay(
+                        Rect.fromLTWH(w - 176, h - 140, 164, 130),
+                        // Alt: Çanta, Ateş, KAZ
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Çanta Butonu (ikincil stil)
+                            _buildBagButton(
+                              context,
+                              gameState.player.languageCode,
+                            ),
+                            const SizedBox(height: 8),
+                            const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                _TurboShootButton(),
+                                SizedBox(width: 6),
+                                _TurboDigButton(),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 8,
+                      left: meterLeft,
+                      width: middle,
+                      child: overlay(
+                        Rect.fromLTWH(meterLeft, h - 94, middle, 94),
+                        const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(
+                            width: 324,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                BottomProgressBar(),
+                                InventorySlotBar(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
+          ),
+          // MODAL OVERLAY KATMANLARI
+          if (gameState.gameMode == GameMode.battleRoyale)
+            const CountdownOverlay(),
 
-            // MODAL OVERLAY KATMANLARI
-            if (gameState.gameMode == GameMode.battleRoyale)
-              const CountdownOverlay(),
+          if (gameState.showStageCompleteDialog)
+            _buildStageCompleteOverlay(context, ref, gameState),
 
-            if (gameState.showStageCompleteDialog)
-              _buildStageCompleteOverlay(context, ref, gameState),
+          if (gameState.pendingLootMessage != null)
+            _buildLootFoundOverlay(context, ref, gameState),
 
-            if (gameState.pendingLootMessage != null)
-              _buildLootFoundOverlay(context, ref, gameState),
-
-            if (!gameState.player.isAlive)
-              _buildPlayerDeathOverlay(context, ref, gameState),
-          ],
-        ),
+          if (!gameState.player.isAlive)
+            _buildPlayerDeathOverlay(context, ref, gameState),
+        ],
       ),
     );
-}
+  }
 
   Widget _buildPlayerDeathOverlay(
     BuildContext context,
@@ -330,7 +394,9 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
               icon: Icons.refresh_rounded,
               minHeight: 42,
               onPressed: () {
-                ref.read(gameNotifierProvider.notifier).restartStageAfterDeath();
+                ref
+                    .read(gameNotifierProvider.notifier)
+                    .restartStageAfterDeath();
               },
             ),
             ForgePrimaryButton(
@@ -353,7 +419,11 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
     );
   }
 
-  Widget _buildStageCompleteOverlay(BuildContext context, WidgetRef ref, GameState state) {
+  Widget _buildStageCompleteOverlay(
+    BuildContext context,
+    WidgetRef ref,
+    GameState state,
+  ) {
     final lang = state.player.languageCode;
     final isEn = lang == 'en';
 
@@ -390,7 +460,9 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
               onPressed: () {
                 AdService.instance.showInterstitialAd(
                   onDismissed: () {
-                    ref.read(gameNotifierProvider.notifier).advanceStageConfirmed();
+                    ref
+                        .read(gameNotifierProvider.notifier)
+                        .advanceStageConfirmed();
                   },
                 );
               },
@@ -401,7 +473,11 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
     );
   }
 
-  Widget _buildLootFoundOverlay(BuildContext context, WidgetRef ref, GameState state) {
+  Widget _buildLootFoundOverlay(
+    BuildContext context,
+    WidgetRef ref,
+    GameState state,
+  ) {
     final lang = state.player.languageCode;
     final isEn = lang == 'en';
 
@@ -411,12 +487,16 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
         child: ForgeDialog(
           accentColor: AppColors.lavaOrange,
           title: localizeGameMessage(
-              state.pendingLootName ?? AppStrings.tr('item_found', lang: lang), isEn),
+            state.pendingLootName ?? AppStrings.tr('item_found', lang: lang),
+            isEn,
+          ),
           icon: Icons.inventory_2_rounded,
           content: Text(
             localizeGameMessage(
-                state.pendingLootMessage ?? AppStrings.tr('item_found_sub', lang: lang),
-                isEn),
+              state.pendingLootMessage ??
+                  AppStrings.tr('item_found_sub', lang: lang),
+              isEn,
+            ),
             style: AppTheme.body.copyWith(
               color: AppColors.secondaryText,
               height: 1.4,
@@ -445,7 +525,6 @@ class _MiningScreenState extends ConsumerState<MiningScreen> {
       ),
     );
   }
-
 }
 
 class _TurboDigButton extends ConsumerStatefulWidget {
@@ -491,29 +570,42 @@ class _TurboDigButtonState extends ConsumerState<_TurboDigButton> {
       onPointerDown: (_) => _startAction(),
       onPointerUp: (_) => _stopAction(),
       onPointerCancel: (_) => _stopAction(),
-      child: Container(
-        width: 82,
-        height: 82,
-        decoration: BoxDecoration(
-          color: const Color(0xFF6B360B),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.goldText, width: 2.2),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.hardware, size: 30, color: AppColors.goldText),
-            const SizedBox(height: 2),
-            Text(
-              AppStrings.tr('dig_hit', lang: ref.watch(gameNotifierProvider.select((s) => s.player.languageCode))),
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.5,
-                color: AppColors.goldText,
+      child: _PressFace(
+        child: Container(
+          width: 82,
+          height: 82,
+          decoration: BoxDecoration(
+            color: const Color(0x753f2408),
+            borderRadius: BorderRadius.circular(42),
+            border: Border.all(color: AppColors.goldText, width: 2.2),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              EquipmentArt(
+                ref.watch(
+                      gameNotifierProvider.select((s) => s.player.activeTool),
+                    ) ??
+                    ToolType.pickaxe,
+                size: 32,
               ),
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                AppStrings.tr(
+                  'dig_hit',
+                  lang: ref.watch(
+                    gameNotifierProvider.select((s) => s.player.languageCode),
+                  ),
+                ),
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.5,
+                  color: AppColors.goldText,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -544,7 +636,9 @@ class _TurboShootButtonState extends ConsumerState<_TurboShootButton> {
 
     // 160ms sonra seri tekrar
     _initialDelayTimer = Timer(const Duration(milliseconds: 160), () {
-      _rapidRepeatTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
+      _rapidRepeatTimer = Timer.periodic(const Duration(milliseconds: 100), (
+        _,
+      ) {
         ref.read(gameNotifierProvider.notifier).fireWeapon();
       });
     });
@@ -567,54 +661,76 @@ class _TurboShootButtonState extends ConsumerState<_TurboShootButton> {
       onPointerDown: (_) => _startAction(),
       onPointerUp: (_) => _stopAction(),
       onPointerCancel: (_) => _stopAction(),
-      child: Container(
-        width: 76,
-        height: 82,
-        decoration: BoxDecoration(
-          color: hasAmmo ? const Color(0xFF6B1220) : AppColors.panelBox,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: hasAmmo ? AppColors.badgeRed : Colors.white24,
-            width: 2.0,
+      child: _PressFace(
+        child: Container(
+          width: 76,
+          height: 82,
+          decoration: BoxDecoration(
+            color: hasAmmo ? const Color(0x75380716) : const Color(0x80121620),
+            borderRadius: BorderRadius.circular(42),
+            border: Border.all(
+              color: hasAmmo ? AppColors.badgeRed : Colors.white24,
+              width: 2.0,
+            ),
           ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              weaponIcon(player.equippedWeapon),
-              size: 24,
-              color: AppColors.primaryText,
-            ),
-            const SizedBox(height: 1),
-            Text(
-              AppStrings.tr('fire', lang: lang),
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.5,
-                color: AppColors.primaryText,
-              ),
-            ),
-            Container(
-              margin: const EdgeInsets.only(top: 2),
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-              decoration: BoxDecoration(
-                color: Colors.black45,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                '${player.currentAmmo}',
-                style: TextStyle(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              EquipmentArt(player.equippedWeapon, size: 26),
+              const SizedBox(height: 1),
+              Text(
+                AppStrings.tr('fire', lang: lang),
+                style: const TextStyle(
                   fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: hasAmmo ? Colors.amberAccent : Colors.redAccent,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                  color: AppColors.primaryText,
                 ),
               ),
-            ),
-          ],
+              Container(
+                margin: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: Colors.black45,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  '${player.currentAmmo}',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: hasAmmo ? Colors.amberAccent : Colors.redAccent,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+class _PressFace extends StatefulWidget {
+  final Widget child;
+  const _PressFace({required this.child});
+  @override
+  State<_PressFace> createState() => _PressFaceState();
+}
+
+class _PressFaceState extends State<_PressFace> {
+  bool down = false;
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => setState(() => down = true),
+    onPointerUp: (_) => setState(() => down = false),
+    onPointerCancel: (_) => setState(() => down = false),
+    child: AnimatedScale(
+      scale: down ? 0.93 : 1,
+      duration: Duration(
+        milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 75,
+      ),
+      child: widget.child,
+    ),
+  );
 }

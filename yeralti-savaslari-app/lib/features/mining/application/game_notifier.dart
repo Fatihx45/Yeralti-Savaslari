@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../domain/game_balance.dart';
 import '../domain/models/grid_model.dart';
 import '../domain/models/player_state_model.dart';
 import '../domain/models/tile_model.dart';
@@ -81,6 +82,7 @@ class GameState {
     int? comboCount,
     int? lastDigTimestamp,
     String? activeReactionEmoji,
+    bool clearReaction = false,
     int? lastQuestResetTimestamp,
     List<DailyQuestModel>? quests,
     bool? showStageCompleteDialog,
@@ -99,7 +101,7 @@ class GameState {
       gameMode: gameMode ?? this.gameMode,
       comboCount: comboCount ?? this.comboCount,
       lastDigTimestamp: lastDigTimestamp ?? this.lastDigTimestamp,
-      activeReactionEmoji: activeReactionEmoji ?? this.activeReactionEmoji,
+      activeReactionEmoji: clearReaction ? null : activeReactionEmoji ?? this.activeReactionEmoji,
       lastQuestResetTimestamp: lastQuestResetTimestamp ?? this.lastQuestResetTimestamp,
       quests: quests ?? this.quests,
       showStageCompleteDialog: showStageCompleteDialog ?? this.showStageCompleteDialog,
@@ -113,6 +115,7 @@ class GameState {
 }
 
 class GameNotifier extends StateNotifier<GameState> {
+  Timer? _reactionTimer;
   Timer? _energyTimer;
   Timer? _battleTimer;
   Timer? _enemyAiTimer;
@@ -146,14 +149,21 @@ class GameNotifier extends StateNotifier<GameState> {
 
   @override
   void dispose() {
+    _reactionTimer?.cancel();
     _energyTimer?.cancel();
     _battleTimer?.cancel();
     _enemyAiTimer?.cancel();
     super.dispose();
   }
 
+  final _feedbackClock = Stopwatch()..start();
+  int _lastFeedback = -200;
+
   void _triggerHaptic(String type) {
     if (!state.player.vibrationEnabled) return;
+    final now = _feedbackClock.elapsedMilliseconds;
+    if (now - _lastFeedback < (type == 'heavy' ? 90 : 130)) return;
+    _lastFeedback = now;
     try {
       if (type == 'heavy') {
         HapticFeedback.heavyImpact();
@@ -167,6 +177,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
   /// Günlük giriş ödülünü oyuncunun hesabına ekler
   void grantDailyReward({int gold = 0, int gems = 0}) {
+    if (gold > 0 || gems > 0) AudioService().cue("daily");
     state = state.copyWith(
       player: state.player.copyWith(
         gold: state.player.gold + gold,
@@ -215,6 +226,7 @@ class GameNotifier extends StateNotifier<GameState> {
     state = state.copyWith(
       player: state.player.copyWith(soundEnabled: !state.player.soundEnabled),
     );
+    AudioService().updateSettings(enabled: state.player.soundEnabled, sfxVol: state.player.sfxVolume, musicVol: state.player.musicVolume);
   }
 
   void activateDoubleBonus() {
@@ -340,6 +352,8 @@ class GameNotifier extends StateNotifier<GameState> {
         _triggerHaptic('selection');
       }
 
+      AudioService().playHit();
+      if (isEnemyDead) AudioService().cue("defeat");
       state = state.copyWith(
         player: state.player.copyWith(
           gold: newGold,
@@ -388,7 +402,7 @@ class GameNotifier extends StateNotifier<GameState> {
       }
 
       final int attackDmg = state.battlePhase.isDeathmatch
-          ? (state.player.pvpDamageBonus * 1.5).round()
+          ? (state.player.pvpDamageBonus * GameBalance.deathmatchDamageMultiplier).round()
           : state.player.pvpDamageBonus;
       final int newTargetHp = max(0, targetPlayer.hp - attackDmg);
       final bool isTargetDead = newTargetHp <= 0;
@@ -429,6 +443,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
     // Sabit / Kırılmaz Sarı Blok Kontrolü
     if (targetTile.isUnbreakable || targetTile.type == TileType.solidGold) {
+      AudioService().playDig(type: TileType.solidGold);
       state = state.copyWith(
         lastMessage: 'Bu sarı blok sabittir, kırılamaz!',
       );
@@ -451,7 +466,7 @@ class GameNotifier extends StateNotifier<GameState> {
     // Hasar hesabı (Aktif Alet Bonusu + Kombo Çarpanı)
     int damage = (state.player.tileDamageBonus * comboMultiplier).round();
     if (state.battlePhase.isDeathmatch) {
-      damage = (damage * 1.5).round();
+      damage = (damage * GameBalance.deathmatchDamageMultiplier).round();
     }
 
     final int newHp = targetTile.currentHp - damage;
@@ -652,6 +667,15 @@ class GameNotifier extends StateNotifier<GameState> {
       );
       _saveState();
 
+      AudioService().playDig(type: targetTile.type, broken: true);
+      AudioService().playCombo(currentCombo);
+      if (targetTile.type == TileType.chest) AudioService().cue("chest");
+      if (toolReward != null) AudioService().cue("rare");
+      if (emeraldReward > 0) {
+        AudioService().cue("emerald");
+      } else if (gemReward > 0) {
+        AudioService().cue("gem");
+      }
       if (targetTile.type == TileType.hiddenMine || targetTile.type == TileType.tnt) {
         _triggerHaptic('heavy');
         AudioService().playExplosion();
@@ -660,7 +684,6 @@ class GameNotifier extends StateNotifier<GameState> {
         AudioService().playGold();
       } else {
         _triggerHaptic('light');
-        AudioService().playDig();
       }
 
       if (newClearedCount >= state.grid.totalTilesInStage) {
@@ -670,7 +693,7 @@ class GameNotifier extends StateNotifier<GameState> {
     } else {
       // Hasar aldı ama kırılmadı
       _triggerHaptic('selection');
-      AudioService().playDig();
+      AudioService().playDig(type: targetTile.type);
       final updatedTile = targetTile.copyWith(currentHp: newHp);
       final newTiles = [
         for (int r = 0; r < state.grid.rows; r++)
@@ -727,6 +750,7 @@ class GameNotifier extends StateNotifier<GameState> {
     if (upgrade == null || upgrade.isMaxLevel) return false;
 
     if (state.player.gold < upgrade.cost) {
+      AudioService().cue('deny', gain: .4);
       state = state.copyWith(lastMessage: 'Yetersiz altın!');
       return false;
     }
@@ -736,7 +760,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
     int newCurVal = upgrade.nextValue;
     int nextVal = newCurVal;
-    int newCost = (upgrade.cost * 1.35).round();
+    int newCost = (upgrade.cost * GameBalance.upgradeCostGrowth).round();
     String newDesc = '';
 
     switch (type) {
@@ -900,6 +924,8 @@ class GameNotifier extends StateNotifier<GameState> {
       lastMessage: 'DİNAMİT PATLATILDI! +$goldReward Altın toplanıldı!',
     );
 
+    AudioService().playExplosion();
+    if (goldReward > 0) AudioService().playGold();
     _trackQuestProgress(tnt: 1, gold: goldReward);
     _saveState();
 
@@ -1050,7 +1076,7 @@ class GameNotifier extends StateNotifier<GameState> {
             type: TileType.empty,
           );
           extraCleared++;
-          sharedGold += (targetTile.rewardGold * 0.5).round();
+          sharedGold += (targetTile.rewardGold * GameBalance.splashGoldShare).round();
         } else {
           currentTiles[targetRow][targetCol] = targetTile.copyWith(currentHp: newHp);
         }
@@ -1163,7 +1189,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
   /// Ödüllü reklam ile tur başına 1 kez canlanma
   void reviveAfterDeath() {
-    final int revivedHp = max(40, (state.player.maxHp * 0.6).round());
+    final int revivedHp = max(GameBalance.reviveMinHp, (state.player.maxHp * GameBalance.reviveHpFraction).round());
     state = state.copyWith(
       player: state.player.copyWith(hp: revivedHp),
       lastMessage: 'Canlandın! (+$revivedHp Can)',
@@ -1222,10 +1248,12 @@ class GameNotifier extends StateNotifier<GameState> {
     if (state.player.equippedSkinId == skinId) return;
 
     if (costGems > 0 && state.player.gems < costGems) {
+      AudioService().cue('deny', gain: .4);
       state = state.copyWith(lastMessage: 'Yetersiz Elmas! $costGems gerekli.');
       return;
     }
 
+    AudioService().cue(costGems > 0 ? "purchase" : "equip");
     final newGems = costGems > 0 ? state.player.gems - costGems : state.player.gems;
     _triggerHaptic('selection');
     state = state.copyWith(
@@ -1246,9 +1274,10 @@ class GameNotifier extends StateNotifier<GameState> {
     );
 
     // 2 saniye sonra emojiyi kaldır
-    Timer(const Duration(seconds: 2), () {
+    _reactionTimer?.cancel();
+    _reactionTimer = Timer(const Duration(seconds: 2), () {
       if (mounted && state.activeReactionEmoji == emoji) {
-        state = state.copyWith(activeReactionEmoji: null);
+        state = state.copyWith(clearReaction: true);
       }
     });
   }
@@ -1283,6 +1312,7 @@ class GameNotifier extends StateNotifier<GameState> {
         quests: loadedQuests.isNotEmpty ? loadedQuests : defaultWeeklyQuests(),
         lastQuestResetTimestamp: lastReset,
       );
+      AudioService().updateSettings(enabled: state.player.soundEnabled, sfxVol: state.player.sfxVolume, musicVol: state.player.musicVolume);
       _checkAndResetWeeklyQuests();
 
       // Varsayılan etiket herkeste aynı olduğu için ilk açılışta benzersiz bir etiket üret.
@@ -1676,6 +1706,7 @@ class GameNotifier extends StateNotifier<GameState> {
   // SİLAH & MERMİ SİSTEMİ
   void fireWeapon() {
     if (state.player.currentAmmo <= 0) {
+      AudioService().cue("empty");
       _triggerHaptic('selection');
       state = state.copyWith(lastMessage: 'Merminiz bitti! Kutulardan bulun veya Mağazadan mermi alın!');
       return;
@@ -1978,10 +2009,12 @@ class GameNotifier extends StateNotifier<GameState> {
     final int gemCost = weapon.gemPrice;
 
     if (state.player.gold < gCost || state.player.gems < gemCost) {
+      AudioService().cue('deny', gain: .4);
       state = state.copyWith(lastMessage: 'Yetersiz Bakiye! (Gereken: $gCost Altın $gemCost Elmas)');
       return false;
     }
 
+    AudioService().cue("purchase");
     final updatedWeapons = List<WeaponType>.from(state.player.ownedWeapons)..add(weapon);
     final updatedGold = state.player.gold - gCost;
     final updatedGems = state.player.gems - gemCost;
@@ -2004,6 +2037,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
   void equipWeapon(WeaponType weapon) {
     if (!state.player.ownedWeapons.contains(weapon)) return;
+    AudioService().cue("equip");
     _triggerHaptic('selection');
     state = state.copyWith(
       player: state.player.copyWith(equippedWeapon: weapon),
@@ -2014,6 +2048,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
   bool buyAmmopack(int amount, int goldCost) {
     if (state.player.gold < goldCost) {
+      AudioService().cue('deny', gain: .4);
       state = state.copyWith(lastMessage: 'Yetersiz Altın! ($goldCost gerekli)');
       return false;
     }
@@ -2037,6 +2072,7 @@ class GameNotifier extends StateNotifier<GameState> {
       return false;
     }
     if (state.player.gold < cost) {
+      AudioService().cue('deny', gain: .4);
       state = state.copyWith(lastMessage: 'Yetersiz Altın! ($cost gerekli)');
       return false;
     }
@@ -2056,6 +2092,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
   bool buyTool(ToolType tool, int goldCost) {
     if (state.player.gold < goldCost) {
+      AudioService().cue('deny', gain: .4);
       state = state.copyWith(lastMessage: 'Yetersiz Altın! ($goldCost gerekli)');
       return false;
     }
@@ -2084,6 +2121,7 @@ class GameNotifier extends StateNotifier<GameState> {
   bool buyShieldUpgrade() {
     const int cost = 600;
     if (state.player.gold < cost) {
+      AudioService().cue('deny', gain: .4);
       state = state.copyWith(lastMessage: 'Yetersiz Altın! ($cost gerekli)');
       return false;
     }
@@ -2150,6 +2188,7 @@ class GameNotifier extends StateNotifier<GameState> {
         p.emeralds < emeraldCost ||
         p.fossils < fossilCost ||
         p.gems < gemCost) {
+      AudioService().cue('deny', gain: .4);
       state = state.copyWith(lastMessage: 'Yetersiz Maden veya Altın! Demircide gereksinimleri kontrol edin.');
       return false;
     }
@@ -2218,6 +2257,7 @@ class GameNotifier extends StateNotifier<GameState> {
         p.iron < ironCost ||
         p.emeralds < emeraldCost ||
         p.gems < gemCost) {
+      AudioService().cue('deny', gain: .4);
       state = state.copyWith(lastMessage: 'Yetersiz Maden veya Altın! Demircide gereksinimleri kontrol edin.');
       return false;
     }

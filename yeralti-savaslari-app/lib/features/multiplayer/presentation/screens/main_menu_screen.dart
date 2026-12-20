@@ -1,3 +1,7 @@
+import '../../../../core/audio/audio_service.dart';
+import '../widgets/main_menu_metrics.dart';
+import '../../../../core/localization/game_text.dart';
+import '../../../../core/game_art/mine_scene.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +28,8 @@ import '../widgets/main_menu_action_button.dart';
 import 'matchmaking_screen.dart';
 
 class MainMenuScreen extends ConsumerStatefulWidget {
-  const MainMenuScreen({super.key});
+  final Widget banner;
+  const MainMenuScreen({super.key, this.banner = const BannerAdWidget()});
 
   @override
   ConsumerState<MainMenuScreen> createState() => _MainMenuScreenState();
@@ -47,6 +52,7 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
   @override
   void initState() {
     super.initState();
+    AudioService().startBgm(scene: "menu");
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2200),
@@ -56,12 +62,13 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
       duration: const Duration(seconds: 12),
     )..repeat();
     final rnd = Random(11);
-    for (int i = 0; i < 34; i++) {
+    for (int i = 0; i < 14; i++) {
       _particles.add(LavaParticle.random(rnd, const Size(800, 600)));
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final player = ref.read(gameNotifierProvider).player;
-      final bool enabled = player.notificationsEnergyFull ||
+      final bool enabled =
+          player.notificationsEnergyFull ||
           player.notificationsDailyQuest ||
           player.notificationsInvites;
       NotificationService.instance.syncSettings(
@@ -71,6 +78,18 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
       );
       _tryAutoShowDailyReward();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pulseController.stop();
+      _particleController.stop();
+    } else if (!_pulseController.isAnimating) {
+      _pulseController.repeat(reverse: true);
+      _particleController.repeat();
+    }
   }
 
   void _tryAutoShowDailyReward() {
@@ -86,10 +105,9 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
       builder: (_) => DailyRewardDialog(
         lang: lang,
         onRewardGranted: (reward) {
-          ref.read(gameNotifierProvider.notifier).grantDailyReward(
-                gold: reward.gold,
-                gems: reward.gems,
-              );
+          ref
+              .read(gameNotifierProvider.notifier)
+              .grantDailyReward(gold: reward.gold, gems: reward.gems);
         },
       ),
     );
@@ -117,31 +135,53 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
           SafeArea(
             child: Column(
               children: [
-                _buildTopBar(context, gameState, lang, isEn, unlockedStage),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.spaceLG,
-                      vertical: AppTheme.spaceSM,
-                    ),
-                    child: isLandscape
-                        ? _buildLandscapeBody(
-                            context,
-                            unlockedStage,
-                            stageConfig.biomeName,
-                            lang,
-                            isEn,
-                          )
-                        : _buildPortraitBody(
-                            context,
-                            unlockedStage,
-                            stageConfig.biomeName,
-                            lang,
-                            isEn,
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final m = MainMenuMetrics(box.maxHeight);
+                      final biome = biomeLabel(stageConfig.biomeName, isEn);
+                      return Column(
+                        children: [
+                          SizedBox(
+                            height: m.header,
+                            child: _buildTopBar(
+                              context,
+                              gameState,
+                              lang,
+                              isEn,
+                              unlockedStage,
+                            ),
                           ),
+                          Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: m.gutter,
+                                vertical: m.gap,
+                              ),
+                              child: isLandscape
+                                  ? _buildLandscapeBody(
+                                      context,
+                                      unlockedStage,
+                                      biome,
+                                      lang,
+                                      isEn,
+                                      m,
+                                    )
+                                  : _buildPortraitBody(
+                                      context,
+                                      unlockedStage,
+                                      biome,
+                                      lang,
+                                      isEn,
+                                    ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
-                const BannerAdWidget(),
+                widget.banner,
               ],
             ),
           ),
@@ -161,7 +201,7 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
           AnimatedBuilder(
             animation: _pulseController,
             builder: (context, _) => Opacity(
-              opacity: 0.6,
+              opacity: 0.82,
               child: CustomPaint(
                 size: Size.infinite,
                 painter: CaveBackdropPainter(glow: _pulseController.value),
@@ -199,8 +239,8 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          width: text == null ? 38 : null,
-          height: 38,
+          width: text == null ? 36 : null,
+          height: 36,
           padding: text == null
               ? null
               : const EdgeInsets.symmetric(horizontal: 10),
@@ -230,8 +270,8 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
     required int value,
   }) {
     return Container(
-      height: 38,
-      padding: const EdgeInsets.only(left: 6, right: 12),
+      height: 32,
+      padding: const EdgeInsets.only(left: 4, right: 9),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         color: AppColors.hudPanel,
@@ -241,8 +281,8 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 26,
-            height: 26,
+            width: 22,
+            height: 22,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.panelBox,
@@ -270,92 +310,109 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
     int unlockedStage,
   ) {
     final String name = gameState.player.playerName;
-    final String initial = name.isEmpty ? '?' : name.characters.first.toUpperCase();
+    final String initial = name.isEmpty
+        ? '?'
+        : name.characters.first.toUpperCase();
 
     return Container(
-      height: 62,
       padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceMD),
       decoration: BoxDecoration(
-        color: AppColors.hudPanel.withValues(alpha: 0.92),
+        color: AppColors.hudPanel.withValues(alpha: 0.74),
         border: const Border(
           bottom: BorderSide(color: AppColors.outline, width: 1),
         ),
       ),
       child: Row(
         children: [
-          // Profil: avatar + isim + bölüm
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ProfileScreen()),
-              ),
-              borderRadius: BorderRadius.circular(24),
-              child: Container(
-                height: 46,
-                padding: const EdgeInsets.only(left: 4, right: 14),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  color: AppColors.panelBox,
-                  border: Border.all(color: AppColors.outlineStrong),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.lavaOrange,
-                        border: Border.all(color: AppColors.steelLight, width: 1.5),
-                      ),
-                      child: Text(
-                        initial,
-                        style: AppTheme.cardTitle.copyWith(
-                          color: AppColors.onLava,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+          Flexible(
+            fit: FlexFit.tight,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child:
+                    // Profil: avatar + isim + bölüm
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ProfileScreen(),
+                          ),
+                        ),
+                        borderRadius: BorderRadius.circular(24),
+                        child: Container(
+                          height: 38,
+                          padding: const EdgeInsets.only(left: 4, right: 14),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(24),
+                            color: AppColors.panelBox,
+                            border: Border.all(color: AppColors.outlineStrong),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 30,
+                                height: 30,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: AppColors.lavaOrange,
+                                  border: Border.all(
+                                    color: AppColors.steelLight,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Text(
+                                  initial,
+                                  style: AppTheme.cardTitle.copyWith(
+                                    color: AppColors.onLava,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppTheme.spaceSM),
+                              Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 130,
+                                    ),
+                                    child: Text(
+                                      name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTheme.body.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        height: 1.1,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    isEn
+                                        ? 'Stage $unlockedStage'
+                                        : 'Bölüm $unlockedStage',
+                                    style: AppTheme.label.copyWith(
+                                      color: AppColors.secondaryText,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: AppTheme.spaceSM),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 130),
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTheme.body.copyWith(
-                              fontWeight: FontWeight.w700,
-                              height: 1.1,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          isEn ? 'Stage $unlockedStage' : 'Bölüm $unlockedStage',
-                          style: AppTheme.label.copyWith(
-                            color: AppColors.secondaryText,
-                            fontWeight: FontWeight.w700,
-                            height: 1.1,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
               ),
             ),
           ),
-
-          const Spacer(),
-
           _statPill(
             icon: Icons.monetization_on_rounded,
             color: AppColors.goldText,
@@ -376,10 +433,9 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
               builder: (_) => DailyRewardDialog(
                 lang: lang,
                 onRewardGranted: (reward) {
-                  ref.read(gameNotifierProvider.notifier).grantDailyReward(
-                        gold: reward.gold,
-                        gems: reward.gems,
-                      );
+                  ref
+                      .read(gameNotifierProvider.notifier)
+                      .grantDailyReward(gold: reward.gold, gems: reward.gems);
                 },
               ),
             ),
@@ -422,19 +478,52 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
   Widget _buildHeroLogo({double maxHeight = 190}) {
     final double fs = (maxHeight * 0.17).clamp(18.0, 32.0);
     final double emblem = maxHeight * 0.5;
+    final skin = ref.watch(
+      gameNotifierProvider.select((s) => s.player.equippedSkinId),
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceSM),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-            child: Image.asset(
-              'assets/image/logo.jpeg',
-              width: emblem,
-              height: emblem,
-              fit: BoxFit.cover,
-              semanticLabel: 'Yeraltı Savaşları',
+          SizedBox(
+            height: emblem,
+            width: emblem * 3,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned.fill(
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: MineScene(
+                        skin,
+                        _pulseController,
+                        MediaQuery.disableAnimationsOf(context),
+                      ),
+                    ),
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.lavaOrange.withValues(alpha: 0.22),
+                        blurRadius: 30,
+                        spreadRadius: -2,
+                      ),
+                    ],
+                  ),
+                  child: Image.asset(
+                    'assets/image/logo_emblem.png',
+                    width: emblem,
+                    height: emblem,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
+                    semanticLabel: 'Yeraltı Savaşları',
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: AppTheme.spaceXS),
@@ -459,7 +548,7 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
   Widget _buildProgressCard(int unlockedStage, String biomeName, bool isEn) {
     final double progress = (unlockedStage / 500).clamp(0.0, 1.0);
     return Container(
-      padding: const EdgeInsets.all(AppTheme.spaceMD),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTheme.radiusCard + 4),
         color: AppColors.shopPanel,
@@ -471,17 +560,18 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
         children: [
           Row(
             children: [
-              const Icon(Icons.terrain_rounded,
-                  size: 16, color: AppColors.steelGray),
+              const Icon(
+                Icons.terrain_rounded,
+                size: 16,
+                color: AppColors.steelGray,
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   biomeName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTheme.body.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTheme.body.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               Text(
@@ -493,9 +583,9 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
               ),
             ],
           ),
-          const SizedBox(height: AppTheme.spaceSM),
+          const SizedBox(height: 5),
           Container(
-            height: 8,
+            height: 6,
             decoration: BoxDecoration(
               color: const Color(0xFF14161A),
               borderRadius: BorderRadius.circular(8),
@@ -555,6 +645,7 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
     String biomeName,
     String lang,
     bool isEn,
+    MainMenuMetrics m,
   ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -563,15 +654,18 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
           flex: 4,
           child: LayoutBuilder(
             builder: (context, c) {
-              final double logoH = (c.maxHeight - 200).clamp(110.0, 210.0);
+              final double logoH = min(
+                c.maxWidth / 1.5,
+                (c.maxHeight - 110).clamp(76.0, 190.0),
+              );
               return SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _buildHeroLogo(maxHeight: logoH),
-                    const SizedBox(height: AppTheme.spaceSM),
+                    SizedBox(height: m.gap),
                     _buildProgressCard(unlockedStage, biomeName, isEn),
-                    const SizedBox(height: AppTheme.spaceSM),
+                    SizedBox(height: m.gap),
                     _buildQuickButtons(context, lang, isEn),
                   ],
                 ),
@@ -579,13 +673,19 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
             },
           ),
         ),
-        const SizedBox(width: AppTheme.spaceLG),
+        SizedBox(width: m.gutter),
         Expanded(
           flex: 6,
           child: Center(
             child: SingleChildScrollView(
               child: _buildActionColumn(
-                  context, unlockedStage, biomeName, lang, isEn),
+                context,
+                unlockedStage,
+                biomeName,
+                lang,
+                isEn,
+                m,
+              ),
             ),
           ),
         ),
@@ -622,8 +722,9 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
     BuildContext context,
     int unlockedStage,
     String biomeName,
-    bool isEn,
-  ) {
+    bool isEn, [
+    MainMenuMetrics m = const MainMenuMetrics(400),
+  ]) {
     final radius = BorderRadius.circular(AppTheme.radiusDialog);
     return AnimatedBuilder(
       animation: _pulseController,
@@ -634,10 +735,13 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
         color: Colors.transparent,
         borderRadius: radius,
         child: InkWell(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const StageSelectScreen()),
-          ),
+          onTap: () {
+            AudioService().playClick();
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const StageSelectScreen()),
+            );
+          },
           borderRadius: radius,
           child: Ink(
             decoration: BoxDecoration(
@@ -651,14 +755,14 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.spaceLG,
-                      vertical: AppTheme.spaceMD + 2,
+                      horizontal: 12,
+                      vertical: 4,
                     ),
                     child: Row(
                       children: [
                         Container(
-                          width: 50,
-                          height: 50,
+                          width: m.play - 10,
+                          height: m.play - 10,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: AppColors.onLava.withValues(alpha: 0.88),
@@ -666,7 +770,7 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
                           child: const Icon(
                             Icons.play_arrow_rounded,
                             color: AppColors.lavaGlow,
-                            size: 32,
+                            size: 26,
                           ),
                         ),
                         const SizedBox(width: AppTheme.spaceMD),
@@ -683,7 +787,8 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTheme.screenTitle.copyWith(
                                   color: AppColors.onLava,
-                                  fontSize: 22,
+                                  fontSize: m.compact ? 18 : 20,
+                                  height: 1.1,
                                   letterSpacing: 0.8,
                                 ),
                               ),
@@ -693,7 +798,9 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTheme.label.copyWith(
-                                  color: AppColors.onLava.withValues(alpha: 0.8),
+                                  color: AppColors.onLava.withValues(
+                                    alpha: 0.8,
+                                  ),
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -722,17 +829,19 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
     int unlockedStage,
     String biomeName,
     String lang,
-    bool isEn,
-  ) {
+    bool isEn, [
+    MainMenuMetrics m = const MainMenuMetrics(400),
+  ]) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildPlayButton(context, unlockedStage, biomeName, isEn),
-        const SizedBox(height: AppTheme.spaceMD),
+        _buildPlayButton(context, unlockedStage, biomeName, isEn, m),
+        SizedBox(height: m.gap),
         Row(
           children: [
             Expanded(
               child: MainMenuActionButton(
+                metrics: m,
                 title: isEn ? 'Team Dig' : 'Ekip Kazısı',
                 subtitle: isEn ? 'Bot squad' : 'Bot ekibi',
                 icon: Icons.groups_rounded,
@@ -745,6 +854,7 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
             const SizedBox(width: AppTheme.spaceSM),
             Expanded(
               child: MainMenuActionButton(
+                metrics: m,
                 title: isEn ? 'Quests' : 'Görevler',
                 subtitle: isEn ? 'Weekly Quests' : 'Haftalık Görevler',
                 icon: Icons.assignment_turned_in_rounded,
@@ -756,11 +866,12 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
             ),
           ],
         ),
-        const SizedBox(height: AppTheme.spaceSM),
+        SizedBox(height: m.gap),
         Row(
           children: [
             Expanded(
               child: MainMenuActionButton(
+                metrics: m,
                 title: isEn ? 'Shop' : 'Mağaza',
                 subtitle: isEn ? 'Weapons & Gear' : 'Silah & Ekipman',
                 icon: Icons.storefront_rounded,
@@ -773,6 +884,7 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
             const SizedBox(width: AppTheme.spaceSM),
             Expanded(
               child: MainMenuActionButton(
+                metrics: m,
                 title: isEn ? 'Forge' : 'Atölye',
                 subtitle: isEn ? 'Upgrades' : 'Yükseltmeler',
                 icon: Icons.hardware_rounded,
@@ -784,8 +896,9 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
             ),
           ],
         ),
-        const SizedBox(height: AppTheme.spaceSM),
+        SizedBox(height: m.gap),
         MainMenuActionButton(
+          metrics: m,
           title: isEn ? 'Multiplayer' : 'Çok Oyunculu',
           subtitle: isEn ? 'Online Arena' : 'Çevrimiçi Arena',
           icon: Icons.public_rounded,

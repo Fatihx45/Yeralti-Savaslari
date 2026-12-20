@@ -24,6 +24,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   late final AnimationController _pulseController;
   late final AnimationController _introController;
 
+  late final Animation<double> _logoFade;
+  late final Animation<double> _logoScale;
   late final Animation<double> _titleFade;
   late final Animation<Offset> _titleSlide;
   late final Animation<double> _barFade;
@@ -69,6 +71,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       duration: const Duration(milliseconds: 1500),
     )..forward();
 
+    _logoFade = CurvedAnimation(
+      parent: _introController,
+      curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
+    );
+    _logoScale = Tween<double>(begin: 0.82, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _introController,
+        curve: const Interval(0.0, 0.55, curve: Curves.easeOutBack),
+      ),
+    );
     _titleFade = CurvedAnimation(
       parent: _introController,
       curve: const Interval(0.25, 0.7, curve: Curves.easeOut),
@@ -215,6 +227,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    _buildLogo(),
+                    const SizedBox(height: AppTheme.spaceMD),
                     _buildTitle(isEn),
                     const SizedBox(height: AppTheme.spaceLG),
                     FadeTransition(
@@ -227,6 +241,62 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Madenci kaskı amblemi: arkasında nefes alan lav ışıması ve dönen halka.
+  Widget _buildLogo() {
+    final double size =
+        (MediaQuery.sizeOf(context).height * 0.24).clamp(84.0, 164.0);
+    final double ringSize = size * 1.28;
+    return FadeTransition(
+      opacity: _logoFade,
+      child: ScaleTransition(
+        scale: _logoScale,
+        child: SizedBox(
+          width: ringSize,
+          height: ringSize,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              AnimatedBuilder(
+                animation: _pulseController,
+                builder: (context, _) => Container(
+                  width: size * 0.9,
+                  height: size * 0.9,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.lavaOrange
+                            .withValues(alpha: 0.18 + 0.2 * _pulseController.value),
+                        blurRadius: 36 + 22 * _pulseController.value,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              AnimatedBuilder(
+                animation: _particleController,
+                builder: (context, _) => CustomPaint(
+                  size: Size.square(ringSize),
+                  painter: GlowRingPainter(
+                    rotation: (_particleController.value * 3) % 1.0,
+                  ),
+                ),
+              ),
+              Image.asset(
+                'assets/image/logo_emblem.png',
+                width: size,
+                height: size,
+                filterQuality: FilterQuality.high,
+                semanticLabel: 'Yeraltı Savaşları',
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

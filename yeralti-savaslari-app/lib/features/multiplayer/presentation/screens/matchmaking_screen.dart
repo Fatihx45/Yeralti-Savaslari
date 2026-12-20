@@ -1,3 +1,4 @@
+import 'package:derin_kazi/core/audio/audio_service.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,7 +33,9 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final player = ref.read(gameNotifierProvider).player;
       final country = player.languageCode == 'en' ? 'EN' : 'TR';
-      ref.read(matchmakingProvider.notifier).startSearch(
+      ref
+          .read(matchmakingProvider.notifier)
+          .startSearch(
             playerName: player.playerName,
             countryCode: country,
             maxPlayers: 4,
@@ -50,13 +53,14 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
     if (_navigatedToGame || !mounted) return;
     _navigatedToGame = true;
 
-    final myUid = matchState.players.isNotEmpty ? matchState.players.first.uid : '';
+    final myUid = matchState.players.isNotEmpty
+        ? matchState.players.first.uid
+        : '';
     final otherPlayers = matchState.toRemoteOtherPlayers(myUid);
 
-    ref.read(gameNotifierProvider.notifier).initMultiplayerTeam(
-          otherPlayers,
-          seed: matchState.gridSeed,
-        );
+    ref
+        .read(gameNotifierProvider.notifier)
+        .initMultiplayerTeam(otherPlayers, seed: matchState.gridSeed);
 
     Future.delayed(const Duration(milliseconds: 650), () {
       if (!mounted) return;
@@ -73,16 +77,189 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
     return '$m:$s';
   }
 
+  Widget _buildElapsedPill(int elapsedSeconds) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.goldText.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.timer_outlined, size: 16, color: AppColors.goldText),
+          const SizedBox(width: 6),
+          Text(
+            _formatElapsed(elapsedSeconds),
+            style: AppTheme.body.copyWith(
+              color: AppColors.goldText,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRadarPanel(
+    MatchmakingState matchState,
+    bool found,
+    Color stateColor,
+    bool isEn,
+  ) {
+    return GlassPanel(
+      accent: stateColor,
+      glow: true,
+      child: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 150,
+                height: 150,
+                child: AnimatedBuilder(
+                  animation: _radarController,
+                  builder: (context, _) => CustomPaint(
+                    painter: _RadarPainter(
+                      progress: _radarController.value,
+                      color: stateColor,
+                      found: found,
+                    ),
+                    child: Center(
+                      child: Icon(
+                        found
+                            ? Icons.check_circle_rounded
+                            : Icons.public_rounded,
+                        size: 40,
+                        color: stateColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppTheme.spaceMD),
+              Text(
+                found
+                    ? (isEn
+                          ? 'Match Found! Entering mine...'
+                          : 'Eşleşme Tamam! Madene iniliyor...')
+                    : (isEn
+                          ? 'Searching for opponents...'
+                          : 'Rakip oyuncular aranıyor...'),
+                textAlign: TextAlign.center,
+                style: AppTheme.body.copyWith(
+                  color: AppColors.primaryText,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppTheme.spaceSM),
+              Text(
+                '${matchState.players.length} / ${matchState.maxPlayers}',
+                style: AppTheme.screenTitle.copyWith(
+                  color: AppColors.goldText,
+                  fontSize: 30,
+                ),
+              ),
+              Text(
+                isEn ? 'Players' : 'Oyuncu',
+                style: AppTheme.label.copyWith(
+                  color: AppColors.secondaryText,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPlayerSlot(MatchmakingState matchState, int index, bool isEn) {
+    final bool hasPlayer = index < matchState.players.length;
+    final player = hasPlayer ? matchState.players[index] : null;
+    final Color c = hasPlayer
+        ? (index == 0 ? AppColors.goldText : AppColors.neonGreen)
+        : AppColors.outline;
+
+    return GlassPanel(
+      accent: c,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.spaceMD,
+        vertical: AppTheme.spaceSM + 2,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.panelBox,
+              border: Border.all(color: AppColors.outline),
+            ),
+            child: hasPlayer
+                ? Center(
+                    child: Text(
+                      player!.name.isEmpty
+                          ? '?'
+                          : player.name.characters.first.toUpperCase(),
+                      style: AppTheme.cardTitle.copyWith(
+                        color: c,
+                        fontSize: 17,
+                      ),
+                    ),
+                  )
+                : const Padding(
+                    padding: EdgeInsets.all(9),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.disabledText,
+                    ),
+                  ),
+          ),
+          const SizedBox(width: AppTheme.spaceMD),
+          Expanded(
+            child: Text(
+              hasPlayer
+                  ? player!.name
+                  : (isEn ? 'Searching...' : 'Oyuncu bekleniyor...'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTheme.body.copyWith(
+                color: hasPlayer
+                    ? AppColors.primaryText
+                    : AppColors.disabledText,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          if (hasPlayer) ...[
+            StatBadge(player!.countryCode, color: AppColors.lavaOrange),
+            const SizedBox(width: AppTheme.spaceSM),
+            const Icon(
+              Icons.check_circle_rounded,
+              size: 20,
+              color: AppColors.neonGreen,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final matchState = ref.watch(matchmakingProvider);
     final isEn =
         ref.watch(gameNotifierProvider.select((s) => s.player.languageCode)) ==
-            'en';
+        'en';
 
     ref.listen<MatchmakingState>(matchmakingProvider, (prev, next) {
       if (next.status == MatchmakingStatus.starting &&
           prev?.status != MatchmakingStatus.starting) {
+        AudioService().cue("match");
         _launchMatchedGame(next);
       }
     });
@@ -96,31 +273,7 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
       subtitle: isEn ? 'Battle royale arena' : 'Battle Royale arenası',
       icon: Icons.travel_explore_rounded,
       accent: AppColors.lavaOrange,
-      actions: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.4),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.goldText.withValues(alpha: 0.5)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.timer_outlined,
-                  size: 16, color: AppColors.goldText),
-              const SizedBox(width: 6),
-              Text(
-                _formatElapsed(matchState.elapsedSeconds),
-                style: AppTheme.body.copyWith(
-                  color: AppColors.goldText,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+      actions: [_buildElapsedPill(matchState.elapsedSeconds)],
       body: Padding(
         padding: const EdgeInsets.all(AppTheme.spaceLG),
         child: Row(
@@ -128,72 +281,7 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
             // Sol: Radar
             Expanded(
               flex: 4,
-              child: GlassPanel(
-                accent: stateColor,
-                glow: true,
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: 150,
-                          height: 150,
-                          child: AnimatedBuilder(
-                            animation: _radarController,
-                            builder: (context, _) => CustomPaint(
-                              painter: _RadarPainter(
-                                progress: _radarController.value,
-                                color: stateColor,
-                                found: found,
-                              ),
-                              child: Center(
-                                child: Icon(
-                                  found
-                                      ? Icons.check_circle_rounded
-                                      : Icons.public_rounded,
-                                  size: 40,
-                                  color: stateColor,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: AppTheme.spaceMD),
-                        Text(
-                          found
-                              ? (isEn
-                                  ? 'Match Found! Entering mine...'
-                                  : 'Eşleşme Tamam! Madene iniliyor...')
-                              : (isEn
-                                  ? 'Searching for opponents...'
-                                  : 'Rakip oyuncular aranıyor...'),
-                          textAlign: TextAlign.center,
-                          style: AppTheme.body.copyWith(
-                            color: AppColors.primaryText,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: AppTheme.spaceSM),
-                        Text(
-                          '${matchState.players.length} / ${matchState.maxPlayers}',
-                          style: AppTheme.screenTitle.copyWith(
-                            color: AppColors.goldText,
-                            fontSize: 30,
-                          ),
-                        ),
-                        Text(
-                          isEn ? 'Players' : 'Oyuncu',
-                          style: AppTheme.label.copyWith(
-                            color: AppColors.secondaryText,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              child: _buildRadarPanel(matchState, found, stateColor, isEn),
             ),
             const SizedBox(width: AppTheme.spaceMD),
 
@@ -208,77 +296,7 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
                       separatorBuilder: (_, _) =>
                           const SizedBox(height: AppTheme.spaceSM),
                       itemBuilder: (context, index) {
-                        final bool hasPlayer = index < matchState.players.length;
-                        final player =
-                            hasPlayer ? matchState.players[index] : null;
-                        final Color c = hasPlayer
-                            ? (index == 0
-                                ? AppColors.goldText
-                                : AppColors.neonGreen)
-                            : AppColors.outline;
-                        return GlassPanel(
-                          accent: c,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppTheme.spaceMD,
-                            vertical: AppTheme.spaceSM + 2,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: AppColors.panelBox,
-                                  border: Border.all(color: AppColors.outline),
-                                ),
-                                child: hasPlayer
-                                    ? Center(
-                                        child: Text(
-                                          player!.name.isEmpty
-                                              ? '?'
-                                              : player.name.characters.first
-                                                  .toUpperCase(),
-                                          style: AppTheme.cardTitle
-                                              .copyWith(color: c, fontSize: 17),
-                                        ),
-                                      )
-                                    : const Padding(
-                                        padding: EdgeInsets.all(9),
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: AppColors.disabledText,
-                                        ),
-                                      ),
-                              ),
-                              const SizedBox(width: AppTheme.spaceMD),
-                              Expanded(
-                                child: Text(
-                                  hasPlayer
-                                      ? player!.name
-                                      : (isEn
-                                          ? 'Searching...'
-                                          : 'Oyuncu bekleniyor...'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTheme.body.copyWith(
-                                    color: hasPlayer
-                                        ? AppColors.primaryText
-                                        : AppColors.disabledText,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              if (hasPlayer) ...[
-                                StatBadge(player!.countryCode,
-                                    color: AppColors.lavaOrange),
-                                const SizedBox(width: AppTheme.spaceSM),
-                                const Icon(Icons.check_circle_rounded,
-                                    size: 20, color: AppColors.neonGreen),
-                              ],
-                            ],
-                          ),
-                        );
+                        return _buildPlayerSlot(matchState, index, isEn);
                       },
                     ),
                   ),
@@ -352,10 +370,7 @@ class _RadarPainter extends CustomPainter {
         r - 1.5,
         Paint()
           ..shader = SweepGradient(
-            colors: [
-              Colors.transparent,
-              color.withValues(alpha: 0.55),
-            ],
+            colors: [Colors.transparent, color.withValues(alpha: 0.55)],
             stops: const [0.75, 1.0],
             transform: GradientRotation(progress * 2 * math.pi),
           ).createShader(rect),

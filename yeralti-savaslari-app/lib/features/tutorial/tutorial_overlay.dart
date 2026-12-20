@@ -49,8 +49,9 @@ class TutorialNotifier extends StateNotifier<TutorialStep> {
   }
 }
 
-final tutorialProvider =
-    StateNotifierProvider<TutorialNotifier, TutorialStep>((ref) {
+final tutorialProvider = StateNotifierProvider<TutorialNotifier, TutorialStep>((
+  ref,
+) {
   return TutorialNotifier();
 });
 
@@ -68,29 +69,29 @@ class TutorialBanner extends ConsumerWidget {
     final bool isEn = lang == 'en';
     final (String title, IconData icon) = switch (step) {
       TutorialStep.digFirstBlock => (
-          isEn
-              ? '1/4 · Move with the left pad and press DIG to break a block.'
-              : '1/4 · Sol kolla yön seç ve KAZ tuşuyla ilk bloğu kır.',
-          Icons.hardware_rounded,
-        ),
+        isEn
+            ? '1/4 · Move with the left pad and press DIG to break a block.'
+            : '1/4 · Sol kolla yön seç ve KAZ tuşuyla ilk bloğu kır.',
+        Icons.hardware_rounded,
+      ),
       TutorialStep.collectGold => (
-          isEn
-              ? '2/4 · Break rocks to uncover and collect your first gold'
-              : '2/4 · Kayaları kırıp ilk altınını topla',
-          Icons.monetization_on_rounded,
-        ),
+        isEn
+            ? '2/4 · Break rocks to uncover and collect your first gold'
+            : '2/4 · Kayaları kırıp ilk altınını topla',
+        Icons.monetization_on_rounded,
+      ),
       TutorialStep.defeatFirstEnemy => (
-          isEn
-              ? '3/4 · Watch out! Use DIG or FIRE to defeat the first enemy.'
-              : '3/4 · Dikkat! İlk düşmanı KAZ veya ATEŞ ile yen.',
-          Icons.gps_fixed_rounded,
-        ),
+        isEn
+            ? '3/4 · Watch out! Use DIG or FIRE to defeat the first enemy.'
+            : '3/4 · Dikkat! İlk düşmanı KAZ veya ATEŞ ile yen.',
+        Icons.gps_fixed_rounded,
+      ),
       TutorialStep.buyFirstUpgrade => (
-          isEn
-              ? '4/4 · Open Shop/Forge to buy your first upgrade'
-              : '4/4 · Mağaza veya Atölye\'den ilk yükseltmeni al',
-          Icons.upgrade_rounded,
-        ),
+        isEn
+            ? '4/4 · Open Shop/Forge to buy your first upgrade'
+            : '4/4 · Mağaza veya Atölye\'den ilk yükseltmeni al',
+        Icons.upgrade_rounded,
+      ),
       TutorialStep.completed => ('', Icons.check),
     };
 
@@ -98,7 +99,7 @@ class TutorialBanner extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.shopPanel,
+        color: const Color(0xb012151f),
         borderRadius: BorderRadius.circular(AppTheme.radiusChip),
         border: Border.all(color: AppColors.lavaOrange, width: 1.2),
       ),
@@ -109,7 +110,7 @@ class TutorialBanner extends ConsumerWidget {
           Expanded(
             child: Text(
               title,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppTheme.label.copyWith(
                 color: AppColors.primaryText,

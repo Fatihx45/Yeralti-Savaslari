@@ -28,28 +28,33 @@ class PlayerScoreboardPanel extends ConsumerWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.outline, width: 1.2),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.4),
-            blurRadius: 6,
-          ),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 6),
         ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.military_tech, color: AppColors.goldText, size: 12),
-              SizedBox(width: 4),
-              Text(
-                'Madenciler',
-                style: TextStyle(
-                  color: AppColors.goldText,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
+              const Icon(
+                Icons.military_tech,
+                color: AppColors.goldText,
+                size: 12,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  myPlayer.languageCode == 'en' ? 'Miners' : 'Madenciler',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.goldText,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
             ],
@@ -58,7 +63,7 @@ class PlayerScoreboardPanel extends ConsumerWidget {
 
           // 1. Kendi Karakterimiz
           _buildPlayerRow(
-            name: 'Sen (Madenci)',
+            name: myPlayer.languageCode == 'en' ? 'You' : 'Sen',
             hp: myPlayer.hp,
             maxHp: myPlayer.maxHp,
             color: AppColors.cyanText,
@@ -72,7 +77,9 @@ class PlayerScoreboardPanel extends ConsumerWidget {
               name: otherPlayers[i].displayName,
               hp: otherPlayers[i].hp,
               maxHp: otherPlayers[i].maxHp,
-              color: playerColors[(otherPlayers[i].colorIndex) % playerColors.length],
+              color:
+                  playerColors[(otherPlayers[i].colorIndex) %
+                      playerColors.length],
               isMe: false,
             ),
           ],
@@ -149,7 +156,9 @@ class PlayerScoreboardPanel extends ConsumerWidget {
               value: ratio,
               backgroundColor: Colors.transparent,
               valueColor: AlwaysStoppedAnimation<Color>(
-                isAlive ? (isMe ? AppColors.neonGreen : color) : AppColors.steelGray,
+                isAlive
+                    ? (isMe ? AppColors.neonGreen : color)
+                    : AppColors.steelGray,
               ),
             ),
           ),
@@ -158,4 +167,3 @@ class PlayerScoreboardPanel extends ConsumerWidget {
     );
   }
 }
-

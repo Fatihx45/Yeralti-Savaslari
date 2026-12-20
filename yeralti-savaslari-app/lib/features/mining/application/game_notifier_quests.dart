@@ -11,6 +11,7 @@ extension GameNotifierQuests on GameNotifier {
     final quest = state.quests[questIdx];
     if (!quest.isCompleted || quest.isClaimed) return;
 
+    AudioService().cue("quest");
     _triggerHaptic('heavy');
     final updatedQuests = List<DailyQuestModel>.from(state.quests);
     updatedQuests[questIdx] = quest.copyWith(isClaimed: true);

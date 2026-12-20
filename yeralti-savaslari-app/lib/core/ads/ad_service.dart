@@ -1,3 +1,4 @@
+import '../audio/audio_service.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -174,13 +175,16 @@ class AdService {
     if (_interstitialAd != null) {
       _lastInterstitialShownAt = DateTime.now();
       _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+        onAdShowedFullScreenContent: (_) => AudioService().setAdVisible(true),
         onAdDismissedFullScreenContent: (ad) {
+          AudioService().setAdVisible(false);
           ad.dispose();
           _interstitialAd = null;
           loadInterstitialAd();
           onDismissed?.call();
         },
         onAdFailedToShowFullScreenContent: (ad, error) {
+          AudioService().setAdVisible(false);
           ad.dispose();
           _interstitialAd = null;
           loadInterstitialAd();
@@ -225,7 +229,9 @@ class AdService {
     if (_rewardedAd != null) {
       bool rewarded = false;
       _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
+        onAdShowedFullScreenContent: (_) => AudioService().setAdVisible(true),
         onAdDismissedFullScreenContent: (ad) {
+          AudioService().setAdVisible(false);
           ad.dispose();
           _rewardedAd = null;
           loadRewardedAd();
@@ -235,6 +241,7 @@ class AdService {
           }
         },
         onAdFailedToShowFullScreenContent: (ad, error) {
+          AudioService().setAdVisible(false);
           ad.dispose();
           _rewardedAd = null;
           loadRewardedAd();

@@ -1,10 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'app_colors.dart';
 
 /// Yeraltı Savaşları — Tipografi, Köşe Yarıçapı ve Boşluk Ölçeği
 class AppTheme {
   AppTheme._();
+
+  static void registerFontLicenses() {
+    LicenseRegistry.addLicense(() async* {
+      for (final font in ['Rubik', 'Oswald']) {
+        final license = await rootBundle.loadString(
+          'assets/fonts/$font-OFL.txt',
+        );
+        yield LicenseEntryWithLineBreaks([font], license);
+      }
+    });
+  }
 
   // Köşe yarıçapları (yalnızca 3 değer)
   static const double radiusChip = 6.0;
@@ -19,33 +31,38 @@ class AppTheme {
   static const double spaceXL = 24.0;
 
   // Tipografi ölçeği (yalnızca 5 boy: 11, 13, 15, 20, 28)
-  static TextStyle get label => GoogleFonts.rubik(
+  static TextStyle get label => const TextStyle(
+    fontFamily: 'Rubik',
     fontSize: 11,
     fontWeight: FontWeight.w500,
     color: AppColors.secondaryText,
   );
 
-  static TextStyle get body => GoogleFonts.rubik(
+  static TextStyle get body => const TextStyle(
+    fontFamily: 'Rubik',
     fontSize: 13,
     fontWeight: FontWeight.w400,
     color: AppColors.primaryText,
   );
 
-  static TextStyle get cardTitle => GoogleFonts.oswald(
+  static TextStyle get cardTitle => const TextStyle(
+    fontFamily: 'Oswald',
     fontSize: 15,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.5,
     color: AppColors.primaryText,
   );
 
-  static TextStyle get screenTitle => GoogleFonts.oswald(
+  static TextStyle get screenTitle => const TextStyle(
+    fontFamily: 'Oswald',
     fontSize: 20,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.8,
     color: AppColors.primaryText,
   );
 
-  static TextStyle get resultTitle => GoogleFonts.oswald(
+  static TextStyle get resultTitle => const TextStyle(
+    fontFamily: 'Oswald',
     fontSize: 28,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.0,
@@ -53,14 +70,15 @@ class AppTheme {
   );
 
   static ThemeData get darkTheme {
-    final baseText = GoogleFonts.rubikTextTheme(
-      ThemeData(brightness: Brightness.dark).textTheme,
-    ).apply(
-      bodyColor: AppColors.primaryText,
-      displayColor: AppColors.primaryText,
-    );
+    final baseText = ThemeData(brightness: Brightness.dark, fontFamily: 'Rubik')
+        .textTheme
+        .apply(
+          bodyColor: AppColors.primaryText,
+          displayColor: AppColors.primaryText,
+        );
 
     return ThemeData(
+      fontFamily: 'Rubik',
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.background,
       primaryColor: AppColors.lavaOrange,

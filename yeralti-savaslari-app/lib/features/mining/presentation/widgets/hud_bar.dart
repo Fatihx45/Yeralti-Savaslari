@@ -28,9 +28,10 @@ class HudBar extends ConsumerWidget {
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceSM),
       decoration: const BoxDecoration(
-        color: AppColors.hudPanel,
-        border: Border(
-          bottom: BorderSide(color: AppColors.outline, width: 1),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x99070a12), Color(0x00070a12)],
         ),
       ),
       child: Row(
@@ -62,7 +63,7 @@ class HudBar extends ConsumerWidget {
                   vertical: AppTheme.spaceXS,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.panelBox,
+                  color: const Color(0x8a141720),
                   borderRadius: BorderRadius.circular(AppTheme.radiusChip),
                   border: Border.all(color: AppColors.outline),
                 ),
@@ -175,7 +176,7 @@ class _HudIconButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: AppColors.panelBox,
+        color: const Color(0x8a141720),
         borderRadius: BorderRadius.circular(AppTheme.radiusChip),
         child: InkWell(
           onTap: onTap,

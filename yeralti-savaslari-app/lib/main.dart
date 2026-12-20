@@ -1,3 +1,4 @@
+import 'core/audio/audio_service.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,8 @@ import 'features/splash/presentation/screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AudioService().initialize();
+  AppTheme.registerFontLicenses();
   await AnalyticsService.instance.init();
   await AdService.instance.initialize();
   await NotificationService.instance.init();

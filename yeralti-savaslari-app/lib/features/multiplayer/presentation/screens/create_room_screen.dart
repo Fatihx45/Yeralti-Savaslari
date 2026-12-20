@@ -16,6 +16,145 @@ class CreateRoomScreen extends ConsumerStatefulWidget {
 class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
   int _playerCount = 4; // Dokümanda önerilen varsayılan değer: 4
 
+  Widget _buildPlayerCounter() {
+    return Center(
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.panelBox,
+                ),
+                icon: const Icon(Icons.remove, color: AppColors.primaryText),
+                onPressed: _playerCount > 1
+                    ? () => setState(() => _playerCount--)
+                    : null,
+              ),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.shopPanel,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.goldText, width: 2),
+                ),
+                child: Text(
+                  '$_playerCount oyuncu',
+                  style: const TextStyle(
+                    color: AppColors.goldText,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.panelBox,
+                ),
+                icon: const Icon(Icons.add, color: AppColors.primaryText),
+                onPressed: _playerCount < 10
+                    ? () => setState(() => _playerCount++)
+                    : null,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Slider(
+            value: _playerCount.toDouble(),
+            min: 1,
+            max: 10,
+            divisions: 9,
+            activeColor: AppColors.goldText,
+            inactiveColor: AppColors.outline,
+            onChanged: (val) => setState(() => _playerCount = val.round()),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoBox(bool isEn) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.shopPanel,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, color: AppColors.lavaOrange, size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              _playerCount >= 8
+                  ? tx(
+                      isEn,
+                      'Büyük Grup (17×31 Izgara & %35 Takım Bonusu)',
+                      'Large group (17×31 grid, 35% team bonus)',
+                    )
+                  : _playerCount >= 6
+                  ? tx(
+                      isEn,
+                      'Genişletilmiş Grup (17×27 Izgara & %25 Takım Bonusu)',
+                      'Extended group (17×27 grid, 25% team bonus)',
+                    )
+                  : tx(
+                      isEn,
+                      'Standart Grup (13×23 Izgara & Katkı Oranlı Kazanç)',
+                      'Standard group (13×23 grid, earnings by contribution)',
+                    ),
+              style: const TextStyle(color: Colors.white70, fontSize: 11),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCreateButton(BuildContext context, bool isEn) {
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: ElevatedButton.icon(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.lavaOrange,
+          foregroundColor: AppColors.onLava,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          elevation: 0,
+        ),
+        onPressed: () {
+          ref
+              .read(lobbyNotifierProvider.notifier)
+              .createRoom(maxPlayers: _playerCount);
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (ctx) => const LobbyScreen()),
+          );
+        },
+        icon: const Icon(Icons.meeting_room, size: 20),
+        label: Text(
+          tx(
+            isEn,
+            'Odayı oluştur ve lobiye geç',
+            'Create room and go to lobby',
+          ),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 0.5,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEn = ref.watch(gameNotifierProvider).player.languageCode == 'en';
@@ -28,7 +167,14 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
           icon: const Icon(Icons.arrow_back, color: AppColors.primaryText),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(tx(isEn, 'Ekip kazısı oluştur', 'Create team dig'), style: TextStyle(color: AppColors.primaryText, fontSize: 16, fontWeight: FontWeight.bold)),
+        title: Text(
+          tx(isEn, 'Ekip kazısı oluştur', 'Create team dig'),
+          style: TextStyle(
+            color: AppColors.primaryText,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -51,119 +197,38 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                     SizedBox(width: 10),
                     Text(
                       tx(isEn, 'Oda Ayarları', 'Room settings'),
-                      style: TextStyle(color: AppColors.primaryText, fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: AppColors.primaryText,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  tx(isEn, 'Odanıza katılacak maksimum oyuncu sayısını belirleyin (1 - 10 Oyuncu):', 'Choose the maximum number of players for your room (1 - 10):'),
-                  style: TextStyle(color: AppColors.secondaryText, fontSize: 12),
+                  tx(
+                    isEn,
+                    'Odanıza katılacak maksimum oyuncu sayısını belirleyin (1 - 10 Oyuncu):',
+                    'Choose the maximum number of players for your room (1 - 10):',
+                  ),
+                  style: TextStyle(
+                    color: AppColors.secondaryText,
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 24),
 
                 // Oyuncu Sayısı Sayacı & Slider
-                Center(
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          IconButton(
-                            style: IconButton.styleFrom(backgroundColor: AppColors.panelBox),
-                            icon: const Icon(Icons.remove, color: AppColors.primaryText),
-                            onPressed: _playerCount > 1 ? () => setState(() => _playerCount--) : null,
-                          ),
-                          Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 16),
-                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: AppColors.shopPanel,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.goldText, width: 2),
-                            ),
-                            child: Text(
-                              '$_playerCount oyuncu',
-                              style: const TextStyle(
-                                color: AppColors.goldText,
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            style: IconButton.styleFrom(backgroundColor: AppColors.panelBox),
-                            icon: const Icon(Icons.add, color: AppColors.primaryText),
-                            onPressed: _playerCount < 10 ? () => setState(() => _playerCount++) : null,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Slider(
-                        value: _playerCount.toDouble(),
-                        min: 1,
-                        max: 10,
-                        divisions: 9,
-                        activeColor: AppColors.goldText,
-                        inactiveColor: AppColors.outline,
-                        onChanged: (val) => setState(() => _playerCount = val.round()),
-                      ),
-                    ],
-                  ),
-                ),
+                _buildPlayerCounter(),
                 const SizedBox(height: 16),
 
                 // Bilgilendirme Kutusu
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.shopPanel,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.info_outline, color: AppColors.lavaOrange, size: 18),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          _playerCount >= 8
-                              ? tx(isEn, 'Büyük Grup (17×31 Izgara & %35 Takım Bonusu)', 'Large group (17×31 grid, 35% team bonus)')
-                              : _playerCount >= 6
-                                  ? tx(isEn, 'Genişletilmiş Grup (17×27 Izgara & %25 Takım Bonusu)', 'Extended group (17×27 grid, 25% team bonus)')
-                                  : tx(isEn, 'Standart Grup (13×23 Izgara & Katkı Oranlı Kazanç)', 'Standard group (13×23 grid, earnings by contribution)'),
-                          style: const TextStyle(color: Colors.white70, fontSize: 11),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                _buildInfoBox(isEn),
                 const SizedBox(height: 28),
 
                 // Oda Oluştur Butonu
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.lavaOrange,
-                      foregroundColor: AppColors.onLava,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      elevation: 0,
-                    ),
-                    onPressed: () {
-                      ref.read(lobbyNotifierProvider.notifier).createRoom(maxPlayers: _playerCount);
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(builder: (ctx) => const LobbyScreen()),
-                      );
-                    },
-                    icon: const Icon(Icons.meeting_room, size: 20),
-                    label: Text(
-                      tx(isEn, 'Odayı oluştur ve lobiye geç', 'Create room and go to lobby'),
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                    ),
-                  ),
-                ),
+                _buildCreateButton(context, isEn),
               ],
             ),
           ),
@@ -172,4 +237,3 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
     );
   }
 }
-

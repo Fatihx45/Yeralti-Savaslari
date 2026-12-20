@@ -98,7 +98,9 @@ class DailyRewardNotifier extends StateNotifier<DailyRewardState> {
 
     final DateTime? lastDate = DateTime.tryParse(lastYmd);
     final DateTime todayDate = DateTime.parse(today);
-    final int diffDays = lastDate != null ? todayDate.difference(lastDate).inDays : 99;
+    final int diffDays = lastDate != null
+        ? todayDate.difference(lastDate).inDays
+        : 99;
 
     if (diffDays == 1) {
       final nextDay = (savedStreak % 7) + 1;
@@ -129,7 +131,9 @@ class DailyRewardNotifier extends StateNotifier<DailyRewardState> {
 
   Future<DailyRewardItem?> claim({bool rescued = false}) async {
     if (!state.canClaimToday) return null;
-    final int targetDay = (state.canRescueStreak && !rescued) ? 1 : state.currentStreak;
+    final int targetDay = (state.canRescueStreak && !rescued)
+        ? 1
+        : state.currentStreak;
     final item = kDailyRewards[(targetDay - 1).clamp(0, 6)];
 
     final prefs = await SharedPreferences.getInstance();
@@ -150,8 +154,8 @@ class DailyRewardNotifier extends StateNotifier<DailyRewardState> {
 
 final dailyRewardProvider =
     StateNotifierProvider<DailyRewardNotifier, DailyRewardState>((ref) {
-  return DailyRewardNotifier();
-});
+      return DailyRewardNotifier();
+    });
 
 class DailyRewardDialog extends ConsumerWidget {
   final String lang;
@@ -163,13 +167,130 @@ class DailyRewardDialog extends ConsumerWidget {
     required this.onRewardGranted,
   });
 
+  Widget _buildStreakHeader(bool isEn, int doneDays) {
+    return Row(
+      children: [
+        const Icon(
+          Icons.local_fire_department_rounded,
+          size: 18,
+          color: AppColors.lavaGlow,
+        ),
+        const SizedBox(width: 6),
+        Text(
+          isEn ? 'Login streak' : 'Giriş serisi',
+          style: AppTheme.label.copyWith(
+            color: AppColors.primaryText,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const Spacer(),
+        Text(
+          '${doneDays.clamp(0, 7)} / 7',
+          style: AppTheme.label.copyWith(
+            color: AppColors.goldText,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStreakBars(int doneDays) {
+    return Row(
+      children: List.generate(7, (i) {
+        final bool on = i < doneDays;
+        return Expanded(
+          child: Container(
+            height: 6,
+            margin: EdgeInsets.only(right: i == 6 ? 0 : 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(4),
+              color: on ? AppColors.goldText : AppColors.outline,
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _buildRescueBanner(bool isEn) {
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.spaceSM + 2),
+      decoration: BoxDecoration(
+        color: AppColors.lavaOrange.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.lavaOrange.withValues(alpha: 0.6)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.warning_amber_rounded,
+            size: 20,
+            color: AppColors.lavaGlow,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              isEn
+                  ? 'You missed yesterday! Watch a short ad to keep your streak.'
+                  : 'Dünü kaçırdın! Serini korumak için kısa bir ödüllü reklam izleyebilirsin.',
+              style: AppTheme.label.copyWith(
+                color: AppColors.lavaGlow,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRescueButton(BuildContext context, WidgetRef ref, bool isEn) {
+    return ForgeSecondaryButton(
+      label: isEn ? 'Rescue Streak (Ad)' : 'Seriyi Kurtar (Reklam)',
+      icon: Icons.play_circle_outline_rounded,
+      iconColor: AppColors.goldText,
+      minHeight: 40,
+      onPressed: () {
+        AdService.instance.showRewardedAd(
+          placement: 'daily_streak_rescue',
+          onRewarded: () async {
+            final reward = await ref
+                .read(dailyRewardProvider.notifier)
+                .claim(rescued: true);
+            if (reward != null) {
+              onRewardGranted(reward);
+              if (context.mounted) Navigator.pop(context);
+            }
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildClaimButton(BuildContext context, WidgetRef ref, bool isEn) {
+    return GlowButton(
+      label: isEn ? 'Claim' : 'Ödülü al',
+      icon: Icons.card_giftcard_rounded,
+      minHeight: 44,
+      onPressed: () async {
+        final reward = await ref.read(dailyRewardProvider.notifier).claim();
+        if (reward != null) {
+          onRewardGranted(reward);
+          if (context.mounted) Navigator.pop(context);
+        }
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rewardState = ref.watch(dailyRewardProvider);
     final bool isEn = lang == 'en';
 
     // Bugünün ödülü alındıysa mevcut gün de "tamamlandı" sayılır.
-    final bool claimedToday = rewardState.isLoaded && !rewardState.canClaimToday;
+    final bool claimedToday =
+        rewardState.isLoaded && !rewardState.canClaimToday;
     final int streak = rewardState.currentStreak;
     final int doneDays = claimedToday ? streak : streak - 1;
 
@@ -183,64 +304,37 @@ class DailyRewardDialog extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Seri ilerlemesi
-          Row(
-            children: [
-              const Icon(Icons.local_fire_department_rounded,
-                  size: 18, color: AppColors.lavaGlow),
-              const SizedBox(width: 6),
-              Text(
-                isEn ? 'Login streak' : 'Giriş serisi',
-                style: AppTheme.label.copyWith(
-                  color: AppColors.primaryText,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '${doneDays.clamp(0, 7)} / 7',
-                style: AppTheme.label.copyWith(
-                  color: AppColors.goldText,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
+          _buildStreakHeader(isEn, doneDays),
           const SizedBox(height: 8),
-          Row(
-            children: List.generate(7, (i) {
-              final bool on = i < doneDays;
-              return Expanded(
-                child: Container(
-                  height: 6,
-                  margin: EdgeInsets.only(right: i == 6 ? 0 : 4),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(4),
-                    color: on ? AppColors.goldText : AppColors.outline,
-                  ),
-                ),
-              );
-            }),
-          ),
+          _buildStreakBars(doneDays),
           const SizedBox(height: AppTheme.spaceMD),
 
           // Gün 1-6
-          for (final range in const [[0, 3], [3, 6]]) ...[
+          for (final range in const [
+            [0, 3],
+            [3, 6],
+          ]) ...[
             IntrinsicHeight(
               child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (int i = range[0]; i < range[1]; i++) ...[
-                  Expanded(
-                    child: _dayTile(
-                      kDailyRewards[i],
-                      isEn: isEn,
-                      state: _stateOf(kDailyRewards[i].day, streak, claimedToday),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (int i = range[0]; i < range[1]; i++) ...[
+                    Expanded(
+                      child: _dayTile(
+                        kDailyRewards[i],
+                        isEn: isEn,
+                        state: _stateOf(
+                          kDailyRewards[i].day,
+                          streak,
+                          claimedToday,
+                        ),
+                      ),
                     ),
-                  ),
-                  if (i != range[1] - 1) const SizedBox(width: AppTheme.spaceSM),
+                    if (i != range[1] - 1)
+                      const SizedBox(width: AppTheme.spaceSM),
+                  ],
                 ],
-              ],
-            ),
+              ),
             ),
             const SizedBox(height: AppTheme.spaceSM),
           ],
@@ -254,33 +348,7 @@ class DailyRewardDialog extends ConsumerWidget {
 
           if (rewardState.canRescueStreak) ...[
             const SizedBox(height: AppTheme.spaceMD),
-            Container(
-              padding: const EdgeInsets.all(AppTheme.spaceSM + 2),
-              decoration: BoxDecoration(
-                color: AppColors.lavaOrange.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                    color: AppColors.lavaOrange.withValues(alpha: 0.6)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.warning_amber_rounded,
-                      size: 20, color: AppColors.lavaGlow),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      isEn
-                          ? 'You missed yesterday! Watch a short ad to keep your streak.'
-                          : 'Dünü kaçırdın! Serini korumak için kısa bir ödüllü reklam izleyebilirsin.',
-                      style: AppTheme.label.copyWith(
-                        color: AppColors.lavaGlow,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _buildRescueBanner(isEn),
           ],
         ],
       ),
@@ -291,39 +359,8 @@ class DailyRewardDialog extends ConsumerWidget {
           onPressed: () => Navigator.pop(context),
         ),
         if (rewardState.canClaimToday && rewardState.canRescueStreak)
-          ForgeSecondaryButton(
-            label: isEn ? 'Rescue Streak (Ad)' : 'Seriyi Kurtar (Reklam)',
-            icon: Icons.play_circle_outline_rounded,
-            iconColor: AppColors.goldText,
-            minHeight: 40,
-            onPressed: () {
-              AdService.instance.showRewardedAd(
-                placement: 'daily_streak_rescue',
-                onRewarded: () async {
-                  final reward = await ref
-                      .read(dailyRewardProvider.notifier)
-                      .claim(rescued: true);
-                  if (reward != null) {
-                    onRewardGranted(reward);
-                    if (context.mounted) Navigator.pop(context);
-                  }
-                },
-              );
-            },
-          ),
-        if (rewardState.canClaimToday)
-          GlowButton(
-            label: isEn ? 'Claim' : 'Ödülü al',
-            icon: Icons.card_giftcard_rounded,
-            minHeight: 44,
-            onPressed: () async {
-              final reward = await ref.read(dailyRewardProvider.notifier).claim();
-              if (reward != null) {
-                onRewardGranted(reward);
-                if (context.mounted) Navigator.pop(context);
-              }
-            },
-          ),
+          _buildRescueButton(context, ref, isEn),
+        if (rewardState.canClaimToday) _buildClaimButton(context, ref, isEn),
       ],
     );
   }
@@ -343,8 +380,11 @@ class DailyRewardDialog extends ConsumerWidget {
       ? Icons.inventory_2_rounded
       : (item.gems > 0 ? Icons.diamond_rounded : Icons.monetization_on_rounded);
 
-  Widget _dayTile(DailyRewardItem item,
-      {required bool isEn, required int state}) {
+  Widget _dayTile(
+    DailyRewardItem item, {
+    required bool isEn,
+    required int state,
+  }) {
     final bool done = state == 0;
     final bool today = state == 1;
     final Color c = _rewardColor(item);
@@ -363,7 +403,9 @@ class DailyRewardDialog extends ConsumerWidget {
           border: Border.all(
             color: today
                 ? AppColors.lavaOrange
-                : (done ? AppColors.neonGreen.withValues(alpha: 0.5) : AppColors.outline),
+                : (done
+                      ? AppColors.neonGreen.withValues(alpha: 0.5)
+                      : AppColors.outline),
             width: today ? 2 : 1,
           ),
         ),
@@ -387,7 +429,9 @@ class DailyRewardDialog extends ConsumerWidget {
                 shape: BoxShape.circle,
                 color: (done ? AppColors.neonGreen : c).withValues(alpha: 0.16),
                 border: Border.all(
-                  color: (done ? AppColors.neonGreen : c).withValues(alpha: 0.7),
+                  color: (done ? AppColors.neonGreen : c).withValues(
+                    alpha: 0.7,
+                  ),
                 ),
               ),
               child: Icon(
@@ -419,8 +463,11 @@ class DailyRewardDialog extends ConsumerWidget {
     );
   }
 
-  Widget _chestTile(DailyRewardItem item,
-      {required bool isEn, required int state}) {
+  Widget _chestTile(
+    DailyRewardItem item, {
+    required bool isEn,
+    required int state,
+  }) {
     final bool done = state == 0;
     final bool today = state == 1;
     const Color c = AppColors.rarePurple;
@@ -472,27 +519,40 @@ class DailyRewardDialog extends ConsumerWidget {
                   ),
                   Row(
                     children: [
-                      const Icon(Icons.monetization_on_rounded,
-                          size: 14, color: AppColors.goldText),
+                      const Icon(
+                        Icons.monetization_on_rounded,
+                        size: 14,
+                        color: AppColors.goldText,
+                      ),
                       const SizedBox(width: 3),
-                      Text('${item.gold}',
-                          style: AppTheme.label.copyWith(
-                              color: AppColors.goldText,
-                              fontWeight: FontWeight.w700)),
+                      Text(
+                        '${item.gold}',
+                        style: AppTheme.label.copyWith(
+                          color: AppColors.goldText,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       const SizedBox(width: 10),
-                      const Icon(Icons.diamond_rounded,
-                          size: 14, color: AppColors.cyanText),
+                      const Icon(
+                        Icons.diamond_rounded,
+                        size: 14,
+                        color: AppColors.cyanText,
+                      ),
                       const SizedBox(width: 3),
-                      Text('${item.gems}',
-                          style: AppTheme.label.copyWith(
-                              color: AppColors.cyanText,
-                              fontWeight: FontWeight.w700)),
+                      Text(
+                        '${item.gems}',
+                        style: AppTheme.label.copyWith(
+                          color: AppColors.cyanText,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ],
               ),
             ),
-            if (today) StatBadge(isEn ? 'Today' : 'Bugün', color: AppColors.lavaGlow),
+            if (today)
+              StatBadge(isEn ? 'Today' : 'Bugün', color: AppColors.lavaGlow),
           ],
         ),
       ),

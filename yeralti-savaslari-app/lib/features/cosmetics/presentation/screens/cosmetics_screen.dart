@@ -1,3 +1,5 @@
+import '../../../../core/game_art/miner_portrait.dart';
+import '../../../../core/widgets/game_layout_metrics.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/localization/game_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -93,6 +95,7 @@ class CosmeticsScreen extends ConsumerWidget {
     );
 
     return CaveScaffold(
+      compact: true,
       title: tx(en, 'Kostümler & skinler', 'Costumes & skins'),
       subtitle: tx(en, 'Madencini kişiselleştir', 'Customize your miner'),
       icon: Icons.checkroom_rounded,
@@ -108,8 +111,11 @@ class CosmeticsScreen extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.diamond_rounded,
-                  size: 16, color: AppColors.lavaOrange),
+              const Icon(
+                Icons.diamond_rounded,
+                size: 16,
+                color: AppColors.lavaOrange,
+              ),
               const SizedBox(width: 6),
               Text(
                 '${gameState.player.gems}',
@@ -124,15 +130,20 @@ class CosmeticsScreen extends ConsumerWidget {
       ],
       body: LayoutBuilder(
         builder: (context, c) {
-          final bool wide = c.maxWidth > 620;
+          final m = GameLayoutMetrics(context);
+          final wide = c.maxWidth >= 560 && c.maxHeight >= 240 && m.scale < 1.4;
+          final previewWidth = wide ? c.maxWidth * .25 : 0.0;
+          final cols = m.columns(c.maxWidth - previewWidth - 16, 126, limit: 3);
           final preview = _buildPreview(active, en);
           final list = GridView.builder(
-            padding: const EdgeInsets.all(AppTheme.spaceLG),
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 230,
-              mainAxisExtent: 216,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
+            padding: const EdgeInsets.all(8),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: cols,
+              mainAxisExtent:
+                  ((c.maxHeight - 22) / 2).clamp(118.0, 192.0) +
+                  40 * (m.scale - 1).clamp(0.0, 2.0),
+              crossAxisSpacing: 6,
+              mainAxisSpacing: 6,
             ),
             itemCount: availableSkins.length,
             itemBuilder: (context, index) {
@@ -143,7 +154,7 @@ class CosmeticsScreen extends ConsumerWidget {
           if (wide) {
             return Row(
               children: [
-                SizedBox(width: c.maxWidth * 0.32, child: preview),
+                SizedBox(width: previewWidth, child: preview),
                 Expanded(child: list),
               ],
             );
@@ -156,7 +167,7 @@ class CosmeticsScreen extends ConsumerWidget {
 
   Widget _buildPreview(SkinOption skin, bool en) {
     return Padding(
-      padding: const EdgeInsets.all(AppTheme.spaceLG),
+      padding: const EdgeInsets.fromLTRB(8, 8, 0, 8),
       child: GlassPanel(
         accent: skin.shirtColor,
         glow: true,
@@ -170,7 +181,13 @@ class CosmeticsScreen extends ConsumerWidget {
                   color: AppColors.panelBox,
                 ),
                 child: Center(
-                  child: FittedBox(child: _MinerFigure(skin: skin, scale: 2.4)),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxHeight: 150,
+                      maxWidth: 150,
+                    ),
+                    child: MinerPortrait(skin.id, animated: true),
+                  ),
                 ),
               ),
             ),
@@ -178,22 +195,33 @@ class CosmeticsScreen extends ConsumerWidget {
             Text(
               skinName(skin, en),
               textAlign: TextAlign.center,
-              style: AppTheme.screenTitle.copyWith(fontSize: 22),
+              style: AppTheme.screenTitle.copyWith(fontSize: 16),
             ),
             const SizedBox(height: 4),
-            StatBadge(tx(en, 'Aktif kostüm', 'Active costume'),
-                color: AppColors.neonGreen, icon: Icons.check_circle_rounded),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: StatBadge(
+                tx(en, 'Aktif kostüm', 'Active costume'),
+                color: AppColors.neonGreen,
+                icon: Icons.check_circle_rounded,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSkinCard(WidgetRef ref, SkinOption skin, bool isEquipped, bool en) {
+  Widget _buildSkinCard(
+    WidgetRef ref,
+    SkinOption skin,
+    bool isEquipped,
+    bool en,
+  ) {
     return GlassPanel(
       accent: isEquipped ? AppColors.lavaOrange : skin.shirtColor,
       glow: isEquipped,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(5),
       child: Column(
         children: [
           Expanded(
@@ -202,137 +230,41 @@ class CosmeticsScreen extends ConsumerWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 color: AppColors.panelBox,
-                border: Border.all(color: skin.shirtColor.withValues(alpha: 0.4)),
+                border: Border.all(
+                  color: skin.shirtColor.withValues(alpha: 0.4),
+                ),
               ),
-              child: Center(child: _MinerFigure(skin: skin)),
+              child: MinerPortrait(skin.id),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 3),
           Text(
             skinName(skin, en),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTheme.cardTitle.copyWith(fontSize: 16),
+            style: AppTheme.cardTitle.copyWith(fontSize: 14, height: 1.1),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 3),
           GlowButton(
             minHeight: 38,
             color: isEquipped ? AppColors.neonGreen : AppColors.lavaOrange,
             icon: isEquipped
                 ? Icons.check_circle_rounded
                 : (skin.costGems == 0
-                    ? Icons.checkroom_rounded
-                    : Icons.diamond_rounded),
+                      ? Icons.checkroom_rounded
+                      : Icons.diamond_rounded),
             label: isEquipped
                 ? tx(en, 'Kuşanıldı', 'Equipped')
-                : (skin.costGems == 0 ? tx(en, 'Kuşan', 'Equip') : '${skin.costGems} ${tx(en, 'AL', 'BUY')}'),
+                : (skin.costGems == 0
+                      ? tx(en, 'Kuşan', 'Equip')
+                      : '${skin.costGems} ${tx(en, 'AL', 'BUY')}'),
             onPressed: isEquipped
                 ? null
                 : () => ref
-                    .read(gameNotifierProvider.notifier)
-                    .equipSkin(skin.id, skin.costGems),
+                      .read(gameNotifierProvider.notifier)
+                      .equipSkin(skin.id, skin.costGems),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Basit madenci figürü: baret, yüz, gövde ve pantolon skin renkleriyle çizilir.
-class _MinerFigure extends StatelessWidget {
-  final SkinOption skin;
-  final double scale;
-
-  const _MinerFigure({required this.skin, this.scale = 1.0});
-
-  @override
-  Widget build(BuildContext context) {
-    final double u = 14.0 * scale;
-    return SizedBox(
-      width: u * 5,
-      height: u * 7.2,
-      child: Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          // Bacaklar
-          Positioned(
-            top: u * 4.6,
-            child: Row(
-              children: [
-                _block(u * 1.1, u * 2.4, skin.pantsColor, 5),
-                SizedBox(width: u * 0.2),
-                _block(u * 1.1, u * 2.4, skin.pantsColor, 5),
-              ],
-            ),
-          ),
-          // Gövde
-          Positioned(
-            top: u * 2.3,
-            child: _block(u * 2.6, u * 2.5, skin.shirtColor, 8),
-          ),
-          // Kollar
-          Positioned(
-            top: u * 2.4,
-            left: u * 0.15,
-            child: _block(u * 0.7, u * 2.0, skin.shirtColor, 5),
-          ),
-          Positioned(
-            top: u * 2.4,
-            right: u * 0.15,
-            child: _block(u * 0.7, u * 2.0, skin.shirtColor, 5),
-          ),
-          // Kafa
-          Positioned(
-            top: u * 0.7,
-            child: Container(
-              width: u * 1.7,
-              height: u * 1.7,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0xFFF1C9A5),
-              ),
-            ),
-          ),
-          // Baret
-          Positioned(
-            top: 0,
-            child: Container(
-              width: u * 2.1,
-              height: u * 1.1,
-              decoration: BoxDecoration(
-                color: skin.helmetColor,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(u * 1.1),
-                  bottom: Radius.circular(3),
-                ),
-              ),
-            ),
-          ),
-          // Baret lambası
-          Positioned(
-            top: u * 0.3,
-            child: Container(
-              width: u * 0.5,
-              height: u * 0.4,
-              decoration: BoxDecoration(
-                color: AppColors.primaryText,
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _block(double w, double h, Color color, double r) {
-    return Container(
-      width: w,
-      height: h,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(r),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.25)),
       ),
     );
   }

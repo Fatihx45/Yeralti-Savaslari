@@ -13,14 +13,20 @@ class BottomProgressBar extends ConsumerWidget {
     final bool isEn = gameState.player.languageCode == 'en';
     final energy = gameState.player.energy;
     final maxEnergy = gameState.player.maxEnergy;
-    final double energyRatio = maxEnergy > 0 ? (energy / maxEnergy).clamp(0.0, 1.0) : 0.0;
+    final double energyRatio = maxEnergy > 0
+        ? (energy / maxEnergy).clamp(0.0, 1.0)
+        : 0.0;
 
     final hp = gameState.player.hp;
     final maxHp = gameState.player.maxHp;
     final double hpRatio = maxHp > 0 ? (hp / maxHp).clamp(0.0, 1.0) : 0.0;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0x92101219),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       child: Row(
         children: [
           Expanded(
@@ -40,7 +46,6 @@ class BottomProgressBar extends ConsumerWidget {
               value: '$energy / $maxEnergy',
               ratio: energyRatio,
               color: AppColors.neonGreen,
-              hint: isEn ? '+1 / 25s' : '+1 / 25sn',
             ),
           ),
         ],
@@ -54,7 +59,6 @@ class BottomProgressBar extends ConsumerWidget {
     required String value,
     required double ratio,
     required Color color,
-    String? hint,
   }) {
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -72,23 +76,19 @@ class BottomProgressBar extends ConsumerWidget {
                 letterSpacing: 0.6,
               ),
             ),
-            const Spacer(),
-            if (hint != null) ...[
-              Text(
-                hint,
-                style: AppTheme.label.copyWith(
-                  color: AppColors.disabledText,
-                  fontSize: 10,
+            const SizedBox(width: 4),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  value,
+                  style: AppTheme.label.copyWith(
+                    color: AppColors.primaryText,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-            ],
-            Text(
-              value,
-              style: AppTheme.label.copyWith(
-                color: AppColors.primaryText,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -97,7 +97,7 @@ class BottomProgressBar extends ConsumerWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(5),
           child: Container(
-            height: 9,
+            height: 5,
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.45),
               border: Border.all(color: color.withValues(alpha: 0.45)),
@@ -106,11 +106,7 @@ class BottomProgressBar extends ConsumerWidget {
             child: FractionallySizedBox(
               alignment: Alignment.centerLeft,
               widthFactor: ratio,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: color,
-                ),
-              ),
+              child: DecoratedBox(decoration: BoxDecoration(color: color)),
             ),
           ),
         ),
