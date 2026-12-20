@@ -14,7 +14,7 @@ class AppStrings {
     'multiplayer_coming_soon': 'Çok oyunculu',
     'multiplayer_sub': '2-10 kişilik Battle Royale',
     'quests_rewards': 'Görevler & ödüller',
-    'quests_sub': 'Haftalık Görevler • Elmas & Altın Kazan',
+    'quests_sub': 'Kademeli Görevler • Elmas & Altın Kazan',
     'weapon_shop': 'Silah & mermi mağazası',
     'weapon_shop_sub': 'Tabanca, Tüfek, Pompalı & Cephane Al',
     'forge_upgrade': 'Atölye & güçlendirme',
@@ -105,7 +105,7 @@ class AppStrings {
     'claimed': 'Alındı',
 
     // Görevler
-    'weekly_quests_title': 'Haftalık kademeli görevler',
+    'weekly_quests_title': 'Kademeli görevler',
     'quests_reset_time': 'Görevler Her Pazartesi Yenilenir',
     'collect_reward': 'Ödülü Topla',
     'completed': 'Tamamlandı',
@@ -128,7 +128,7 @@ class AppStrings {
     'multiplayer_coming_soon': 'Multiplayer',
     'multiplayer_sub': '2-10 player Battle Royale',
     'quests_rewards': 'Quests & rewards',
-    'quests_sub': 'Weekly Quests • Earn Gems & Gold',
+    'quests_sub': 'Tiered Quests • Earn Gems & Gold',
     'weapon_shop': 'Weapon & ammo shop',
     'weapon_shop_sub': 'Buy Pistol, Rifle, Shotgun & Ammo',
     'forge_upgrade': 'Forge & upgrade',
@@ -219,7 +219,7 @@ class AppStrings {
     'claimed': 'Claimed',
 
     // Quests
-    'weekly_quests_title': 'Weekly tiered quests',
+    'weekly_quests_title': 'Tiered quests',
     'quests_reset_time': 'Quests Refresh Every Monday',
     'collect_reward': 'Collect Reward',
     'completed': 'Completed',

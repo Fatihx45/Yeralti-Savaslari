@@ -43,7 +43,7 @@ class GameState {
   final int comboCount;
   final int lastDigTimestamp;
   final String? activeReactionEmoji;
-  final int lastQuestResetTimestamp;
+  final int questRound;
   final List<DailyQuestModel> quests;
 
   // Diyalog ve Loot Durumları
@@ -64,7 +64,7 @@ class GameState {
     this.comboCount = 0,
     this.lastDigTimestamp = 0,
     this.activeReactionEmoji,
-    this.lastQuestResetTimestamp = 0,
+    this.questRound = 1,
     this.quests = const [],
     this.showStageCompleteDialog = false,
     this.pendingLootName,
@@ -85,7 +85,7 @@ class GameState {
     int? lastDigTimestamp,
     String? activeReactionEmoji,
     bool clearReaction = false,
-    int? lastQuestResetTimestamp,
+    int? questRound,
     List<DailyQuestModel>? quests,
     bool? showStageCompleteDialog,
     String? pendingLootName,
@@ -104,7 +104,7 @@ class GameState {
       comboCount: comboCount ?? this.comboCount,
       lastDigTimestamp: lastDigTimestamp ?? this.lastDigTimestamp,
       activeReactionEmoji: clearReaction ? null : activeReactionEmoji ?? this.activeReactionEmoji,
-      lastQuestResetTimestamp: lastQuestResetTimestamp ?? this.lastQuestResetTimestamp,
+      questRound: questRound ?? this.questRound,
       quests: quests ?? this.quests,
       showStageCompleteDialog: showStageCompleteDialog ?? this.showStageCompleteDialog,
       pendingLootName: pendingLootName,
@@ -117,6 +117,8 @@ class GameState {
 }
 
 class GameNotifier extends StateNotifier<GameState> {
+  static int? testRngSeed;
+  late final Random _rng = testRngSeed != null ? Random(testRngSeed!) : Random();
   Timer? _reactionTimer;
   Timer? _energyTimer;
   Timer? _battleTimer;
@@ -128,8 +130,7 @@ class GameNotifier extends StateNotifier<GameState> {
             player: PlayerStateModel.initial(),
             grid: GridGenerator.generateStage(stage: 1, depth: 1),
             gameMode: GameMode.solo,
-            quests: defaultWeeklyQuests(),
-            lastQuestResetTimestamp: DateTime.now().millisecondsSinceEpoch,
+            quests: initialQuests(),
           ),
         ) {
     _startEnergyTimer();
@@ -1047,7 +1048,7 @@ class GameNotifier extends StateNotifier<GameState> {
     int extraCleared = 0;
     int sharedGold = 0;
 
-    final rnd = Random();
+    final rnd = _rng;
 
     for (final teammate in state.grid.otherPlayers) {
       // İnsan gibi: ara sıra duraksar (bakınır / karar verir)
@@ -1112,7 +1113,7 @@ class GameNotifier extends StateNotifier<GameState> {
     final updatedEnemies = <EnemyModel>[];
     int damageTaken = 0;
     String? attackInfo;
-    final random = Random();
+    final random = _rng;
 
     for (final enemy in state.grid.enemies) {
       if (!enemy.isAlive) {
@@ -1286,7 +1287,7 @@ class GameNotifier extends StateNotifier<GameState> {
 
   void _saveState() {
     SaveService.savePlayer(state.player);
-    SaveService.saveQuests(state.quests.map((q) => q.toJson()).toList(), state.lastQuestResetTimestamp);
+    SaveService.saveQuests(state.quests.map((q) => q.toJson()).toList(), state.questRound);
   }
 
   Future<void> loadSavedPlayer() async {
@@ -1297,25 +1298,27 @@ class GameNotifier extends StateNotifier<GameState> {
       if (!mounted) return;
 
       List<DailyQuestModel> loadedQuests = state.quests;
-      int lastReset = state.lastQuestResetTimestamp;
+      int round = state.questRound;
 
       if (savedQuestsData != null) {
         try {
           final List<dynamic> qList = savedQuestsData['quests'] as List<dynamic>;
           loadedQuests = qList.map((j) => DailyQuestModel.fromJson(j as Map<String, dynamic>)).toList();
-          lastReset = savedQuestsData['lastReset'] as int? ?? DateTime.now().millisecondsSinceEpoch;
+          round = savedQuestsData['round'] as int? ?? 1;
         } catch (e) { logError('game_notifier', e); }
       }
 
       if (!mounted) return;
 
+      // Eski kayıtlar tüm kademeleri birlikte tutuyordu; tek kademeye indir.
+      final normalized = normalizeQuests(loadedQuests, round);
+
       state = state.copyWith(
         player: saved ?? state.player,
-        quests: loadedQuests.isNotEmpty ? loadedQuests : defaultWeeklyQuests(),
-        lastQuestResetTimestamp: lastReset,
+        quests: normalized.quests,
+        questRound: normalized.round,
       );
       AudioService().updateSettings(enabled: state.player.soundEnabled, sfxVol: state.player.sfxVolume, musicVol: state.player.musicVolume);
-      _checkAndResetWeeklyQuests();
 
       // Varsayılan etiket herkeste aynı olduğu için ilk açılışta benzersiz bir etiket üret.
       if (state.player.playerTag == '#5839') {
@@ -1727,7 +1730,7 @@ class GameNotifier extends StateNotifier<GameState> {
       int lootAmmo = 0;
 
       if (isTileBroken) {
-        final rand = Random();
+        final rand = _rng;
         if (hitTile.type == TileType.chest || rand.nextDouble() < 0.35) {
           // Loot bulma olasılığı
           final lootChoice = rand.nextInt(3);
@@ -1872,7 +1875,8 @@ class GameNotifier extends StateNotifier<GameState> {
         upgrades: PlayerStateModel.defaultUpgrades(),
       ),
       grid: GridGenerator.generateStage(stage: 1, depth: 1),
-      quests: defaultWeeklyQuests(),
+      quests: initialQuests(),
+      questRound: 1,
       lastMessage: 'Tüm oyun ilerlemesi sıfırlandı!',
     );
     _saveState();

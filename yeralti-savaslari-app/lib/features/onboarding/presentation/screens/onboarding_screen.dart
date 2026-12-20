@@ -1,3 +1,4 @@
+import '../../../../core/game_art/miner_portrait.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,7 +11,9 @@ import '../../../splash/presentation/widgets/lava_particles_painter.dart';
 import 'username_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  final bool replay;
+  final String? languageCode;
+  const OnboardingScreen({super.key, this.replay = false, this.languageCode});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -22,20 +25,22 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   late final AnimationController _particleController;
   final List<LavaParticle> _particles = [];
   int _currentIndex = 0;
+  bool get _isEn =>
+      widget.languageCode == null ? deviceIsEn : widget.languageCode == 'en';
 
   static const Map<String, List<String>> _en = {
     'Yeraltına İn & Keşfet': [
-      'Deep dig & discovery',
-      'Descend & Explore',
-      'Dig down through 500 stages. Find ores, gems and treasure chests.',
-      '500 stages',
-      'Hidden ores and treasure chests',
-      'Gold and emerald veins',
+      'How to play',
+      'Dig & discover',
+      'Use the left joystick to choose a direction. Press DIG to break the block in front of you.',
+      'Brown soil: one hit',
+      'Gray rock: four hits at the start',
+      'Collect gold, gems and tools',
     ],
     'Savaş & Hayatta Kal': [
       'Action & defense',
       'Fight & Survive',
-      'Arm yourself against the boss monsters of the deep. Manage your health and be first to reach the bottom.',
+      'Approach enemies and strike with DIG or use FIRE. Watch your health and ammo.',
       'Break the boss cores',
       'Equip weapons and pickaxes',
       'Keep an eye on health and energy',
@@ -51,8 +56,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     'Görevler & Güçlendirmeler': [
       'Rewards & forge',
       'Quests & Upgrades',
-      'Complete daily and weekly quests to earn gold and gems. Upgrade your pickaxes and weapons at the forge.',
-      'Daily and weekly quests',
+      'Complete tiered quests, from easy to hard, to earn gold and gems. Upgrade your pickaxes and weapons at the forge.',
+      'Tiered quests',
       'Permanent forge upgrades',
       'Gold and gem rewards',
     ],
@@ -61,14 +66,14 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   static const List<_OnboardingItem> _items = [
     _OnboardingItem(
       icon: Icons.terrain_rounded,
-      badgeText: 'Derin kazı & keşif',
+      badgeText: 'Nasıl oynanır?',
       title: 'Yeraltına İn & Keşfet',
       description:
-          '500 bölüm boyunca aşağı kaz. Maden, elmas ve hazine sandıkları bulursun.',
+          'Sol joystick ile yönünü seç. Önündeki bloğu kırmak için KAZ tuşuna bas.',
       bullets: [
-        '500 bölüm',
-        'Gizli madenler ve hazine sandıkları',
-        'Altın ve zümrüt damarları',
+        'Kahverengi toprak: tek vuruş',
+        'Gri kaya: başlangıçta 4 vuruş',
+        'Altın, elmas ve aletleri topla',
       ],
       accentColor: AppColors.lavaOrange,
     ),
@@ -77,7 +82,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       badgeText: 'Aksiyon & savunma',
       title: 'Savaş & Hayatta Kal',
       description:
-          'Derinliklerdeki boss canavarlara karşı silahlarını kuşan. Canını yöneterek en derine ilk sen ulaş.',
+          'Düşmanlara yaklaş, KAZ ile vur veya ATEŞ tuşunu kullan. Canını ve mermilerini takip et.',
       bullets: [
         'Boss çekirdeklerini kır',
         'Silahlarını ve kazmalarını kuşan',
@@ -103,9 +108,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       badgeText: 'Ödüller & atölye',
       title: 'Görevler & Güçlendirmeler',
       description:
-          'Günlük ve haftalık görevleri tamamla, altın ve elmas kazan. Atölyede kazmalarını ve silahlarını yükselt.',
+          'Kolaydan zora kademeli görevleri tamamla, altın ve elmas kazan. Atölyede kazmalarını ve silahlarını yükselt.',
       bullets: [
-        'Günlük ve haftalık görevler',
+        'Kademeli görevler',
         'Atölyede kalıcı yükseltmeler',
         'Altın ve elmas ödülleri',
       ],
@@ -154,6 +159,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   void _navigateToUsername() {
+    if (widget.replay) {
+      Navigator.pop(context);
+      return;
+    }
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
@@ -264,8 +273,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   Widget _buildTopBar() {
     return Row(
       children: [
-        const Icon(Icons.local_fire_department_rounded,
-            size: 18, color: AppColors.lavaGlow),
+        const Icon(
+          Icons.local_fire_department_rounded,
+          size: 18,
+          color: AppColors.lavaGlow,
+        ),
         const SizedBox(width: 6),
         Text(
           'YERALTI SAVAŞLARI',
@@ -305,15 +317,18 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    deviceIsEn ? 'Skip' : 'Atla',
+                    _isEn ? 'Skip' : 'Atla',
                     style: AppTheme.body.copyWith(
                       color: AppColors.primaryText,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(width: 2),
-                  const Icon(Icons.chevron_right_rounded,
-                      size: 18, color: AppColors.primaryText),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: AppColors.primaryText,
+                  ),
                 ],
               ),
             ),
@@ -366,7 +381,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final heroSize = min(constraints.maxHeight - 8, constraints.maxWidth * 0.42);
+        final heroSize = min(
+          constraints.maxHeight - 8,
+          constraints.maxWidth * 0.42,
+        );
         final double heroBox = max(120.0, min(heroSize, 340.0));
 
         return Row(
@@ -382,7 +400,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     child: SizedBox(
                       width: heroBox,
                       height: heroBox,
-                      child: _HeroScene(item: item),
+                      child: _HeroScene(item: item, isEn: _isEn),
                     ),
                   ),
                 ),
@@ -417,7 +435,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Widget _buildText(_OnboardingItem item) {
-    final List<String>? en = deviceIsEn ? _en[item.title] : null;
+    final List<String>? en = _isEn ? _en[item.title] : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -478,12 +496,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.panelBox,
-                    border: Border.all(
-                      color: AppColors.outline,
-                    ),
+                    border: Border.all(color: AppColors.outline),
                   ),
-                  child: Icon(Icons.check_rounded,
-                      size: 13, color: item.accentColor),
+                  child: Icon(
+                    Icons.check_rounded,
+                    size: 13,
+                    color: item.accentColor,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -517,7 +536,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 ? Align(
                     alignment: Alignment.centerLeft,
                     child: ForgeSecondaryButton(
-                      label: deviceIsEn ? 'Back' : 'Geri',
+                      label: _isEn ? 'Back' : 'Geri',
                       icon: Icons.arrow_back_rounded,
                       minHeight: 42,
                       onPressed: _onBack,
@@ -526,16 +545,18 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 : const SizedBox.shrink(),
           ),
           Text(
-            deviceIsEn ? 'Swipe to continue' : 'Kaydırarak ilerle',
-            style: AppTheme.label.copyWith(
-              color: AppColors.disabledText,
-            ),
+            _isEn ? 'Swipe to continue' : 'Kaydırarak ilerle',
+            style: AppTheme.label.copyWith(color: AppColors.disabledText),
           ),
           ForgePrimaryButton(
             label: isLast
-                ? (deviceIsEn ? 'Start adventure' : 'Maceraya başla')
-                : (deviceIsEn ? 'Next' : 'İleri'),
-            icon: isLast ? Icons.play_arrow_rounded : Icons.arrow_forward_rounded,
+                ? (widget.replay
+                      ? (_isEn ? 'Done' : 'Tamam')
+                      : (_isEn ? 'Start adventure' : 'Maceraya başla'))
+                : (_isEn ? 'Next' : 'İleri'),
+            icon: isLast
+                ? Icons.play_arrow_rounded
+                : Icons.arrow_forward_rounded,
             expand: false,
             minHeight: 46,
             onPressed: _onNext,
@@ -548,29 +569,139 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
 class _HeroScene extends StatelessWidget {
   final _OnboardingItem item;
-
-  const _HeroScene({required this.item});
+  final bool isEn;
+  const _HeroScene({required this.item, required this.isEn});
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, c) {
-        final size = c.biggest.shortestSide * 0.62;
-        return Center(
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              color: AppColors.shopPanel,
-              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-              border: Border.all(color: AppColors.outline, width: 1.5),
+    final mining = item.icon == Icons.terrain_rounded;
+    final team = item.icon == Icons.groups_rounded;
+    return AspectRatio(
+      aspectRatio: 1,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: const Color(0xff11131d),
+          border: Border.all(color: AppColors.outlineStrong),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (mining) const CustomPaint(painter: _IntroMinePainter()),
+                  if (team)
+                    const Row(
+                      children: [
+                        Expanded(child: MinerPortrait('gold_knight')),
+                        Expanded(
+                          child: MinerPortrait('default_blue', animated: true),
+                        ),
+                        Expanded(child: MinerPortrait('lava_miner')),
+                      ],
+                    )
+                  else if (mining)
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: FractionallySizedBox(
+                        widthFactor: .55,
+                        heightFactor: .8,
+                        child: MinerPortrait('default_blue', animated: true),
+                      ),
+                    )
+                  else
+                    const Center(
+                      child: MinerPortrait('default_blue', animated: true),
+                    ),
+                  if (!mining && !team)
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: Icon(
+                        item.icon,
+                        size: 34,
+                        color: AppColors.lavaGlow,
+                      ),
+                    ),
+                ],
+              ),
             ),
-            child: Icon(item.icon, size: size * 0.5, color: AppColors.lavaOrange),
-          ),
-        );
-      },
+            if (mining)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  const Icon(
+                    Icons.gamepad_rounded,
+                    color: AppColors.primaryText,
+                    size: 25,
+                  ),
+                  const Icon(
+                    Icons.arrow_forward_rounded,
+                    color: AppColors.steelLight,
+                    size: 18,
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.lavaOrange,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      isEn ? 'DIG' : 'KAZ',
+                      style: AppTheme.label.copyWith(
+                        color: AppColors.onLava,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
     );
   }
+}
+
+class _IntroMinePainter extends CustomPainter {
+  const _IntroMinePainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cell = size.width / 5;
+    final top = (size.height - cell * 2) / 2;
+    for (var row = 0; row < 2; row++) {
+      for (var col = 3; col < 5; col++) {
+        final rect = Rect.fromLTWH(
+          col * cell + 1,
+          top + row * cell + 1,
+          cell - 2,
+          cell - 2,
+        );
+        final rock = col == 4;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(3)),
+          Paint()
+            ..color = rock ? const Color(0xff495363) : const Color(0xff713c25),
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(rect.left, rect.top)
+            ..lineTo(rect.right, rect.top)
+            ..lineTo(rect.center.dx, rect.center.dy)
+            ..close(),
+          Paint()
+            ..color = rock ? const Color(0xff697789) : const Color(0xff965837),
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _IntroMinePainter oldDelegate) => false;
 }
 
 class _OnboardingItem {

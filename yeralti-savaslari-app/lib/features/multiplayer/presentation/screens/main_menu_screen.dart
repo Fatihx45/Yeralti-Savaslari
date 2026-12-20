@@ -18,14 +18,12 @@ import '../../../mining/presentation/screens/forge_screen.dart';
 import '../../../profile/presentation/screens/profile_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../../../cosmetics/presentation/screens/cosmetics_screen.dart';
-import '../../../friends/presentation/screens/friends_screen.dart';
 import '../../../quests/presentation/widgets/quest_dialog.dart';
 import '../../../daily_reward/daily_reward_service.dart';
 import '../../../ai_team/presentation/screens/team_lobby_screen.dart';
 import '../../../splash/presentation/widgets/cave_backdrop_painter.dart';
 import '../../../splash/presentation/widgets/lava_particles_painter.dart';
 import '../widgets/main_menu_action_button.dart';
-import 'matchmaking_screen.dart';
 
 class MainMenuScreen extends ConsumerStatefulWidget {
   final Widget banner;
@@ -90,6 +88,21 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
       _pulseController.repeat(reverse: true);
       _particleController.repeat();
     }
+  }
+
+  /// Çok oyunculu ve arkadaş özellikleri henüz açık değil.
+  void _showComingSoon(bool isEn) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: AppColors.hudPanel,
+        duration: const Duration(milliseconds: 1500),
+        content: Text(
+          isEn ? 'Coming soon' : 'Yakında gelecek',
+          style: AppTheme.body,
+        ),
+      ),
+    );
   }
 
   void _tryAutoShowDailyReward() {
@@ -629,10 +642,7 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
             title: isEn ? 'Friends' : 'Arkadaş',
             icon: Icons.group_rounded,
             compact: true,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const FriendsScreen()),
-            ),
+            onTap: () => _showComingSoon(isEn),
           ),
         ),
       ],
@@ -856,7 +866,7 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
               child: MainMenuActionButton(
                 metrics: m,
                 title: isEn ? 'Quests' : 'Görevler',
-                subtitle: isEn ? 'Weekly Quests' : 'Haftalık Görevler',
+                subtitle: isEn ? 'Tiered Quests' : 'Kademeli Görevler',
                 icon: Icons.assignment_turned_in_rounded,
                 onTap: () => showDialog(
                   context: context,
@@ -902,10 +912,7 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen>
           title: isEn ? 'Multiplayer' : 'Çok Oyunculu',
           subtitle: isEn ? 'Online Arena' : 'Çevrimiçi Arena',
           icon: Icons.public_rounded,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const MatchmakingScreen()),
-          ),
+          onTap: () => _showComingSoon(isEn),
         ),
       ],
     );

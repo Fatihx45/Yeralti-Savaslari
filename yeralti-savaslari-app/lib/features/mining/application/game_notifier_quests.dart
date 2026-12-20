@@ -1,4 +1,4 @@
-// Haftalık görev işlemleri. GameNotifier ile aynı kütüphanedir (part), davranış aynıdır.
+// Kademeli görev işlemleri. GameNotifier ile aynı kütüphanedir (part), davranış aynıdır.
 // ignore_for_file: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
 
 part of 'game_notifier.dart';
@@ -24,19 +24,19 @@ extension GameNotifierQuests on GameNotifier {
       quests: updatedQuests,
       lastMessage: 'Görev Tamamlandı! +${quest.rewardGold} Altın +${quest.rewardGems} Elmas',
     );
+    _advanceQuestTierIfDone();
     _saveState();
   }
 
-  void _checkAndResetWeeklyQuests() {
-    final int now = DateTime.now().millisecondsSinceEpoch;
-    const int sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-    if (state.lastQuestResetTimestamp == 0 || (now - state.lastQuestResetTimestamp) >= sevenDaysMs) {
-      state = state.copyWith(
-        quests: defaultWeeklyQuests(),
-        lastQuestResetTimestamp: now,
-      );
-      _saveState();
-    }
+  /// Mevcut kademenin tüm görevlerinin ödülü alındıysa bir sonraki kademeyi
+  /// açar. Efsanevi kademe bitince Kolay'dan, daha zor bir turla yeniden başlar.
+  void _advanceQuestTierIfDone() {
+    if (state.quests.isEmpty || !state.quests.every((q) => q.isClaimed)) return;
+    final next = nextQuestTier(state.quests.first.difficulty, state.questRound);
+    state = state.copyWith(
+      quests: questsForTier(next.tier, next.round),
+      questRound: next.round,
+    );
   }
 
   void _trackQuestProgress({
@@ -53,8 +53,6 @@ extension GameNotifierQuests on GameNotifier {
     int depth = 0,
     int prestige = 0,
   }) {
-    _checkAndResetWeeklyQuests();
-
     final updatedQuests = state.quests.map((q) {
       if (q.isClaimed) return q;
 

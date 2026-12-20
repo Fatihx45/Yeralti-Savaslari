@@ -1,3 +1,4 @@
+import '../mining/application/game_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,8 +23,13 @@ class TutorialNotifier extends StateNotifier<TutorialStep> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     final bool done = prefs.getBool(_kCompletedKey) ?? false;
-    state = done ? TutorialStep.completed : TutorialStep.digFirstBlock;
+    final savedStep = (prefs.getInt('interactive_tutorial_step') ?? 0).clamp(
+      0,
+      TutorialStep.completed.index - 1,
+    );
+    state = done ? TutorialStep.completed : TutorialStep.values[savedStep];
     if (!done) {
       AnalyticsService.instance.logTutorialStep(1, 'dig_first_block');
     }
@@ -37,7 +43,49 @@ class TutorialNotifier extends StateNotifier<TutorialStep> {
     } else {
       final next = TutorialStep.values[nextIndex];
       state = next;
-      AnalyticsService.instance.logTutorialStep(nextIndex + 1, next.name);
+      AnalyticsService.instance.logTutorialStep(
+        nextIndex + 1,
+        TutorialStep.values[nextIndex].name,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('interactive_tutorial_step', nextIndex);
+    }
+  }
+
+  void observeGame(GameState? previous, GameState next) {
+    if (previous == null || state == TutorialStep.completed) return;
+    final sameStage = previous.grid.stage == next.grid.stage;
+    final dug =
+        sameStage &&
+        next.grid.tilesClearedInStage > previous.grid.tilesClearedInStage;
+    final defeated =
+        sameStage &&
+        previous.grid.enemies.where((enemy) => enemy.isAlive).length >
+            next.grid.enemies.where((enemy) => enemy.isAlive).length;
+    final upgraded =
+        next.player.weaponLevels.entries.any(
+          (entry) =>
+              entry.value > (previous.player.weaponLevels[entry.key] ?? 1),
+        ) ||
+        next.player.toolLevels.entries.any(
+          (entry) => entry.value > (previous.player.toolLevels[entry.key] ?? 1),
+        ) ||
+        next.player.upgrades.entries.any(
+          (entry) =>
+              entry.value.level >
+              (previous.player.upgrades[entry.key]?.level ?? entry.value.level),
+        );
+    switch (state) {
+      case TutorialStep.digFirstBlock:
+        if (dug) advance();
+      case TutorialStep.collectGold:
+        if (dug && next.player.gold > previous.player.gold) advance();
+      case TutorialStep.defeatFirstEnemy:
+        if (defeated) advance();
+      case TutorialStep.buyFirstUpgrade:
+        if (upgraded) complete();
+      case TutorialStep.completed:
+        break;
     }
   }
 
@@ -52,7 +100,9 @@ class TutorialNotifier extends StateNotifier<TutorialStep> {
 final tutorialProvider = StateNotifierProvider<TutorialNotifier, TutorialStep>((
   ref,
 ) {
-  return TutorialNotifier();
+  final notifier = TutorialNotifier();
+  ref.listen<GameState>(gameNotifierProvider, notifier.observeGame);
+  return notifier;
 });
 
 /// Oynarken öğreten, tahtayı kapatmayan ince üst eğitim şeridi.

@@ -4,6 +4,7 @@ import 'package:derin_kazi/features/mining/application/game_notifier.dart';
 import 'package:derin_kazi/features/mining/domain/models/upgrade_model.dart';
 import 'package:derin_kazi/features/mining/domain/models/tile_model.dart';
 import 'package:derin_kazi/features/mining/domain/models/grid_model.dart';
+import 'package:derin_kazi/features/quests/domain/default_quests.dart';
 import 'package:derin_kazi/features/quests/domain/models/daily_quest_model.dart';
 import 'package:derin_kazi/core/audio/audio_service.dart';
 
@@ -12,6 +13,34 @@ void main() {
   AudioService.isTestMode = true;
 
   group('Derin Kazı Oyun Mantığı Testleri', () {
+    for (final type in [TileType.soil, TileType.rock]) {
+      test('${type.name} başlangıçtaki kazı vuruş sayısı', () {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        final notifier = container.read(gameNotifierProvider.notifier);
+        final initial = container.read(gameNotifierProvider);
+        final grid = initial.grid;
+        final target = [
+          for (var row = 0; row < grid.rows; row++)
+            for (var col = 1; col < grid.columns; col++)
+              if (grid.tiles[row][col].type == type) Position(row, col),
+        ].first;
+        notifier.state = initial.copyWith(
+          grid: grid.copyWith(
+            enemies: [],
+            playerPosition: Position(target.row, target.col - 1),
+            playerFacing: PlayerDirection.right,
+          ),
+        );
+        final expectedHits = type == TileType.soil ? 1 : 4;
+        for (var hit = 1; hit <= expectedHits; hit++) {
+          notifier.digTargetTile();
+          final tile = container.read(gameNotifierProvider)
+              .grid.tiles[target.row][target.col];
+          expect(tile.isCleared, hit == expectedHits);
+        }
+      });
+    }
     test('Başlangıç durumu ve değerleri doğrulanmalı', () {
       final container = ProviderContainer();
       final state = container.read(gameNotifierProvider);
@@ -358,16 +387,69 @@ void main() {
       container.dispose();
     });
 
-    test('12 Adet Haftalık Kademeli Görev listesi başlatılmalı', () {
+    test('Görevler yalnızca Kolay kademeyle (3 görev) başlamalı', () {
       final container = ProviderContainer();
       final state = container.read(gameNotifierProvider);
 
-      expect(state.quests.length >= 10, true);
-      expect(state.quests.any((q) => q.difficulty == QuestDifficulty.easy), true);
-      expect(state.quests.any((q) => q.difficulty == QuestDifficulty.medium), true);
-      expect(state.quests.any((q) => q.difficulty == QuestDifficulty.hard), true);
-      expect(state.quests.any((q) => q.difficulty == QuestDifficulty.legendary), true);
+      expect(state.quests.length, 3);
+      expect(state.quests.every((q) => q.difficulty == QuestDifficulty.easy), true);
+      expect(state.questRound, 1);
       container.dispose();
+    });
+
+    test('Kademenin tüm ödülleri alınınca bir sonraki kademe açılmalı', () {
+      final container = ProviderContainer();
+      final notifier = container.read(gameNotifierProvider.notifier);
+
+      // Kolay → Orta → Zor → Efsanevi sırasını izle.
+      for (final next in [
+        QuestDifficulty.medium,
+        QuestDifficulty.hard,
+        QuestDifficulty.legendary,
+      ]) {
+        notifier.state = notifier.state.copyWith(
+          quests: notifier.state.quests.map((q) => q.copyWith(current: q.target)).toList(),
+        );
+        for (final q in List.of(notifier.state.quests)) {
+          notifier.claimQuestReward(q.id);
+        }
+        final s = container.read(gameNotifierProvider);
+        expect(s.quests.every((q) => q.difficulty == next), true);
+        expect(s.quests.every((q) => !q.isClaimed && q.current == 0), true);
+        expect(s.questRound, 1);
+      }
+      container.dispose();
+    });
+
+    test('Efsanevi bitince Kolay\'dan, daha zor bir turla yeniden başlamalı', () {
+      final easy1 = questsForTier(QuestDifficulty.easy, 1);
+      final easy2 = questsForTier(QuestDifficulty.easy, 2);
+      final next = nextQuestTier(QuestDifficulty.legendary, 1);
+
+      expect(next.tier, QuestDifficulty.easy);
+      expect(next.round, 2);
+      expect(easy2.length, easy1.length);
+      expect(easy2.first.id, isNot(easy1.first.id));
+      expect(easy2.first.target > easy1.first.target, true);
+      expect(easy2.first.rewardGold > easy1.first.rewardGold, true);
+      // Açıklamadaki sayı yeni hedefle eşleşmeli.
+      expect(easy2.first.description.contains('${easy2.first.target}'), true);
+    });
+
+    test('Eski kayıt (12 görev) tek kademeye indirilmeli', () {
+      final legacy = [
+        for (final tier in kQuestTiers) ...questsForTier(tier, 1),
+      ].map((q) => q.difficulty == QuestDifficulty.easy ? q.copyWith(isClaimed: true) : q).toList();
+
+      final r = normalizeQuests(legacy, 1);
+      expect(r.quests.length, 3);
+      expect(r.quests.every((q) => q.difficulty == QuestDifficulty.medium), true);
+      expect(r.round, 1);
+
+      final allDone = legacy.map((q) => q.copyWith(isClaimed: true)).toList();
+      final r2 = normalizeQuests(allDone, 1);
+      expect(r2.round, 2);
+      expect(r2.quests.every((q) => q.difficulty == QuestDifficulty.easy), true);
     });
 
     test('sendReaction aktif emojiyi güncellemeli', () {

@@ -80,9 +80,9 @@ class NotificationService {
       dayOffset: 4,
       hour: 19,
       minute: 0,
-      titleTr: 'Haftalık Görevlerini Kontrol Et',
+      titleTr: 'Görevlerini Kontrol Et',
       bodyTr: 'Tamamlanmaya yakın görevlerin var. Ödüllerini toplamayı unutma!',
-      titleEn: 'Check Your Weekly Quests',
+      titleEn: 'Check Your Quests',
       bodyEn: 'You have quests close to completion. Don\'t forget your rewards!',
     ),
     _SmartReminderTemplate(

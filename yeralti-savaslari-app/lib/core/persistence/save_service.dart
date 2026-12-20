@@ -27,13 +27,13 @@ class SaveService {
   }
 
   static const String _questsKey = 'derin_kazi_quests_save_v1';
-  static const String _questResetKey = 'derin_kazi_quest_reset_v1';
+  static const String _questRoundKey = 'derin_kazi_quest_round_v1';
 
-  static Future<void> saveQuests(List<dynamic> questsJson, int lastResetTimestamp) async {
+  static Future<void> saveQuests(List<dynamic> questsJson, int round) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_questsKey, jsonEncode(questsJson));
-      await prefs.setInt(_questResetKey, lastResetTimestamp);
+      await prefs.setInt(_questRoundKey, round);
     } catch (e) { logError('save_service', e); }
   }
 
@@ -41,11 +41,11 @@ class SaveService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final questsStr = prefs.getString(_questsKey);
-      final lastReset = prefs.getInt(_questResetKey);
+      final round = prefs.getInt(_questRoundKey);
       if (questsStr != null) {
         return {
           'quests': jsonDecode(questsStr) as List<dynamic>,
-          'lastReset': lastReset ?? DateTime.now().millisecondsSinceEpoch,
+          'round': round ?? 1,
         };
       }
     } catch (e) { logError('save_service', e); }
@@ -57,7 +57,8 @@ class SaveService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_playerKey);
       await prefs.remove(_questsKey);
-      await prefs.remove(_questResetKey);
+      await prefs.remove(_questRoundKey);
+      await prefs.remove('derin_kazi_quest_reset_v1'); // eski sürümden kalan anahtar
     } catch (e) { logError('save_service', e); }
   }
 }

@@ -10,6 +10,7 @@ import 'package:derin_kazi/features/multiplayer/domain/models/remote_player_mode
 class GridGenerator {
   static const int defaultRows = 13;
   static const int defaultCols = 23;
+  static int? testSeedOverride;
 
   static GridModel generateStage({
     int stage = 1,
@@ -20,7 +21,8 @@ class GridGenerator {
     bool? isBossStage,
   }) {
     final StageConfig config = StageConfigService.getConfig(stage);
-    final Random random = seed != null ? Random(seed) : Random(stage);
+    final int? effectiveSeed = seed ?? testSeedOverride;
+    final Random random = effectiveSeed != null ? Random(effectiveSeed) : Random(stage);
     final List<List<TileModel>> tiles = [];
 
     // Harita Boyutları (500 Bölüm Seviye Tasarımına Göre)
@@ -39,6 +41,11 @@ class GridGenerator {
     } else if (playerCount >= 4) {
       hpMultiplier *= 1.15;
     }
+
+    // Toprak, başlangıçtaki aletsiz kazı hasarıyla tek darbede kırılır.
+    // Kaya dayanıklılığı bölüm ilerledikçe sınırlı artar; aletler hâlâ avantaj sağlar.
+    const int soilHp = 2;
+    final int rockHp = 8 + ((config.stage - 1) ~/ 125) * 2;
 
     final int playerRow = rows ~/ 2;
     final int playerCol = cols ~/ 2;
@@ -108,7 +115,7 @@ class GridGenerator {
           } else if (roll < (config.solidGoldProbability + config.mineProbability)) {
             // Gizli Bomba (Dışarıdan Toprak Görünür - Patlayıcı)
             totalMineableTiles++;
-            final int baseHp = ((6 + (stage * 0.15)) * hpMultiplier).round();
+            final int baseHp = soilHp;
             rowTiles.add(TileModel(
               id: tileId,
               type: TileType.hiddenMine,
@@ -122,8 +129,8 @@ class GridGenerator {
             rowTiles.add(TileModel(
               id: tileId,
               type: TileType.chest,
-              maxHp: ((10 + (stage * 0.2)) * hpMultiplier).round(),
-              currentHp: ((10 + (stage * 0.2)) * hpMultiplier).round(),
+              maxHp: rockHp,
+              currentHp: rockHp,
               rewardGold: ((120 + stage * 10) * rewardMultiplier).round(),
               rewardGems: 2 + (random.nextBool() ? 1 : 0),
               rewardFossil: random.nextDouble() < 0.4 ? 1 : 0,
@@ -135,8 +142,8 @@ class GridGenerator {
             rowTiles.add(TileModel(
               id: tileId,
               type: TileType.tnt,
-              maxHp: 6,
-              currentHp: 6,
+              maxHp: soilHp,
+              currentHp: soilHp,
               rewardGold: (25 * rewardMultiplier).round(),
               rewardDynamite: 1,
             ));
@@ -146,8 +153,8 @@ class GridGenerator {
             rowTiles.add(TileModel(
               id: tileId,
               type: TileType.emeraldOre,
-              maxHp: ((10 + (stage * 0.2)) * hpMultiplier).round(),
-              currentHp: ((10 + (stage * 0.2)) * hpMultiplier).round(),
+              maxHp: rockHp,
+              currentHp: rockHp,
               rewardGold: ((50 + stage * 5) * rewardMultiplier).round(),
               rewardGems: 1,
               rewardEmerald: 1,
@@ -159,8 +166,8 @@ class GridGenerator {
             rowTiles.add(TileModel(
               id: tileId,
               type: TileType.potion,
-              maxHp: 4,
-              currentHp: 4,
+              maxHp: soilHp,
+              currentHp: soilHp,
               rewardEnergy: stage >= 350 ? 25 : 35, // Buzul Çekirdeğinde kısık enerji
               rewardHp: 5,
             ));
@@ -170,8 +177,8 @@ class GridGenerator {
             rowTiles.add(TileModel(
               id: tileId,
               type: TileType.specialItem,
-              maxHp: 6,
-              currentHp: 6,
+              maxHp: soilHp,
+              currentHp: soilHp,
               rewardGems: 2,
               rewardGold: (40 * rewardMultiplier).round(),
               rewardTool: ToolType.values[random.nextInt(ToolType.values.length)],
@@ -179,7 +186,7 @@ class GridGenerator {
           } else if (roll < 0.85) {
             // Kaya Bloğu (Bakır ve Demir Madenleri)
             totalMineableTiles++;
-            final int baseHp = ((12 + (stage * 0.25)) * hpMultiplier).round();
+            final int baseHp = rockHp;
             final bool getsIron = random.nextDouble() < 0.40;
             final bool getsTool = random.nextDouble() < 0.15;
 
@@ -197,7 +204,7 @@ class GridGenerator {
           } else {
             // Kazılabilir Toprak (Küçük Altın, Fosil, Can & Enerji)
             totalMineableTiles++;
-            final int baseHp = ((5 + (stage * 0.15)) * hpMultiplier).round();
+            final int baseHp = soilHp;
             final bool getsFossil = random.nextDouble() < 0.10;
             final double lootRoll = random.nextDouble();
 

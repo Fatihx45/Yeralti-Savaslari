@@ -1,6 +1,8 @@
 import 'models/daily_quest_model.dart';
 
-List<DailyQuestModel> defaultWeeklyQuests() => [
+/// Kademe başına 3 görev. Oyuncu bir kademenin tüm görevlerini tamamlayıp
+/// ödüllerini alınca bir sonraki kademe açılır.
+final List<DailyQuestModel> _questTemplates = [
   const DailyQuestModel(
     id: 'q_dig_30',
     title: 'Acemi Madenci',
@@ -122,3 +124,79 @@ List<DailyQuestModel> defaultWeeklyQuests() => [
     actionType: QuestActionType.prestige,
   ),
 ];
+
+/// Kademe sırası: Kolay → Orta → Zor → Efsanevi.
+const List<QuestDifficulty> kQuestTiers = [
+  QuestDifficulty.easy,
+  QuestDifficulty.medium,
+  QuestDifficulty.hard,
+  QuestDifficulty.legendary,
+];
+
+/// Efsanevi kademe bitince döngü Kolay'dan yeniden başlar; her turda hedefler
+/// ve ödüller bu oranda büyür (tur 2: x1.5, tur 3: x2, ...).
+const double kQuestRoundGrowth = 0.5;
+
+/// Verilen kademenin görevleri. [round] 1'den büyükse hedef ve ödüller büyür.
+List<DailyQuestModel> questsForTier(QuestDifficulty tier, int round) {
+  final int r = round < 1 ? 1 : round;
+  final double scale = 1 + kQuestRoundGrowth * (r - 1);
+  return _questTemplates.where((q) => q.difficulty == tier).map((q) {
+    if (r == 1) return q;
+    final int target = (q.target * scale).ceil();
+    return DailyQuestModel(
+      id: '${q.id}_r$r',
+      title: q.title,
+      description: _describeWithTarget(q.description, q.target, target),
+      target: target,
+      rewardGold: (q.rewardGold * scale).round(),
+      rewardGems: (q.rewardGems * scale).round(),
+      difficulty: q.difficulty,
+      actionType: q.actionType,
+    );
+  }).toList();
+}
+
+String _describeWithTarget(String text, int oldTarget, int newTarget) {
+  final pattern = RegExp('\\b$oldTarget\\b');
+  if (pattern.hasMatch(text)) {
+    return text.replaceFirst(pattern, '$newTarget');
+  }
+  return '$text ($newTarget)';
+}
+
+/// Oyunun ilk görev listesi: tur 1, Kolay kademe.
+List<DailyQuestModel> initialQuests() =>
+    questsForTier(QuestDifficulty.easy, 1);
+
+/// [tier] kademesinden sonra gelen kademe ve tur numarası.
+({QuestDifficulty tier, int round}) nextQuestTier(
+  QuestDifficulty tier,
+  int round,
+) {
+  final int i = kQuestTiers.indexOf(tier);
+  if (i < 0 || i == kQuestTiers.length - 1) {
+    return (tier: kQuestTiers.first, round: round + 1);
+  }
+  return (tier: kQuestTiers[i + 1], round: round);
+}
+
+/// Eski kayıtlar tüm kademeleri aynı anda tutuyordu. Yüklenen listeyi tek
+/// kademeye indirir: ödülü alınmamış görevi olan en düşük kademe kalır.
+/// Hepsinin ödülü alınmışsa bir sonraki kademe başlar.
+({List<DailyQuestModel> quests, int round}) normalizeQuests(
+  List<DailyQuestModel> loaded,
+  int round,
+) {
+  if (loaded.isEmpty) return (quests: initialQuests(), round: 1);
+  final tiers = loaded.map((q) => q.difficulty).toSet();
+  if (tiers.length == 1) return (quests: loaded, round: round);
+  for (final tier in kQuestTiers) {
+    final inTier = loaded.where((q) => q.difficulty == tier).toList();
+    if (inTier.isNotEmpty && inTier.any((q) => !q.isClaimed)) {
+      return (quests: inTier, round: round);
+    }
+  }
+  final next = nextQuestTier(kQuestTiers.last, round);
+  return (quests: questsForTier(next.tier, next.round), round: next.round);
+}

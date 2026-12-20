@@ -1,3 +1,4 @@
+import '../../../onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -23,7 +24,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return CaveScaffold(
       title: AppStrings.tr('game_settings', lang: lang).toUpperCase(),
-      subtitle: lang == 'en' ? 'Sound, notifications, language' : 'Ses, bildirim ve dil',
+      subtitle: lang == 'en'
+          ? 'Sound, notifications, language'
+          : 'Ses, bildirim ve dil',
       icon: Icons.settings_rounded,
       accent: AppColors.steelLight,
       body: Center(
@@ -74,7 +77,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title: AppStrings.tr('vibration', lang: lang),
                 subtitle: AppStrings.tr('vibration_sub', lang: lang),
                 value: player.vibrationEnabled,
-                onChanged: (val) => notifier.updateSettings(vibrationEnabled: val),
+                onChanged: (val) =>
+                    notifier.updateSettings(vibrationEnabled: val),
               ),
               const SizedBox(height: 8),
 
@@ -83,7 +87,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _buildSwitchTile(
                 title: AppStrings.tr('reminder_notif', lang: lang),
                 subtitle: AppStrings.tr('reminder_notif_sub', lang: lang),
-                value: player.notificationsEnergyFull ||
+                value:
+                    player.notificationsEnergyFull ||
                     player.notificationsDailyQuest ||
                     player.notificationsInvites,
                 onChanged: (val) => notifier.updateSettings(
@@ -105,10 +110,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const SizedBox(height: 8),
 
+              GlowButton(
+                minHeight: 44,
+                icon: Icons.help_outline_rounded,
+                label: lang == 'en' ? 'How to play' : 'Nasıl oynanır?',
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        OnboardingScreen(replay: true, languageCode: lang),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               // 4. Hakkında
               _buildSectionHeader(AppStrings.tr('about', lang: lang)),
-              _buildInfoTile(AppStrings.tr('game_version', lang: lang), 'v1.1.0 (20)'),
-              _buildInfoTile(AppStrings.tr('developer', lang: lang), 'Ölmez Tech'),
+              _buildInfoTile(
+                AppStrings.tr('game_version', lang: lang),
+                'v1.1.0 (20)',
+              ),
+              _buildInfoTile(
+                AppStrings.tr('developer', lang: lang),
+                'Ölmez Tech',
+              ),
             ],
           ),
         ),
@@ -118,12 +142,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppTheme.spaceSM, top: AppTheme.spaceXS),
+      padding: const EdgeInsets.only(
+        bottom: AppTheme.spaceSM,
+        top: AppTheme.spaceXS,
+      ),
       child: SectionLabel(title, accent: AppColors.goldText),
     );
   }
 
-  Widget _tile({required Widget child, Color accent = AppColors.outlineStrong}) {
+  Widget _tile({
+    required Widget child,
+    Color accent = AppColors.outlineStrong,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppTheme.spaceSM),
       child: GlassPanel(
@@ -134,7 +164,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildSwitchTile({required String title, required String subtitle, required bool value, required ValueChanged<bool> onChanged}) {
+  Widget _buildSwitchTile({
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
     return _tile(
       accent: value ? AppColors.lavaOrange : AppColors.outlineStrong,
       child: Row(
@@ -143,8 +178,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTheme.body.copyWith(fontWeight: FontWeight.w700)),
-                Text(subtitle, style: AppTheme.label.copyWith(color: AppColors.secondaryText)),
+                Text(
+                  title,
+                  style: AppTheme.body.copyWith(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  subtitle,
+                  style: AppTheme.label.copyWith(
+                    color: AppColors.secondaryText,
+                  ),
+                ),
               ],
             ),
           ),
@@ -160,14 +203,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildSliderTile({required String title, required double value, required ValueChanged<double> onChanged}) {
+  Widget _buildSliderTile({
+    required String title,
+    required double value,
+    required ValueChanged<double> onChanged,
+  }) {
     return _tile(
       accent: AppColors.goldText,
       child: Row(
         children: [
           SizedBox(
             width: 110,
-            child: Text(title, style: AppTheme.body.copyWith(fontWeight: FontWeight.w700)),
+            child: Text(
+              title,
+              style: AppTheme.body.copyWith(fontWeight: FontWeight.w700),
+            ),
           ),
           Expanded(
             child: SliderTheme(
@@ -178,7 +228,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 thumbColor: Colors.white,
                 overlayColor: AppColors.goldText.withValues(alpha: 0.2),
               ),
-              child: Slider(value: value, min: 0.0, max: 1.0, onChanged: onChanged),
+              child: Slider(
+                value: value,
+                min: 0.0,
+                max: 1.0,
+                onChanged: onChanged,
+              ),
             ),
           ),
           SizedBox(
@@ -186,7 +241,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Text(
               '%${(value * 100).round()}',
               textAlign: TextAlign.end,
-              style: AppTheme.label.copyWith(color: AppColors.goldText, fontWeight: FontWeight.w700),
+              style: AppTheme.label.copyWith(
+                color: AppColors.goldText,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -194,11 +252,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildSegmentedTile({required String title, required String currentValue, required List<String> options, required List<String> labels, required ValueChanged<String> onSelected}) {
+  Widget _buildSegmentedTile({
+    required String title,
+    required String currentValue,
+    required List<String> options,
+    required List<String> labels,
+    required ValueChanged<String> onSelected,
+  }) {
     return _tile(
       child: Row(
         children: [
-          Expanded(child: Text(title, style: AppTheme.body.copyWith(fontWeight: FontWeight.w700))),
+          Expanded(
+            child: Text(
+              title,
+              style: AppTheme.body.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
           ...List.generate(options.length, (idx) {
             final opt = options[idx];
             final isSel = currentValue == opt;
@@ -208,7 +277,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onTap: () => onSelected(opt),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 160),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
                     color: isSel
@@ -222,7 +294,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   child: Text(
                     labels[idx],
                     style: AppTheme.label.copyWith(
-                      color: isSel ? AppColors.goldText : AppColors.secondaryText,
+                      color: isSel
+                          ? AppColors.goldText
+                          : AppColors.secondaryText,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -240,7 +314,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(title, style: AppTheme.label.copyWith(color: AppColors.secondaryText)),
+          Text(
+            title,
+            style: AppTheme.label.copyWith(color: AppColors.secondaryText),
+          ),
           Flexible(
             child: Text(
               value,

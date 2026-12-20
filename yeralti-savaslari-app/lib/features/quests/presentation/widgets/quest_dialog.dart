@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 
 import '../../../mining/application/game_notifier.dart';
 import '../../../mining/presentation/screens/mining_screen.dart';
+import '../../domain/default_quests.dart';
 import '../../domain/models/daily_quest_model.dart';
 import '../../../multiplayer/presentation/screens/matchmaking_screen.dart';
 
@@ -52,28 +53,6 @@ class QuestDialog extends ConsumerStatefulWidget {
 
 class _QuestDialogState extends ConsumerState<QuestDialog> {
   bool get en => ref.watch(gameNotifierProvider).player.languageCode == 'en';
-
-  QuestDifficulty? _selectedDifficulty; // null = Tümü
-
-  String _formatRemainingTime(int lastResetTimestamp) {
-    if (lastResetTimestamp <= 0) return tx(en, '7 gün', '7 days');
-    const int sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-    final int nextReset = lastResetTimestamp + sevenDaysMs;
-    final int diffMs = nextReset - DateTime.now().millisecondsSinceEpoch;
-
-    if (diffMs <= 0) return tx(en, 'Yenileniyor...', 'Refreshing...');
-
-    final duration = Duration(milliseconds: diffMs);
-    final days = duration.inDays;
-    final hours = duration.inHours % 24;
-    final minutes = duration.inMinutes % 60;
-
-    if (days > 0) {
-      return tx(en, '$days gün $hours saat', '${days}d ${hours}h');
-    } else {
-      return tx(en, '$hours saat $minutes dakika', '${hours}h ${minutes}m');
-    }
-  }
 
   Color _getDifficultyColor(QuestDifficulty difficulty) {
     switch (difficulty) {
@@ -124,15 +103,12 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
   Widget build(BuildContext context) {
     final gameState = ref.watch(gameNotifierProvider);
     final allQuests = gameState.quests;
-    final filteredQuests = _selectedDifficulty == null
-        ? allQuests
-        : allQuests.where((q) => q.difficulty == _selectedDifficulty).toList();
+    final currentTier = allQuests.isEmpty
+        ? QuestDifficulty.easy
+        : allQuests.first.difficulty;
 
-    final completedCount = allQuests.where((q) => q.isCompleted).length;
+    final completedCount = allQuests.where((q) => q.isClaimed).length;
     final totalCount = allQuests.length;
-    final String remainingTimeStr = _formatRemainingTime(
-      gameState.lastQuestResetTimestamp,
-    );
 
     final double overall = totalCount == 0 ? 0 : completedCount / totalCount;
 
@@ -167,7 +143,7 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        tx(en, 'Haftalık görevler', 'Weekly quests'),
+                        tx(en, 'Görevler', 'Quests'),
                         style: AppTheme.screenTitle.copyWith(
                           fontSize: metrics.heading,
                         ),
@@ -180,26 +156,15 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                       style: AppTheme.label,
                     ),
                     const SizedBox(width: 12),
-                    const Icon(
-                      Icons.timer_outlined,
-                      color: AppColors.cyanText,
-                      size: 14,
-                    ),
-                    const SizedBox(width: 3),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 165),
-                      child: Text(
-                        tx(
-                          en,
-                          'Kalan: $remainingTimeStr',
-                          'Left: $remainingTimeStr',
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTheme.label.copyWith(
-                          color: AppColors.cyanText,
-                        ),
-                      ),
+                    Text(
+                      gameState.questRound > 1
+                          ? tx(
+                              en,
+                              'Tur ${gameState.questRound}',
+                              'Round ${gameState.questRound}',
+                            )
+                          : '',
+                      style: AppTheme.label.copyWith(color: AppColors.cyanText),
                     ),
                     const SizedBox(width: 10),
                     const Icon(
@@ -221,40 +186,13 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                 color: AppColors.goldText,
                 backgroundColor: AppColors.background,
               ),
-              // 3. Zorluk filtreleri
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 3,
-                ),
+              // 3. Kademe ilerlemesi: Kolay → Orta → Zor → Efsanevi
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 child: Row(
                   children: [
-                    _buildFilterChip(
-                      '${tx(en, 'TÜMÜ', 'ALL')} (${allQuests.length})',
-                      null,
-                      AppColors.goldText,
-                    ),
-                    _buildFilterChip(
-                      tx(en, 'Kolay', 'Easy'),
-                      QuestDifficulty.easy,
-                      AppColors.neonGreen,
-                    ),
-                    _buildFilterChip(
-                      tx(en, 'Orta', 'Medium'),
-                      QuestDifficulty.medium,
-                      AppColors.goldText,
-                    ),
-                    _buildFilterChip(
-                      tx(en, 'Zor', 'Hard'),
-                      QuestDifficulty.hard,
-                      AppColors.badgeRed,
-                    ),
-                    _buildFilterChip(
-                      tx(en, 'Efsanevi', 'Legendary'),
-                      QuestDifficulty.legendary,
-                      AppColors.rarePurple,
-                    ),
+                    for (final tier in kQuestTiers)
+                      _buildTierChip(tier, currentTier),
                   ],
                 ),
               ),
@@ -263,9 +201,9 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
               Expanded(
                 child: ListView.builder(
                   padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
-                  itemCount: filteredQuests.length,
+                  itemCount: allQuests.length,
                   itemBuilder: (context, index) =>
-                      _buildQuestCard(context, filteredQuests[index]),
+                      _buildQuestCard(context, allQuests[index]),
                 ),
               ),
             ],
@@ -426,37 +364,53 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
     );
   }
 
-  Widget _buildFilterChip(
-    String label,
-    QuestDifficulty? difficulty,
-    Color color,
-  ) {
-    final bool isSelected = _selectedDifficulty == difficulty;
+  Widget _buildTierChip(QuestDifficulty tier, QuestDifficulty current) {
+    final int order = kQuestTiers.indexOf(tier);
+    final int currentOrder = kQuestTiers.indexOf(current);
+    final bool isCurrent = tier == current;
+    final bool isDone = order < currentOrder;
+    final Color color = _getDifficultyColor(tier);
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedDifficulty = difficulty),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: isSelected
-                ? color.withValues(alpha: 0.22)
-                : AppColors.panelBox,
-            border: Border.all(
-              color: isSelected ? color : AppColors.outline,
-              width: isSelected ? 1.4 : 1,
-            ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          color: isCurrent ? color.withValues(alpha: 0.22) : AppColors.panelBox,
+          border: Border.all(
+            color: isCurrent ? color : AppColors.outline,
+            width: isCurrent ? 1.4 : 1,
           ),
-          child: Text(
-            label,
-            style: AppTheme.label.copyWith(
-              color: isSelected ? color : AppColors.secondaryText,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (isDone) ...[
+              const Icon(
+                Icons.check_circle_rounded,
+                size: 13,
+                color: AppColors.neonGreen,
+              ),
+              const SizedBox(width: 4),
+            ] else if (!isCurrent) ...[
+              const Icon(
+                Icons.lock_rounded,
+                size: 12,
+                color: AppColors.disabledText,
+              ),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              _getDifficultyLabel(tier),
+              style: AppTheme.label.copyWith(
+                color: isCurrent
+                    ? color
+                    : (isDone ? AppColors.secondaryText : AppColors.disabledText),
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

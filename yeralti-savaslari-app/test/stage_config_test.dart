@@ -1,9 +1,39 @@
 ﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:derin_kazi/features/mining/domain/models/stage_config_model.dart';
 import 'package:derin_kazi/features/mining/domain/services/grid_generator.dart';
+import 'package:derin_kazi/features/mining/domain/models/tile_model.dart';
+import 'package:derin_kazi/features/mining/domain/models/player_state_model.dart';
 
 void main() {
   group('500 Bölüm Seviye Tasarımı ve Biyom Testleri', () {
+    test('Toprak tek vuruşta, gri bloklar birkaç vuruşta kırılır', () {
+      final damage = PlayerStateModel.initial().tileDamageBonus;
+      const brown = {
+        TileType.soil, TileType.hiddenMine, TileType.tnt,
+        TileType.potion, TileType.specialItem,
+      };
+      const gray = {
+        TileType.rock, TileType.chest, TileType.goldOre, TileType.emeraldOre,
+      };
+      for (final stage in [1, 125, 250, 375, 500]) {
+        for (final count in [1, 4, 10]) {
+          final grid = GridGenerator.generateStage(
+            stage: stage, playerCount: count, seed: 123,
+          );
+          final tiles = grid.tiles.expand((row) => row);
+          expect(tiles.where((tile) => brown.contains(tile.type)), isNotEmpty);
+          expect(tiles.where((tile) => gray.contains(tile.type)), isNotEmpty);
+          for (final tile in tiles) {
+            if (brown.contains(tile.type)) {
+              expect(tile.currentHp, lessThanOrEqualTo(damage));
+            } else if (gray.contains(tile.type)) {
+              expect(tile.currentHp, greaterThan(damage));
+              expect(tile.currentHp, lessThanOrEqualTo(7 * damage));
+            }
+          }
+        }
+      }
+    });
     test('1. Bölüm Kolay Katman (Kızıl Toprak Vadisi, 13x23, 1.00x HP) olmalı', () {
       final config = StageConfigService.getConfig(1);
       expect(config.stage, 1);

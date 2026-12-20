@@ -21,10 +21,20 @@ class AudioService with WidgetsBindingObserver {
   factory AudioService() => _instance;
   AudioService._internal();
   static bool isTestMode = false;
+  static void Function(String soundName, double gain)? onTestSfx;
+  static void Function(String? scene, int? biome)? onTestBgm;
   bool _initialized = false;
   void initialize() {
     _initialized = true;
     _observe();
+  }
+
+  void resetForTest({int seed = 1}) {
+    _random = Random(seed);
+    _variants.clear();
+    _last.clear();
+    _scene = null;
+    _biome = null;
   }
 
   bool soundEnabled = true;
@@ -34,7 +44,7 @@ class AudioService with WidgetsBindingObserver {
   final _clock = Stopwatch()..start();
   final _last = <String, int>{};
   final _variants = <String, int>{};
-  final _random = Random();
+  Random _random = Random();
   AudioPlayer? _music;
   AudioPlayer? _ambient;
   String? _scene;
@@ -116,9 +126,14 @@ class AudioService with WidgetsBindingObserver {
     String? group,
     int gap = 85,
   }) async {
+    if (isTestMode) {
+      if (soundEnabled && sfxVolume > 0 && !_adVisible) {
+        onTestSfx?.call(soundName, gain * sfxVolume);
+      }
+      return;
+    }
     if (!soundEnabled ||
         sfxVolume <= 0 ||
-        isTestMode ||
         !_initialized ||
         !_foreground ||
         _adVisible) {
@@ -219,7 +234,14 @@ class AudioService with WidgetsBindingObserver {
   void playClick() => cue('click', gain: .35, gap: 70);
 
   Future<void> startBgm({String scene = 'mine', int? biome}) async {
-    if (isTestMode || !_initialized || (_scene == scene && _biome == biome)) {
+    if (isTestMode) {
+      if (_scene == scene && _biome == biome) return;
+      _scene = scene;
+      _biome = biome;
+      onTestBgm?.call(scene, biome);
+      return;
+    }
+    if (!_initialized || (_scene == scene && _biome == biome)) {
       return;
     }
     _observe();
@@ -231,6 +253,10 @@ class AudioService with WidgetsBindingObserver {
   Future<void> stopBgm() async {
     _scene = null;
     _biome = null;
+    if (isTestMode) {
+      onTestBgm?.call(null, null);
+      return;
+    }
     await _refreshMusic();
   }
 

@@ -13,7 +13,6 @@ import 'package:derin_kazi/features/ai_team/presentation/screens/team_lobby_scre
 import 'package:derin_kazi/features/quests/presentation/widgets/quest_dialog.dart';
 import 'package:derin_kazi/features/mining/presentation/screens/weapon_shop_screen.dart';
 import 'package:derin_kazi/features/mining/presentation/screens/forge_screen.dart';
-import 'package:derin_kazi/features/friends/presentation/screens/friends_screen.dart';
 import 'package:derin_kazi/features/cosmetics/presentation/screens/cosmetics_screen.dart';
 
 void main() {
@@ -22,7 +21,7 @@ void main() {
     ('Görevler', 'Quests', QuestDialog),
     ('Mağaza', 'Shop', WeaponShopScreen),
     ('Atölye', 'Forge', ForgeScreen),
-    ('Arkadaş', 'Friends', FriendsScreen),
+    // Arkadaş düğmesi şimdilik 'Yakında gelecek' gösteriyor, ekran açılmıyor.
     ('Kostüm', 'Skins', CosmeticsScreen),
   ];
   for (final size in const [
@@ -76,7 +75,7 @@ void main() {
               if (page.$3 == QuestDialog) {
                 expect(
                   find.byType(FilledButton).hitTestable().evaluate().length,
-                  greaterThanOrEqualTo(4),
+                  greaterThanOrEqualTo(3), // bir kademede 3 görev var
                 );
               }
               if (page.$3 == WeaponShopScreen || page.$3 == ForgeScreen) {
@@ -112,24 +111,13 @@ void main() {
               await tester.drag(find.byType(Slider), const Offset(330, 0));
               await tester.pump();
             }
-            if (page.$3 == FriendsScreen ||
-                page.$3 == ForgeScreen ||
-                page.$3 == WeaponShopScreen) {
+            if (page.$3 == ForgeScreen || page.$3 == WeaponShopScreen) {
               final tabs = find.byType(Tab);
               for (int i = 1; i < tabs.evaluate().length; i++) {
                 await tester.tap(tabs.at(i));
                 await tester.pump();
                 await tester.pump(const Duration(milliseconds: 500));
                 await tester.pump(const Duration(milliseconds: 400));
-                if (page.$3 == FriendsScreen && i == 1) {
-                  await tester.showKeyboard(find.byType(TextField));
-                  tester.view.viewInsets = FakeViewPadding(
-                    bottom: size.height * .65,
-                  );
-                  await tester.pump();
-                  tester.view.resetViewInsets();
-                  await tester.pump();
-                }
               }
             }
           } finally {
