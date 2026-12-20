@@ -286,7 +286,7 @@ class _WeaponShopScreenState extends ConsumerState<WeaponShopScreen>
             gear == null ||
             (box.maxWidth >= 380 && GameLayoutMetrics(context).scale <= 1.1);
         return GlassPanel(
-          accent: highlighted ? AppColors.neonGreen : accent,
+          accent: highlighted ? AppColors.neonGreen : AppColors.outlineStrong,
           glow: highlighted,
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
           child: Column(

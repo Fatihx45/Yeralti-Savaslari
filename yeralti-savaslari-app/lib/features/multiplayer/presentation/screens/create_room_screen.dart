@@ -16,7 +16,7 @@ class CreateRoomScreen extends ConsumerStatefulWidget {
 class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
   int _playerCount = 4; // Dokümanda önerilen varsayılan değer: 4
 
-  Widget _buildPlayerCounter() {
+  Widget _buildPlayerCounter(bool isEn) {
     return Center(
       child: Column(
         children: [
@@ -44,7 +44,7 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                   border: Border.all(color: AppColors.goldText, width: 2),
                 ),
                 child: Text(
-                  '$_playerCount oyuncu',
+                  '$_playerCount ${tx(isEn, 'oyuncu', 'players')}',
                   style: const TextStyle(
                     color: AppColors.goldText,
                     fontSize: 18,
@@ -220,7 +220,7 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
                 const SizedBox(height: 24),
 
                 // Oyuncu Sayısı Sayacı & Slider
-                _buildPlayerCounter(),
+                _buildPlayerCounter(isEn),
                 const SizedBox(height: 16),
 
                 // Bilgilendirme Kutusu

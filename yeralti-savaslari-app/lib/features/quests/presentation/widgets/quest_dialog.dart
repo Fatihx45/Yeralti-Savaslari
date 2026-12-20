@@ -351,9 +351,9 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                 const SizedBox(height: 3),
                 LinearProgressIndicator(
                   value: quest.progress.clamp(0.0, 1.0),
-                  minHeight: 4,
+                  minHeight: 5,
                   color: quest.isCompleted ? AppColors.neonGreen : diffColor,
-                  backgroundColor: AppColors.background,
+                  backgroundColor: AppColors.outline,
                 ),
               ],
             ),
@@ -396,8 +396,13 @@ class _QuestDialogState extends ConsumerState<QuestDialog> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 backgroundColor: ready
                     ? AppColors.neonGreen
+                    : AppColors.panelBox,
+                foregroundColor: ready
+                    ? AppColors.onLava
                     : AppColors.lavaOrange,
-                foregroundColor: AppColors.onLava,
+                side: ready
+                    ? null
+                    : const BorderSide(color: AppColors.lavaOrange),
                 textStyle: AppTheme.label.copyWith(fontWeight: FontWeight.bold),
               ),
               onPressed: quest.isClaimed

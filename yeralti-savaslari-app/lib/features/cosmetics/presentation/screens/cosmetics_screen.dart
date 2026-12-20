@@ -247,6 +247,7 @@ class CosmeticsScreen extends ConsumerWidget {
           const SizedBox(height: 3),
           GlowButton(
             minHeight: 38,
+            outlined: true,
             color: isEquipped ? AppColors.neonGreen : AppColors.lavaOrange,
             icon: isEquipped
                 ? Icons.check_circle_rounded

@@ -302,7 +302,7 @@ class _FriendInviteDialogState extends ConsumerState<FriendInviteDialog> {
                   ),
                 ),
                 Text(
-                  'ID: ${_foundFriend!.playerTag} • ${_foundFriend!.trophies} Kupa',
+                  'ID: ${_foundFriend!.playerTag} • ${_foundFriend!.trophies} ${tx(isEn, 'Kupa', 'Trophies')}',
                   style: const TextStyle(
                     color: AppColors.goldText,
                     fontSize: 10,

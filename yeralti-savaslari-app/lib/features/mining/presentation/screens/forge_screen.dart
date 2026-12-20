@@ -559,6 +559,7 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
             builder: (context, box) {
               final button = GlowButton(
                 minHeight: 38,
+                outlined: true,
                 icon: Icons.hardware_rounded,
                 label: label,
                 onPressed: owned && !max && affordable ? upgrade : null,
@@ -654,12 +655,10 @@ class _ForgeScreenState extends ConsumerState<ForgeScreen>
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(width: 3),
-          Icon(
-            isEnough ? Icons.check_circle_rounded : Icons.cancel_rounded,
-            size: 11,
-            color: tone,
-          ),
+          if (isEnough) ...[
+            const SizedBox(width: 3),
+            Icon(Icons.check_circle_rounded, size: 11, color: tone),
+          ],
         ],
       ),
     );

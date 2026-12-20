@@ -55,7 +55,7 @@ class _CaveScaffoldState extends State<CaveScaffold>
       duration: const Duration(seconds: 14),
     )..repeat();
     final rnd = Random(3);
-    for (int i = 0; i < 22; i++) {
+    for (int i = 0; i < 12; i++) {
       _list.add(LavaParticle.random(rnd, const Size(800, 600)));
     }
   }
@@ -337,6 +337,10 @@ class GlowButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final double minHeight;
 
+  /// Liste satırlarındaki tekrar eden eylemler için: dolu yerine çerçeveli.
+  /// Ekranda tek dolu (ana) buton kuralını korur.
+  final bool outlined;
+
   const GlowButton({
     super.key,
     required this.label,
@@ -344,11 +348,16 @@ class GlowButton extends StatelessWidget {
     this.color = AppColors.lavaOrange,
     this.onPressed,
     this.minHeight = 52,
+    this.outlined = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final bool enabled = onPressed != null;
+    final bool filled = enabled && !outlined;
+    final Color content = filled
+        ? AppColors.onLava
+        : (enabled ? color : AppColors.disabledText);
     final radius = BorderRadius.circular(AppTheme.radiusDialog);
     final Color edge = Color.lerp(color, Colors.black, 0.3)!;
     return DecoratedBox(
@@ -362,9 +371,9 @@ class GlowButton extends StatelessWidget {
           child: Ink(
             decoration: BoxDecoration(
               borderRadius: radius,
-              color: enabled ? color : AppColors.panelBox,
+              color: filled ? color : AppColors.panelBox,
               border: Border.all(
-                color: enabled ? edge : AppColors.outline,
+                color: enabled ? (outlined ? color : edge) : AppColors.outline,
                 width: 1,
               ),
             ),
@@ -382,9 +391,7 @@ class GlowButton extends StatelessWidget {
                     Icon(
                       icon,
                       size: minHeight <= 42 ? 16 : 24,
-                      color: enabled
-                          ? AppColors.onLava
-                          : AppColors.disabledText,
+                      color: content,
                     ),
                     const SizedBox(width: AppTheme.spaceSM),
                   ],
@@ -396,9 +403,7 @@ class GlowButton extends StatelessWidget {
                       style: AppTheme.screenTitle.copyWith(
                         fontSize: minHeight <= 42 ? 14 : 18,
                         letterSpacing: 1.0,
-                        color: enabled
-                            ? AppColors.onLava
-                            : AppColors.disabledText,
+                        color: content,
                       ),
                     ),
                   ),
