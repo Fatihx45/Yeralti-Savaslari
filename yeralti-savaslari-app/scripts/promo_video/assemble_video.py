@@ -272,6 +272,14 @@ def assemble(pilot: str, work_dir: Path, out_mp4: Path):
         open_caption = "Atölyede güçlendir, hemen kaz"
         close_caption = f"Yükseltildi • {tiles_broken} blok kırıldı"
 
+    # Yatay 16:9 oyun goruntusunu 1080x1920 dikey tuvale kirpmadan/sundurmeyen
+    # tam genislik (yanlarda 4px pay -> 1072x603) yerlestirme sabitleri
+    MARGIN_X = 4
+    FIT_W = OUT_W - 2 * MARGIN_X   # 1072
+    FIT_H = int(round(FIT_W * 9 / 16))  # 603
+    FIT_Y = (OUT_H - FIT_H) // 2   # 658
+    BG_COLOR = (15, 16, 19)
+
     cum_seg_frames = 0
     for seg_ev in segments:
         seg_id = seg_ev["seg"]
@@ -284,12 +292,6 @@ def assemble(pilot: str, work_dir: Path, out_mp4: Path):
 
         seg_offsets_ms[seg_id] = int(round(cum_seg_frames * 1000.0 / FPS))
         seg_taps = taps_by_seg.get(seg_id, [])
-        seg_positions = pos_by_seg.get(seg_id, [])
-        pos_cursor = 0
-
-        # Yumusak kamera merkezi (landscape -> 9:16 crop)
-        crop_w = int(round(seg_h * OUT_W / OUT_H))  # 1080 * 9 / 16 = 608
-        cam_cx = seg_w * 0.25  # sol ust spawn civari
 
         dec = subprocess.Popen(
             [
@@ -308,27 +310,20 @@ def assemble(pilot: str, work_dir: Path, out_mp4: Path):
             im = Image.frombytes("RGB", (seg_w, seg_h), raw)
 
             if is_landscape:
-                # Oyuncu konumunu guncelle
-                while (
-                    pos_cursor + 1 < len(seg_positions)
-                    and seg_positions[pos_cursor + 1]["seg_frame"] <= s_frame
-                ):
-                    pos_cursor += 1
-                if seg_positions:
-                    st = seg_positions[pos_cursor]
-                    cols = max(1, st.get("grid_cols", 23))
-                    pcol = st.get("player_col", 2)
-                    target_cx = ((pcol + 0.5) / cols) * seg_w
-                else:
-                    target_cx = seg_w * 0.5
-                cam_cx = cam_cx * 0.88 + target_cx * 0.12
-                left = int(round(cam_cx - crop_w / 2))
-                left = max(0, min(seg_w - crop_w, left))
-                cropped = im.crop((left, 0, left + crop_w, seg_h))
-                out_im = cropped.resize((OUT_W, OUT_H), Image.Resampling.LANCZOS)
+                # Gercek yatay oyunu kirpmadan tam genislikte yerlestir (4px yan pay)
+                scaled = im.resize((FIT_W, FIT_H), Image.Resampling.LANCZOS)
+                out_im = Image.new("RGB", (OUT_W, OUT_H), BG_COLOR)
+                out_im.paste(scaled, (MARGIN_X, FIT_Y))
+                sx = FIT_W / seg_w
+                sy = FIT_H / seg_h
+                for tap in seg_taps:
+                    df = s_frame - tap["seg_frame"]
+                    if 0 <= df < 16:
+                        tx = MARGIN_X + int(round(tap["x"] * sx))
+                        ty = FIT_Y + int(round(tap["y"] * sy))
+                        out_im = draw_touch_indicator(out_im, tx, ty, df / 16.0)
             else:
                 out_im = im if (seg_w == OUT_W and seg_h == OUT_H) else im.resize((OUT_W, OUT_H), Image.Resampling.LANCZOS)
-                # Dikey ekranlarda gercek dokunus isareti (16 kare = ~265ms)
                 for tap in seg_taps:
                     df = s_frame - tap["seg_frame"]
                     if 0 <= df < 16:
@@ -336,12 +331,12 @@ def assemble(pilot: str, work_dir: Path, out_mp4: Path):
                             out_im, int(tap["x"]), int(tap["y"]), df / 16.0
                         )
 
-            # Pilot 2 & 3 acilis / kapanis yazilari (platform guvenli bolgesi: Y=240..1450)
+            # Pilot 2 & 3 acilis / kapanis yazilari (oyunu hic kapatmayan ust/alt temiz alanda)
             global_f = intro_frames + cum_seg_frames + s_frame
-            if open_caption and 6 <= global_f <= 145:
-                out_im = draw_caption_bar(out_im, open_caption, 260, f_caption)
-            if close_caption and global_f >= final_total_frames - 135:
-                out_im = draw_caption_bar(out_im, close_caption, 1400, f_caption)
+            if open_caption and 6 <= global_f <= 150:
+                out_im = draw_caption_bar(out_im, open_caption, 520, f_caption)
+            if close_caption and global_f >= final_total_frames - 140:
+                out_im = draw_caption_bar(out_im, close_caption, 1320, f_caption)
 
             enc.stdin.write(out_im.tobytes())
             s_frame += 1

@@ -416,10 +416,9 @@ Future<CaptureSession> bootApp({
   return session;
 }
 
-/// Pilot 1: Ana menu -> Magaza -> Ekip Kazisi -> Bolum Sec -> Kazi (kullanicinin istedigi akis)
+/// Pilot 1: Ana menu -> Magaza -> Ekip Kazisi -> Bolum Sec -> Kazi (tam yatay 1920x1080)
 Future<void> runPilot1Tour(CaptureSession s, String outDir) async {
-  // Bolum 1: Dikey 1080x1920 menu turu
-  await s.startSegment('$outDir/pilot1_seg1.mp4', const Size(450, 800));
+  await s.startSegment('$outDir/pilot1_seg1.mp4', const Size(800, 450));
   s.currentScreen = 'main_menu';
   s.recordStateSnapshot(force: true);
   await s.waitMs(950);
@@ -465,7 +464,7 @@ Future<void> runPilot1Tour(CaptureSession s, String outDir) async {
     postPauseMs: 420,
   );
 
-  // 3) Oyna -> Bolum Sec -> Devam et
+  // 3) Oyna -> Bolum Sec -> Devam et -> Gercek Kazi
   s.currentScreen = 'main_menu';
   await s.humanTapFinder(
     find.textContaining('Oyna:'),
@@ -480,20 +479,17 @@ Future<void> runPilot1Tour(CaptureSession s, String outDir) async {
     find.textContaining('Devam et:'),
     'stage_continue',
     prePauseMs: 180,
-    postPauseMs: 200,
+    postPauseMs: 350,
   );
 
-  // Bolum 2: Gercek yatay kazi ekrani (1920x1080 -> oyuncuya odakli 1080x1920)
-  await s.startSegment('$outDir/pilot1_seg2.mp4', const Size(800, 450));
   s.currentScreen = 'mining';
   s.recordStateSnapshot(force: true);
   await s.waitMs(350);
   await _playMiningSequence(s, cycles: 5);
 }
 
-/// Pilot 2: 0. saniyede aksiyonla baslayan saf kazi/patlama/dusman anlari
+/// Pilot 2: 0. saniyede aksiyonla baslayan saf kazi/patlama/dusman anlari (tam yatay 1920x1080)
 Future<void> runPilot2PureMining(CaptureSession s, String outDir) async {
-  // Kayda baslamadan once gercek dokunuslarla oyuna gir
   await s.humanTapFinder(
     find.textContaining('Oyna:'),
     'setup_play',
@@ -504,10 +500,9 @@ Future<void> runPilot2PureMining(CaptureSession s, String outDir) async {
     find.textContaining('Devam et:'),
     'setup_continue',
     prePauseMs: 60,
-    postPauseMs: 180,
+    postPauseMs: 200,
   );
 
-  // Tam oyunun icinde kaydi baslat (0. saniyede aksiyon)
   await s.startSegment('$outDir/pilot2_seg1.mp4', const Size(800, 450));
   s.currentScreen = 'mining';
   s.recordStateSnapshot(force: true);
@@ -515,28 +510,27 @@ Future<void> runPilot2PureMining(CaptureSession s, String outDir) async {
   await _playMiningSequence(s, cycles: 7);
 }
 
-/// Pilot 3: Atolye'de ekipman yukseltip hemen kazida deneme
+/// Pilot 3: Atolye'de ekipman guclendirip hemen kazida deneme (tam yatay 1920x1080)
 Future<void> runPilot3ForgeAndDig(CaptureSession s, String outDir) async {
-  // Atolye ekranina gec, kaydi Atolye'de baslat
   await s.humanTapFinder(
     find.text('Atölye'),
     'setup_forge',
     prePauseMs: 60,
-    postPauseMs: 180,
+    postPauseMs: 320,
   );
 
-  await s.startSegment('$outDir/pilot3_seg1.mp4', const Size(450, 800));
+  await s.startSegment('$outDir/pilot3_seg1.mp4', const Size(800, 450));
   s.currentScreen = 'forge';
   s.recordStateSnapshot(force: true);
   await s.waitMs(650);
 
-  // Ilk yukselt butonuna dokun
-  final upgradeBtn = find.textContaining('Yükselt');
+  // Ilk guclendir butonuna gercek koordinatindan dokun
+  final upgradeBtn = find.textContaining('Güçlendir');
   await s.humanTapFinder(
     upgradeBtn,
     'forge_upgrade',
     prePauseMs: 260,
-    postPauseMs: 1050,
+    postPauseMs: 1100,
   );
   s.recordStateSnapshot(force: true);
 
@@ -545,23 +539,21 @@ Future<void> runPilot3ForgeAndDig(CaptureSession s, String outDir) async {
     find.byIcon(Icons.arrow_back_ios_new_rounded),
     'back_from_forge',
     prePauseMs: 180,
-    postPauseMs: 320,
+    postPauseMs: 360,
   );
   await s.humanTapFinder(
     find.textContaining('Oyna:'),
     'menu_play',
     prePauseMs: 180,
-    postPauseMs: 360,
+    postPauseMs: 420,
   );
   await s.humanTapFinder(
     find.textContaining('Devam et:'),
     'stage_continue',
     prePauseMs: 160,
-    postPauseMs: 200,
+    postPauseMs: 300,
   );
 
-  // Kazida dene
-  await s.startSegment('$outDir/pilot3_seg2.mp4', const Size(800, 450));
   s.currentScreen = 'mining';
   s.recordStateSnapshot(force: true);
   await s.waitMs(250);
@@ -646,7 +638,7 @@ void main() {
         final s = await bootApp(
           tester: tester,
           seed: candidate,
-          initialLogicalSize: const Size(450, 800),
+          initialLogicalSize: const Size(800, 450),
           pixelRatio: 2.4,
           recordVideo: false,
           initialPlayer: basePlayer,
@@ -696,7 +688,7 @@ void main() {
     final s = await bootApp(
       tester: tester,
       seed: seed,
-      initialLogicalSize: const Size(450, 800),
+      initialLogicalSize: const Size(800, 450),
       pixelRatio: 2.4,
       recordVideo: true,
       initialPlayer: basePlayer,
