@@ -12,9 +12,9 @@
 ![Riverpod](https://img.shields.io/badge/State-Riverpod_2.5-40c4ff)
 ![PHP](https://img.shields.io/badge/Backend-PHP_8-777BB4?logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/DB-MySQL-4479A1?logo=mysql&logoColor=white)
-![Version](https://img.shields.io/badge/Sürüm-1.1.0+30-informational)
+![Version](https://img.shields.io/badge/Sürüm-1.1.0+45-informational)
 
-<img src="yeralti-savaslari-app/TANITIM%20FOTO%C4%9ERAFLARI/PLAY_STORE_HAZIR/01_oynanis_madencilik.png" alt="Oynanış" width="720">
+<img src="docs/screenshots/oynanis.jpg" alt="Oynanış" width="720">
 
 </div>
 
@@ -39,9 +39,9 @@ Oyuncu yukarıdan görünen bir ızgarada ilerler. Blokları kırarak maden, haz
 |---|---|
 | **Kampanya** | 500 bölüm, 10 biyom. Her biyom 50 bölüm sürer ve sonunda boss vardır. Zorluk bölüm numarasıyla artar; bölüm yapılandırması `stage_config_model.dart` içindedir. |
 | **Ekip kazısı** | Yapay zekâ madencilerden oluşan 1-10 kişilik takım. Madenciler uzmanlık alanına göre kazar, yön seçimi yakındaki değerli bloklara doğru ağırlıklıdır. Takım lobisinden kadro seçilir. |
-| **Battle Royale** | 2-10 oyuncu. Oda kurma, odaya katılma ve otomatik eşleşme. Önce kutu toplama (yağma) aşaması, süre dolunca serbest dövüş (deathmatch) başlar. Boş yerler yapay zekâ botlarıyla doldurulabilir. |
-| **Günlük içerik** | Günlük madeni, 7 günlük giriş serisi (altın ve elmas ödülleri), haftalık görevler, başarımlar. |
-| **Sosyal** | Arkadaş ekleme (oyuncu adı + `#ETIKET`), istek kabul/ret, favoriler, günlük hediye gönderme/alma, odaya davet. |
+| **Battle Royale** *(yakında)* | 2-10 oyuncu. Oda kurma, odaya katılma ve otomatik eşleşme. Önce kutu toplama (yağma) aşaması, süre dolunca serbest dövüş (deathmatch) başlar. Boş yerler yapay zekâ botlarıyla doldurulabilir. |
+| **Görevler** | Kademeli görevler: önce 3 Kolay görev açılır; hepsinin ödülü alınınca Orta, sonra Zor, sonra Efsanevi kademe gelir. Efsanevi bitince Kolay'dan yeniden başlanır, her turda hedefler ve ödüller %50 artar. Ayrıca 7 günlük giriş serisi (altın ve elmas ödülleri). |
+| **Sosyal** | Arkadaş ekleme (oyuncu adı + `#ETIKET`), istek kabul/ret, favoriler, günlük hediye gönderme/alma, odaya davet. Kod ve sunucu hazır; uygulamada "Arkadaş" ve "Çok Oyunculu" düğmeleri şimdilik "Yakında gelecek" gösterir. |
 
 ### Silahlar, aletler ve yükseltmeler
 
@@ -68,18 +68,21 @@ Kızıl Toprak Vadisi, Bakır Yamaçları, Kömür Galerileri, Demir Kemer, Züm
 
 ### Ses, bildirim ve ayarlar
 
-Efekt ve müzik sesi ayrı ayarlanır, titreşim açılıp kapatılır. Yerel bildirimler: enerji doldu, haftalık görev hatırlatıcısı. Uygulama Türkçe ve İngilizce çalışır, dil menüden değiştirilir.
+Efekt ve müzik sesi ayrı ayarlanır, titreşim açılıp kapatılır. Yerel bildirimler: enerji doldu, görev hatırlatıcısı. Uygulama Türkçe ve İngilizce çalışır, dil menüden değiştirilir.
 
 ### Ekran görüntüleri
 
 <table>
   <tr>
-    <td><img src="yeralti-savaslari-app/TANITIM%20FOTO%C4%9ERAFLARI/PLAY_STORE_HAZIR/02_ana_menu.png" alt="Ana menü"></td>
-    <td><img src="yeralti-savaslari-app/TANITIM%20FOTO%C4%9ERAFLARI/PLAY_STORE_HAZIR/03_ekip_kazisi.png" alt="Ekip kazısı"></td>
+    <td><img src="docs/screenshots/ana-menu.jpg" alt="Ana menü"></td>
+    <td><img src="docs/screenshots/ekip-kazisi.jpg" alt="Ekip kazısı lobisi"></td>
   </tr>
   <tr>
-    <td><img src="yeralti-savaslari-app/TANITIM%20FOTO%C4%9ERAFLARI/PLAY_STORE_HAZIR/04_silah_magazasi.png" alt="Silah mağazası"></td>
-    <td><img src="yeralti-savaslari-app/TANITIM%20FOTO%C4%9ERAFLARI/PLAY_STORE_HAZIR/05_madenci_atolyesi.png" alt="Madenci atölyesi"></td>
+    <td><img src="docs/screenshots/magaza.jpg" alt="Mağaza ve cephanelik"></td>
+    <td><img src="docs/screenshots/atolye.jpg" alt="Atölye ve güçlendirme"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/kostum.jpg" alt="Kostümler"></td>
   </tr>
 </table>
 
@@ -110,10 +113,10 @@ flowchart LR
 yeralti-savaslari-app/     Flutter uygulaması
   lib/core/                tema, ses, reklam, bildirim, ağ istemcisi, yerelleştirme
   lib/features/            mining, battle_royale, ai_team, multiplayer, friends,
-                           quests, daily_reward, daily_mine, cosmetics, profile,
+                           quests, daily_reward, cosmetics, profile,
                            settings, onboarding, tutorial, splash
   backend/                 PHP API, SQL şemaları, kurulum notları
-  test/                    18 test dosyası
+  test/                    21 test dosyası
   scripts/                 yardımcı betikler (ses üretimi)
 yeralti-savaslari-web/     tanıtım sayfası, gizlilik politikası, hesap silme, app-ads.txt
 ```
@@ -135,7 +138,7 @@ Güvenlik tarafında yapılanlar:
 
 - Oturum belirteçleri veritabanında SHA-256 özeti olarak saklanır; eski düz metin belirteçler ilk girişte özete çevrilir.
 - Oyuncu kimliği istekten değil belirteçten alınır; oda ve eşitleme işlemleri yalnızca oda üyelerine açıktır.
-- Hız sınırlama (`api_rate_limit` tablosu) ve parametreli sorgular kullanılır.
+- Hız sınırlama (`api_rate_limit` tablosu) ve parametreli sorgular kullanılır. Oda koduyla katılma (10 dakikada 20 deneme) ve oyuncu araması (10 dakikada 60 arama) ayrıca sınırlıdır; 6 haneli kodun kaba kuvvetle denenmesi ve oyuncu listesinin taranması bu yolla önlenir.
 - Veritabanı bilgileri koda yazılmaz, `DB_*` ortam değişkenlerinden okunur.
 
 Kurulum için `backend/database.sql` ve `backend/matchmaking_tables.sql` dosyalarını içe aktarın, ortam değişkenlerini tanımlayın ve `lib/core/config/app_config.dart` içindeki `cpanelBaseUrl` değerini kendi adresinize çevirin. Adım adım anlatım: [README_CPANEL_KURULUM.md](yeralti-savaslari-app/backend/README_CPANEL_KURULUM.md), [API_CANLIYA_ALMA_REHBERI.md](yeralti-savaslari-app/API_CANLIYA_ALMA_REHBERI.md).
@@ -163,7 +166,7 @@ Reklam birimleri: debug ve profile derlemelerinde Google'ın test kimlikleri, ya
 
 ### Testler
 
-`test/` altında 18 test dosyası vardır: oyun mantığı, bölüm yapılandırması, yükseltme ve mağaza, ekip kazısı, Battle Royale, çok oyunculu mantık, arkadaş sistemi, yerelleştirme, ses ve ekran testleri bulunur.
+`test/` altında 21 test dosyası vardır: oyun mantığı, bölüm yapılandırması, yükseltme ve mağaza, ekip kazısı, Battle Royale, çok oyunculu mantık, arkadaş sistemi, yerelleştirme, ses ve ekran testleri bulunur.
 
 ### Bağımlılıklar
 
@@ -172,7 +175,7 @@ Reklam birimleri: debug ve profile derlemelerinde Google'ın test kimlikleri, ya
 ## Durum
 
 - Hedef platform Android (`tr.com.olmeztech.yeraltisavaslari`). Dil: Türkçe ve İngilizce.
-- Arkadaş ekranı ana menüden açılır (ekleme, istek, hediye, davet).
+- Çok oyunculu mod ve arkadaş sistemi geliştirildi ama henüz oyuncuya açık değil; ana menüde "Yakında gelecek" görünür. Tek kişilik kampanya ve ekip kazısı oynanabilir.
 - iOS, web, Windows, macOS ve Linux klasörleri Flutter iskeleti olarak durur, bu platformlar için yayın yapılmadı.
 
 ## Lisans

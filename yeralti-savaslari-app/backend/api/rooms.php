@@ -85,6 +85,8 @@ if ($action === 'create_room') {
 
 // 3. 6 Haneli Oda Kodu ile Odaya Katıl
 if ($action === 'join_room') {
+    // 6 haneli kodun kaba kuvvetle denenmesini önler: oyuncu + IP başına 10 dakikada 20 deneme.
+    Database::rateLimit($db, 'join_room_' . $playerId, 20, 600);
     $roomCode = trim((string)($input['room_code'] ?? ''));
     if (!preg_match('/^\d{6}$/', $roomCode)) {
         Database::sendResponse(false, "Geçersiz oda kodu.", null, 400);

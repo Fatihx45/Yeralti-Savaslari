@@ -30,6 +30,8 @@ if ($action === 'list_friends') {
 
 // 2. #TAG ile Oyuncu Ara
 if ($action === 'search_tag') {
+    // Oyuncu listesinin toplu taranmasını önler: oyuncu + IP başına 10 dakikada 60 arama.
+    Database::rateLimit($db, 'search_tag_' . $playerId, 60, 600);
     $query = trim((string)($_GET['tag'] ?? $input['tag'] ?? ''));
     if ($query === '') {
         Database::sendResponse(false, "Arama etiketi boş bırakılamaz.", null, 400);
